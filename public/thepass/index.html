@@ -107,9 +107,10 @@ header small{display:block;color:var(--accent-deep);font-family:var(--mono);font
 .line{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:11px 6px;color:inherit;min-height:48px;transition:background .18s}
 .line small{display:block;color:var(--accent-deep);font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
 .line.title{font-family:var(--serif);font-size:1.12rem;font-weight:600;border-bottom:1px solid var(--line);margin-top:0;padding-top:2px}
+.line.parts{font-size:.9rem;line-height:1.45;color:var(--ink);min-height:0;padding:9px 6px;border-bottom:1px dashed var(--line)}
 .line.warn{background:#FEF3DC;border:1px solid #F5D99B;border-radius:12px;padding:10px 12px;color:var(--honey-deep);font-weight:700;margin-top:10px}
 .line.warn small{color:var(--honey-deep)}
-@media(hover:hover) and (pointer:fine){.ticket .line:hover{background:var(--linen)}}
+@media(hover:hover) and (pointer:fine){.ticket .line:hover{background:var(--linen)}.ticket .line.parts:hover{background:transparent}}
 .marked{background:#FDECE6!important;box-shadow:inset 3px 0 0 var(--accent)}
 .thermo{display:flex;align-items:center;gap:16px;text-align:left}
 /* Thẻ nhiệt kế là <button class="ticket thermo line">: nền giấy phải thắng background:transparent của .line */
@@ -164,6 +165,7 @@ td b{color:var(--ink)}
   .ticket{order:-2;padding:12px 14px}
   .ticket{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
   .ticket .line.title{grid-column:1/-1;font-size:1.05rem;min-height:36px;padding:2px 4px}
+  .ticket .line.parts{grid-column:1/-1}
   .ticket .line:not(.thermo):not(.title){margin:0;font-size:.85rem;padding:8px 4px}
   .ticket.thermo{order:-1;display:flex;min-height:52px;padding:10px 14px;border-radius:16px}
   .thermo .tube{height:40px}
@@ -202,7 +204,7 @@ td b{color:var(--ink)}
     <h2>Bạn là Bếp trưởng đứng quầy ra món</h2>
     <p>10 món Việt. Đĩa đạt thì cho ra, đĩa lỗi thì bắt lỗi rồi trả lại bếp. <b>Một đĩa có thể có 2 lỗi.</b></p>
     <ol>
-      <li>Soi <b>đĩa</b>, <b>phiếu gọi món</b> và <b>nhiệt kế</b>. Mở “Món chuẩn” nếu cần so.</li>
+      <li>Soi <b>đĩa</b>, <b>phiếu gọi món</b> và <b>nhiệt kế</b>. Phiếu ghi rõ <b>thành phần chuẩn</b> của món, số lượng, món kèm và ghi chú của khách — đĩa thiếu thành phần nào so với phiếu là lỗi. Mở “Món chuẩn” để so trực tiếp (món chuẩn đã tính cả ghi chú của khách).</li>
       <li><b>Soi:</b> rê chuột (hoặc giữ ngón tay rồi kéo) để xem kính lúp, bấm hoặc thả tay để đánh dấu. Nhiệt kế và các dòng phiếu cũng bấm được để đối chiếu — soi trượt 5 lần trên đĩa là hết lượt soi đĩa.</li>
       <li>Đóng dấu <b>CHO RA MÓN</b> hoặc <b>TRẢ LẠI BẾP</b>.</li>
     </ol>
@@ -1400,7 +1402,10 @@ const VOID = document.createElement('canvas').getContext('2d');
           herbBunch(ctx, rng, 628, 322, 34, 'mint', 9, 42);
 } }
 { const _c = ctx; { const ctx = FX.noChili ? VOID : _c;
-          [[596, 380], [668, 356], [640, 300], [700, 420], [560, 368]].forEach((p) => chiliSlice(ctx, rng, p[0], p[1], 13));
+          for (let i = 0; i < 15; i++) {
+            const a = i * 2.39996, d = 64 * Math.sqrt((i + 0.6) / 15);
+            chiliSlice(ctx, rng, 625 + Math.cos(a) * d, 362 + Math.sin(a) * d * 0.8, rr(rng, 14, 18));
+          }
 } }
           speckle(ctx, rng, 630, 360, 210, 120, 90, ['#2a1c10', '#4a3420'], 0.8, 2.2);
 
@@ -2174,7 +2179,10 @@ const VOID = document.createElement('canvas').getContext('2d');
           herbBunch(ctx, rng, 512, 352, 30, 'mint', 8, 46);
 } }
 { const _c = ctx; { const ctx = FX.noChili ? VOID : _c;
-          [[470, 420], [556, 398], [522, 312], [590, 362]].forEach((p) => chiliSlice(ctx, rng, p[0], p[1], 14));
+          for (let i = 0; i < 14; i++) {
+            const a = i * 2.39996, d = 68 * Math.sqrt((i + 0.6) / 14);
+            chiliSlice(ctx, rng, 515 + Math.cos(a) * d, 375 + Math.sin(a) * d * 0.78, rr(rng, 14, 18));
+          }
 
 } }
 { const _c = ctx; { const ctx = FX.noSide ? VOID : _c;
@@ -2261,7 +2269,7 @@ const VOID = document.createElement('canvas').getContext('2d');
 
         // Ruột phía trong: pa-tê, bơ trứng
         blob(ctx, 0, -20, 430, 62, 0.08, rng, 24, 0); ctx.fillStyle = '#f2d9a4'; ctx.fill();
-        for (let i = 0; i < 24; i++) ell(ctx, rr(rng, -390, 390), rr(rng, -52, 12), rr(rng, 20, 48), rr(rng, 9, 19), pick(rng, ['#a86a46', '#bb7c52', '#f7e6a0']), rr(rng, -0.3, 0.3));
+        for (let i = 0; i < 24; i++) ell(ctx, rr(rng, -390, 390), rr(rng, -52, 12), rr(rng, 20, 48), rr(rng, 9, 19), pick(rng, ['#d9a67e', '#e3b691', '#f7e6a0']), rr(rng, -0.3, 0.3));
         // Dưa leo lát dài
         [[-300, -38, -0.16], [-30, -60, 0.03], [250, -46, 0.14]].forEach((p) => {
           ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(p[2]);
@@ -2301,7 +2309,7 @@ const VOID = document.createElement('canvas').getContext('2d');
         for (let i = 0; i < 6; i++) leaf(ctx, rng, rr(rng, -360, 320), rr(rng, -40, 0), rr(rng, 90, 130), rr(rng, -2.5, -0.6), 'chive');
 } }
 { const _c = ctx; { const ctx = FX.noChili ? VOID : _c;
-        for (let i = 0; i < 12; i++) chiliSlice(ctx, rng, -390 + i * 70 + rr(rng, -14, 14), rr(rng, -18, 26), rr(rng, 11, 15));
+        for (let i = 0; i < 17; i++) chiliSlice(ctx, rng, -384 + i * 48 + rr(rng, -8, 8), rr(rng, -14, 22), rr(rng, 13, 17));
 
 } }
         // Nửa bánh dưới
@@ -2826,42 +2834,52 @@ const RUSH_SECONDS = 18, MAX_MISS = 5, STORE = 'thepass.sotay';
 // V: lỗi nhìn trên đĩa · M: thiếu thành phần [cờ, tên, vùng] · N: ghi chú khách [mã, vùng]
 const DISH = {
   pho: { name:'Phở Bò Tái', draw:drawPhoBo, w:1280, h:720, seed:202602, side:'Đĩa quẩy', qty:'1 tô', temp:[86,58], std:'Nóng từ 75°C',
+    parts:'Bánh phở, nước dùng, thịt bò tái, hành lá & rau thơm, ớt.',
     V:{ rim:[[432,500,62]], foreign:[[742,432,60]], chip:[[352,458,55]], smudge:[[800,200,55]], wilt:[[630,335,95]], mold:[[182,182,110]] },
     M:[['noHerb','hành lá và rau thơm',[[630,335,95]]], ['noBeef','thịt bò tái',[[730,345,120]]], ['noSide','đĩa quẩy',[[182,182,140]]]],
-    N:{ nochili:[[625,362,85]], noherb:[[630,335,95]], peanut:[[545,432,60]] } },
+    N:{ nochili:[[625,362,90]], noherb:[[630,335,95]], peanut:[[545,432,75]] } },
   comtam: { name:'Cơm Tấm Sườn Bì Chả', draw:drawComTam, w:1200, h:800, seed:202601, side:'Chén nước mắm', qty:'1 đĩa', temp:[72,45], std:'Nóng từ 65°C',
+    parts:'Cơm tấm, sườn nướng, bì thính, chả trứng muối (2 viên), chả hấp (2 lát), mỡ hành & ngò.',
     V:{ burnt:[[390,385,100]], raw:[[420,470,75]], rim:[[352,642,70]], foreign:[[622,402,65]], chip:[[766,626,55]], smudge:[[760,190,55]], mold:[[738,446,70]] },
     M:[['noHerb','mỡ hành và ngò',[[552,335,80]]], ['noEgg','2 viên chả trứng muối',[[680,243,95]]], ['noCha','2 lát chả hấp',[[565,558,95]]], ['noBi','bì thính',[[738,446,95]]], ['noSide','chén nước mắm',[[948,122,100]]]],
-    N:{ noherb:[[552,335,80]], peanut:[[640,455,60]] } },
+    N:{ noherb:[[552,335,80]], peanut:[[640,455,75]] } },
   banhmi: { name:'Bánh Mì Thịt Nướng', draw:drawBanhMi, w:1200, h:800, seed:202607, side:'Ly trà đá', qty:'1 ổ', temp:[74,48], std:'Nóng từ 65°C',
+    parts:'Bánh mì, thịt nướng, pa-tê, bơ, dưa leo, đồ chua, ngò, hành lá, ớt.',
     V:{ burnt:[[640,565,95]], raw:[[700,440,70]], rim:[[330,672,70]], foreign:[[735,420,65]], wilt:[[330,500,85]], mold:[[850,300,75]] },
     M:[['noHerb','ngò và hành lá',[[330,500,90],[460,475,90],[590,450,90],[720,425,90],[850,400,90]]], ['noMeat','thịt nướng',[[596,470,150],[380,500,100],[800,420,100]]], ['noSide','ly trà đá',[[1062,168,100]]]],
-    N:{ nochili:[[350,495,70],[520,465,70],[690,432,70],[860,398,70]], peanut:[[560,462,65]] } },
+    N:{ nochili:[[310,510,88],[460,481,88],[610,453,88],[760,424,88],[900,397,88]], peanut:[[560,462,75]] } },
   buncha: { name:'Bún Chả Hà Nội', draw:drawBunCha, w:1200, h:800, seed:202603, side:'Đĩa nem rán (3 cái)', qty:'1 suất', temp:[72,42], std:'Nóng từ 65°C',
+    parts:'Bún, chả nướng, chả viên, rau sống, bát nước chấm.',
     V:{ burnt:[[385,420,110]], raw:[[350,486,65]], rim:[[590,512,65]], foreign:[[800,470,65]], chip:[[172,498,55]], wilt:[[678,180,130]], mold:[[850,440,75]] },
     M:[['noHerb','đĩa rau sống',[[678,180,155]]], ['noVien','chả viên',[[385,420,130]]], ['noSide','đĩa nem rán',[[984,268,120]]]],
-    N:{ peanut:[[858,485,65]] } },
+    N:{ peanut:[[858,485,75]] } },
   goicuon: { name:'Gỏi Cuốn Tôm Thịt', draw:drawGoiCuon, w:960, h:960, seed:202605, side:'Tương đậu phộng', qty:'3 cuốn + 2 khúc', temp:[6,19], cold:true, std:'Lạnh, không quá 8°C',
+    parts:'Bánh tráng, tôm, thịt, bún, rau sống (trong cuốn và ăn kèm), hẹ.',
     V:{ rim:[[345,668,60]], foreign:[[500,495,60]], wilt:[[735,268,100]], mold:[[540,462,65]], smudge:[[815,420,55]] },
     M:[['noHerb','rau sống ăn kèm',[[735,268,115],[148,486,75]]], ['noRoll','một cuốn gỏi',[[576,598,110],[660,520,90],[500,670,90]]], ['noSide','tương đậu phộng',[[232,218,130]]]],
     N:{ peanut:[[232,218,130]], shrimp:[[428,390,120],[502,494,120],[576,598,120]] } },
   bunbo: { name:'Bún Bò Huế', draw:drawBunBo, w:1200, h:800, seed:202606, side:'Đĩa bắp chuối, rau giá', qty:'1 tô', temp:[84,55], std:'Nóng từ 75°C',
+    parts:'Bún, nước dùng, thịt bò, giò heo, hành lá & rau thơm, ớt.',
     V:{ rim:[[262,566,65]], foreign:[[585,420,65]], chip:[[262,232,55]], smudge:[[770,250,55]], wilt:[[1012,470,100]] },
     M:[['noHerb','hành lá và rau thơm',[[515,365,100]]], ['noGio','giò heo',[[376,340,85],[392,466,80]]], ['noSide','đĩa rau bắp chuối',[[1012,468,180]]]],
-    N:{ nochili:[[505,375,110]], peanut:[[600,440,60]] } },
+    N:{ nochili:[[515,375,92]], peanut:[[600,440,75]] } },
   banhxeo: { name:'Bánh Xèo Miền Tây', draw:drawBanhXeo, w:1024, h:768, seed:202604, side:'Rổ rau, nước mắm', qty:'2 cái', temp:[70,44], std:'Nóng từ 65°C',
+    parts:'Bánh xèo (2 cái): bột nghệ, tôm, thịt, giá.',
     V:{ burnt:[[400,430,95]], foreign:[[520,470,60]], rim:[[140,655,55]], mold:[[300,500,70]], wilt:[[164,140,110]] },
     M:[['noShrimp','tôm trong nhân',[[200,575,70],[345,592,70],[492,592,70],[640,560,70]]], ['noSprout','giá trong nhân',[[340,600,110],[560,575,100]]], ['noDip','chén nước mắm',[[872,160,120]]], ['noSide','rổ rau',[[164,140,170]]]],
     N:{ shrimp:[[200,575,70],[345,592,70],[492,592,70],[700,530,70]], sprout:[[340,600,110],[560,575,100]] } },
   banhchung: { name:'Bánh Chưng', draw:drawBanhChung, w:1200, h:800, seed:202608, side:'Dưa hành, giò lụa', qty:'8 miếng', temp:[26,26], std:'Dùng ở nhiệt độ phòng', noTemp:true,
+    parts:'Bánh chưng gói lá (8 miếng): nếp, đậu xanh, nhân thịt.',
     V:{ raw:[[596,388,80]], foreign:[[520,300,65]], mold:[[700,470,85]], rim:[[392,690,55]], chip:[[345,610,55]] },
     M:[['noMeat','nhân thịt',[[596,388,100]]], ['noPiece','một miếng bánh',[[655,520,95]]], ['noSide','dưa hành',[[1030,578,130]]], ['noGiolua','giò lụa',[[150,444,150]]]],
     N:{} },
   banhbeo: { name:'Bánh Bèo Huế', draw:drawBanhBeo, w:1200, h:800, seed:202609, side:'Nước mắm ớt', qty:'10 chén', temp:[65,38], std:'Ấm từ 60°C',
+    parts:'10 chén bánh bột gạo: tôm chấy, mỡ hành, hành phi.',
     V:{ foreign:[[414,386,55]], mold:[[708,230,55]], chip:[[560,610,50]], rim:[[860,640,55]] },
     M:[['lessCup','một chén bánh',[[786,388,95]]], ['bareCup','tôm chấy, mỡ hành ở một chén',[[600,378,75]]], ['noSide','chén nước mắm',[[952,268,120]]]],
     N:{ shrimp:[[336,230,75],[522,210,75],[708,230,75],[228,394,75],[414,386,75],[600,380,75],[786,394,75],[322,554,75],[510,564,75],[698,552,75]] } },
   caphe: { name:'Cà Phê Phin Sữa Đá', draw:drawCaPhe, w:1200, h:800, seed:202610, side:'Muỗng khuấy', qty:'1 ly + 1 phin', temp:[6,19], cold:true, std:'Lạnh, không quá 8°C',
+    parts:'Cà phê phin, sữa đặc, đá viên, ống hút.',
     V:{ foreign:[[432,262,60]], chip:[[334,226,55]], smudge:[[405,470,60]], rim:[[640,720,60]] },
     M:[['noIce','đá viên',[[432,350,130]]], ['noStraw','ống hút',[[510,160,110],[470,360,90]]], ['noSide','muỗng khuấy',[[610,724,110]]], ['noMilk','sữa đặc',[[432,590,90],[786,620,75]]]],
     N:{ black:[[432,590,100],[786,620,80]] } },
@@ -2897,6 +2915,45 @@ function catalog(key) {
   if (key === 'pho' || key === 'bunbo') list.push('wrong');
   return list;
 }
+// Vùng bấm trúng lỗi (hit zone) cho các lỗi vẽ trải rộng hơn một vòng tròn "spots":
+// mỗi vòng [x, y, r] phủ đúng phần hình ảnh thực sự thay đổi, để bấm vào chỗ thiếu/sai
+// luôn được tính là bắt đúng lỗi chứ không bị tính lượt trượt oan.
+// (spots vẫn dùng cho vị trí đánh dấu và kiểm tra hai lỗi có đủ tách biệt để cùng xuất hiện.)
+const HIT = {
+  'pho:m:noHerb': [[640,348,90],[544,316,90],[730,318,90]],
+  'pho:m:noBeef': [[756,360,90],[690,282,90],[714,442,90],[846,370,90],[624,388,90]],
+  'pho:m:noSide': [[252,174,90],[102,190,90],[220,270,90],[160,84,90],[342,184,90],[126,276,90],[250,76,90],[70,96,90]],
+  'pho:n:noherb': [[640,348,90],[544,316,90],[730,318,90]],
+  'comtam:m:noHerb': [[568,312,90]],
+  'comtam:m:noEgg': [[676,244,90],[760,282,90],[606,162,90]],
+  'comtam:m:noCha': [[568,570,90],[472,516,90],[654,546,90]],
+  'comtam:m:noBi': [[726,444,90],[814,468,90],[742,342,90],[676,520,90],[646,402,90]],
+  'comtam:n:noherb': [[568,312,90]],
+  'banhmi:m:noHerb': [[664,384,90],[280,460,90],[474,430,90],[922,354,90],[778,340,90],[558,360,90],[370,462,90],[1012,336,90]],
+  'banhmi:m:noMeat': [[594,462,90],[384,484,90],[774,438,90],[930,378,90],[238,502,90],[502,426,90],[690,402,90]],
+  'banhmi:n:nochili': [[442,498,90],[634,444,90],[802,424,90],[258,498,90],[928,394,90],[544,454,90]],
+  'buncha:m:noHerb': [[694,172,90],[558,198,90],[798,190,90],[660,256,90],[630,102,90],[510,112,90],[850,112,90],[730,88,90]],
+  'buncha:m:noSide': [[1000,252,90],[912,288,90],[1068,322,90],[958,172,90],[1068,178,90],[982,348,90],[870,198,90]],
+  'goicuon:m:noHerb': [[738,210,90],[810,280,90],[136,454,90],[696,130,90],[660,258,90],[826,184,90],[738,340,90]],
+  'goicuon:m:noRoll': [[574,616,90],[688,508,90],[474,696,90],[778,364,90],[598,502,90],[664,594,90],[408,760,90]],
+  'goicuon:m:noSide': [[280,240,90],[178,228,90],[250,148,90],[220,310,90],[354,190,90],[160,124,90]],
+  'goicuon:n:peanut': [[280,240,90],[178,228,90],[250,148,90],[220,310,90],[354,190,90],[160,124,90]],
+  'goicuon:n:shrimp': [[516,658,90],[538,468,90],[658,540,90],[364,460,90],[492,322,90],[418,556,90],[640,370,90],[690,672,90],[792,568,90],[432,700,90],[730,472,90],[420,378,90],[570,574,90],[564,264,90],[286,504,90]],
+  'bunbo:m:noHerb': [[520,382,90],[426,364,90],[610,334,90],[510,292,90]],
+  'bunbo:m:noSide': [[1036,372,90],[958,552,90],[1098,504,90],[918,396,90],[1032,634,90],[1012,282,90],[1138,376,90],[868,550,90],[1158,574,90],[910,630,90],[990,454,90],[922,288,90],[846,454,90],[1180,456,90],[1102,288,90]],
+  'banhxeo:m:noShrimp': [[670,550,90],[394,612,90],[510,568,90],[208,544,90],[778,426,90]],
+  'banhxeo:m:noSprout': [[412,640,90],[636,576,90],[288,604,90],[760,528,90],[502,634,90],[720,612,90]],
+  'banhxeo:m:noSide': [[112,136,90],[288,180,90],[156,256,90],[214,48,90],[34,184,90],[348,94,90],[88,40,90],[282,270,90],[204,138,90],[66,268,90]],
+  'banhxeo:n:shrimp': [[670,550,90],[394,612,90],[510,568,90],[208,544,90],[778,426,90]],
+  'banhxeo:n:sprout': [[412,640,90],[636,576,90],[288,604,90],[760,528,90],[502,634,90],[720,612,90]],
+  'banhchung:m:noMeat': [[588,364,90],[622,448,90],[678,352,90],[516,420,90]],
+  'banhchung:m:noPiece': [[694,624,90],[642,514,90],[784,634,90],[606,654,90]],
+  'banhchung:m:noGiolua': [[130,394,90],[160,526,90],[214,358,90],[54,490,90],[240,484,90],[72,322,90],[84,576,90],[156,282,90],[28,400,90]],
+  'caphe:m:noStraw': [[526,174,90],[496,364,90],[462,480,90],[544,84,90],[504,274,90]],
+  'caphe:m:noSide': [[606,720,90],[726,700,90],[516,718,90]],
+  'caphe:m:noMilk': [[426,558,90],[798,588,90],[438,466,90],[516,576,90],[340,534,90],[370,630,90],[516,418,90],[358,424,90]],
+  'caphe:n:black': [[426,558,90],[798,588,90],[438,466,90],[516,576,90],[340,534,90],[370,630,90],[516,418,90],[358,424,90]],
+};
 const isVisual = (id) => id[0] === 'v' || id[0] === 'm';
 
 function makeFault(p, id) {
@@ -2907,7 +2964,7 @@ function makeFault(p, id) {
   }
   if (type === 'm') {
     const m = d.M.find((x) => x[0] === k);
-    return { id, short:'Thiếu ' + m[1], spots:m[2], zones:(k === 'noSide' || k === 'noDip' || k === 'lessCup' || k === 'noGiolua') ? ['side'] : k === 'noHerb' ? ['herb'] : ['meat'], line: k === 'noSide' || k === 'noDip' || k === 'lessCup' ? 'sideLine' : null, why:'Thiếu ' + m[1] + '.' };
+    return { id, short:'Thiếu ' + m[1], spots:m[2], zones:(k === 'noSide' || k === 'noDip' || k === 'lessCup' || k === 'noGiolua') ? ['side'] : k === 'noHerb' ? ['herb'] : ['meat'], line: k === 'noSide' || k === 'noDip' || k === 'lessCup' ? 'sideLine' : null, why:'Thiếu ' + m[1] + ' so với thành phần chuẩn của món.' };
   }
   if (type === 'n') {
     const n = NOTE_TEXT[k];
@@ -2920,7 +2977,8 @@ const FLAG_OF = (id) => id[0] === 'm' ? id.slice(2) : id === 'v:wilt' ? 'wilt' :
 // Hai lỗi trên cùng một đĩa phải nằm tách nhau để người chơi phân biệt được
 function compatible(key, a, b) {
   if (a === b || (a[0] === 'n' && b[0] === 'n')) return false;
-  if ((a === 'wrong' && b === 'temp') || (b === 'wrong' && a === 'temp')) return true;
+  // Sai món thì đĩa là món khác: chỉ ghép thêm lỗi nhiệt độ (không ghép lỗi riêng của món kia, tránh đánh đố).
+  if (a === 'wrong' || b === 'wrong') return a === 'temp' || b === 'temp';
   const d = DISH[key], spots = (id) => { const [t, k] = id.split(':'); return t === 'v' ? d.V[k] : t === 'm' ? d.M.find((x) => x[0] === k)[2] : t === 'n' ? d.N[k] : []; };
   return spots(a).every((s) => spots(b).every((t) => Math.hypot(s[0]-t[0], s[1]-t[1]) > (s[2]+t[2]) * 0.8));
 }
@@ -2930,7 +2988,7 @@ function buildPlate(key, ids) {
   const noteId = ids.find((i) => i[0] === 'n');
   let note = noteId ? noteId.slice(2) : null;
   const notes = Object.keys(d.N);
-  if (!note && notes.length && Math.random() < 0.4) {
+  if (!note && notes.length && !ids.includes('wrong') && Math.random() < 0.4) {
     const c = any(notes);
     if (ids.every((i) => compatible(key, i, 'n:' + c))) note = c;
   }
@@ -2944,7 +3002,7 @@ function buildPlate(key, ids) {
   const temp = d.temp[ids.includes('temp') ? 1 : 0];
   fx.cold = d.cold || ids.includes('temp');
   const p = { key, d, note, fx, temp, foreign: any(Object.keys(FOREIGN)), ordered: ids.includes('wrong') ? (key === 'pho' ? 'bunbo' : 'pho') : key };
-  p.faults = ids.map((i) => makeFault(p, i));
+  p.faults = ids.map((i) => { const f = makeFault(p, i); const h = HIT[p.key + ':' + i]; if (h) f.hits = h; return f; });
   return p;
 }
 
@@ -3049,11 +3107,12 @@ function drawForeign(g, x, y, type) {
 }
 function drawPeanuts(g, x, y) {
   const rng = mulberry32(21);
-  for (let i=0;i<34;i++) {
-    const a=rng()*TAU, d=Math.sqrt(rng()), px=x+Math.cos(a)*d*54, py=y+Math.sin(a)*d*34, r=rr(rng,6,10), rot=rng()*3;
-    ell(g, px+2, py+4, r, r*0.7, 'rgba(60,30,0,0.4)', rot);
+  // Rắc dày & hạt to hơn để đậu phộng (dị ứng) nổi bật rõ trên mặt món.
+  for (let i=0;i<60;i++) {
+    const a=rng()*TAU, d=Math.sqrt(rng()), px=x+Math.cos(a)*d*58, py=y+Math.sin(a)*d*40, r=rr(rng,8,12), rot=rng()*3;
+    ell(g, px+2, py+4, r, r*0.7, 'rgba(60,30,0,0.42)', rot);
     ell(g, px, py, r, r*0.7, pick(rng,['#f0cd85','#dca95c','#fbe2a6','#a9632c']), rot);
-    ell(g, px-r*0.3, py-r*0.3, r*0.3, r*0.2, 'rgba(255,250,220,0.8)', rot);
+    ell(g, px-r*0.3, py-r*0.3, r*0.3, r*0.2, 'rgba(255,250,220,0.85)', rot);
   }
 }
 const PAINT = { burnt:drawBurnt, raw:drawRaw, rim:drawSpill, chip:drawChip, smudge:drawSmudge, mold:drawMold, wilt:drawWilt };
@@ -3139,6 +3198,7 @@ function next() {
   const d = cur.d, o = DISH[cur.ordered], note = cur.note ? NOTE_TEXT[cur.note] : null;
   const side = cur.key === 'goicuon' && cur.note === 'peanut' ? 'Nước mắm chua ngọt (đổi tương đậu)' : o.side;
   $('ticket').innerHTML = `<button class="line title" id="titleLine">Phiếu #${101 + idx} · ${o.name}</button>
+    <div class="line parts" id="partsLine"><small>Thành phần chuẩn của món</small>${o.parts}</div>
     <button class="line" id="sideLine"><small>Số lượng · món kèm</small>${o.qty} · ${side}</button>
     <button class="line ${note && note.allergy ? 'warn' : ''}" id="noteLine"><small>${note && note.allergy ? '⚠ Cảnh báo dị ứng' : 'Ghi chú của khách'}</small>${note ? note.t : 'Không có'}</button>`;
   ['titleLine','sideLine','noteLine'].forEach((id) => { $(id).onclick = () => inspect(id); });
@@ -3146,16 +3206,14 @@ function next() {
   th.innerHTML = `<span class="tube"><i style="height:4px"></i></span><span><small>Nhiệt kế</small><br><b>${cur.temp}°C</b><br><small>Chuẩn: ${o.std}</small></span>`;
   requestAnimationFrame(() => { const i = th.querySelector('i'); if (i) i.style.height = Math.min(100, cur.temp) * 0.9 + '%'; });
   $('refBox').open = false;
-  const ref = buildPlate(cur.ordered, []); ref.note = null; ref.fx = { cold: !!o.cold, grilled: cur.ordered === 'banhmi' };
-  // Ghi chú vô tội (khách dặn riêng, không phải lỗi): đĩa chuẩn cũng phải bỏ thành phần đó,
-  // nếu không người chơi so với "Món chuẩn" sẽ tưởng đĩa đúng là đĩa thiếu thành phần.
-  if (cur.note && !cur.faults.some((f) => f.id === 'n:' + cur.note)) {
-    const nf = NOTE_TEXT[cur.note] && NOTE_TEXT[cur.note].flag;
-    if (nf) ref.fx[nf] = true;
-    if (cur.note === 'peanut' && cur.ordered === 'goicuon') ref.fx.noPeanut = true;
-  }
+  // "Món chuẩn" = món gốc cộng với ghi chú của khách (bỏ ớt / hành / sữa / tôm...),
+  // để đĩa vi phạm ghi chú khác hẳn bản chuẩn khi so trực tiếp.
+  const ref = buildPlate(cur.ordered, []); ref.note = null;
+  ref.fx = { cold: !!o.cold, grilled: cur.ordered === 'banhmi' };
+  if (note && note.flag) ref.fx[note.flag] = true;
+  if (cur.note === 'peanut' && cur.ordered === 'goicuon') ref.fx.noPeanut = true;
   renderPlate($('ref'), ref);
-  $('refNote').textContent = `${o.name}: ${o.qty}. Kèm ${o.side.toLowerCase()}. ${o.std}.`;
+  $('refNote').textContent = `${o.name}: ${o.qty}. Thành phần: ${o.parts} Kèm ${o.side.toLowerCase()}. ${o.std}.${note ? ' Khách dặn: “' + note.t + '”.' : ''}`;
   $('count').textContent = `Đĩa ${idx + 1}/${size}`; $('score').textContent = `Điểm ${total.toFixed(total % 1 ? 1 : 0)}`;
   $('serve').disabled = $('back').disabled = false;
   pips(); say(`Đĩa ${idx + 1}: ${o.name}, ${cur.temp} độ. ${note ? note.t : ''}`);
@@ -3214,9 +3272,21 @@ function inspect(where) {
   if (misses >= MAX_MISS && (isPoint || where.zone)) return tag('Hết lượt soi đĩa, hãy đóng dấu', 'no', isPoint ? where.x : null, isPoint ? where.y : null);
   const k = plateCv.width / plateCv.getBoundingClientRect().width;
   const near = (s) => Math.hypot(where.x - s[0], where.y - s[1]) <= Math.max(28 * k, s[2]);
-  const match = (f) => isLine ? f.line === where : where.zone ? f.zones.includes(where.zone) : f.spots.some(near);
+  const match = (f) => isLine ? f.line === where : where.zone ? f.zones.includes(where.zone) : (f.hits || f.spots).some(near);
   const again = cur.faults.find((f) => found.includes(f) && match(f));
-  const f = cur.faults.find((f) => !found.includes(f) && match(f));
+  // Nếu nhiều lỗi chưa bắt cùng nằm trong vùng bấm (vùng bấm các lỗi có thể chồng nhau),
+  // ưu tiên lỗi có vị trí đánh dấu gần điểm bấm nhất để ghi nhận đúng lỗi người chơi đang chỉ.
+  const cands = cur.faults.filter((f) => !found.includes(f) && match(f));
+  const nearScore = (f) => {
+    if (isLine || where.zone) return 0;
+    let best = Infinity;
+    for (const s of f.spots || []) {
+      const d = Math.hypot(where.x - s[0], where.y - s[1]) / Math.max(1, s[2]);
+      if (d < best) best = d;
+    }
+    return best;
+  };
+  const f = cands.length ? cands.reduce((a, b) => (nearScore(b) < nearScore(a) ? b : a)) : undefined;
   if (!f && again) return tag('Lỗi này đã bắt rồi', 'no', isPoint ? where.x : null, isPoint ? where.y : null);
   if (f) {
     found.push(f); sfx.tick(); say('Bắt được lỗi: ' + f.short);

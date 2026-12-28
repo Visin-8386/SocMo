@@ -245,7 +245,7 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 - Là game HTML5 độc lập nhúng qua `iframe` (`/thepass/index.html`), cao tự động theo nội dung, có link **Mở game toàn màn hình**. Ngay khi người chơi bắt đầu một ca, khung game tự phủ toàn màn hình (chỉ còn thấy game); thoát bằng nút **✕ Thoát** trong game, phím Esc hoặc thoát toàn màn hình của trình duyệt. Kết quả từng đĩa được gửi về trang chính qua `postMessage` (chỉ chấp nhận đúng origin) và ghi vào hồ sơ chung.
 - **Bối cảnh**: học sinh là Bếp trưởng đứng quầy ra món. Có **10 món Việt** vẽ bằng canvas: Cơm tấm sườn bì chả trứng muối, Phở bò tái, Bún chả Hà Nội, Bánh xèo miền Tây, Gỏi cuốn tôm thịt, Bún bò Huế, Bánh mì thịt, Bánh chưng ngày Tết, Bánh bèo Huế… Mỗi đĩa có thể có tới 2 lỗi.
 - **Luật chơi**:
-  - Soi **đĩa ăn**, **phiếu gọi món** và **nhiệt kế**; có mục "Món chuẩn" để đối chiếu.
+  - Soi **đĩa ăn**, **phiếu gọi món** và **nhiệt kế**; có mục "Món chuẩn" để đối chiếu. Phiếu ghi rõ **thành phần chuẩn của món** (dòng không bấm được), số lượng, món kèm và ghi chú của khách; "Món chuẩn" đã tính sẵn ghi chú của khách (bỏ ớt/hành/sữa/tôm… đúng theo ghi chú) nên đĩa vi phạm ghi chú khác hẳn bản chuẩn khi so trực tiếp. Lỗi thiếu thành phần được tính theo đúng thành phần chuẩn trên phiếu.
   - Dùng kính lúp (rê chuột hoặc giữ ngón tay kéo) để xem kỹ; bấm/thả tay để đánh dấu lỗi; nhiệt kế và từng dòng phiếu cũng bấm được. Soi trượt quá 5 lần trên một đĩa là hết lượt soi đĩa.
   - Đóng dấu **CHO RA MÓN** hoặc **TRẢ LẠI BẾP**.
   - Các nhóm lỗi: thịt/nhân chưa chín, rau/hành/ngò sai yêu cầu, đậu phộng/ớt lạ, dị vật/mốc, vết sốt bẩn, bát đĩa mẻ nứt, món kèm/dụng cụ, nhiệt độ, ghi chú khách (dị ứng tôm, không ớt, không hành…), sai tên món trên phiếu.
