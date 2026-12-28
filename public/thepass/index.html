@@ -2835,12 +2835,12 @@ const RUSH_SECONDS = 18, MAX_MISS = 5, STORE = 'thepass.sotay';
 const DISH = {
   pho: { name:'Phở Bò Tái', draw:drawPhoBo, w:1280, h:720, seed:202602, side:'Đĩa quẩy', qty:'1 tô', temp:[86,58], std:'Nóng từ 75°C',
     parts:'Bánh phở, nước dùng, thịt bò tái, hành lá & rau thơm, ớt.',
-    V:{ rim:[[432,500,62]], foreign:[[742,432,60]], chip:[[352,458,55]], smudge:[[800,200,55]], wilt:[[630,335,95]], mold:[[182,182,110]] },
+    V:{ rim:[[432,500,62]], foreign:[[742,432,60]], chip:[[352,458,55]], wilt:[[630,335,95]], mold:[[182,182,110]] },
     M:[['noHerb','hành lá và rau thơm',[[630,335,95]]], ['noBeef','thịt bò tái',[[730,345,120]]], ['noSide','đĩa quẩy',[[182,182,140]]]],
     N:{ nochili:[[625,362,90]], noherb:[[630,335,95]], peanut:[[545,432,75]] } },
   comtam: { name:'Cơm Tấm Sườn Bì Chả', draw:drawComTam, w:1200, h:800, seed:202601, side:'Chén nước mắm', qty:'1 đĩa', temp:[72,45], std:'Nóng từ 65°C',
     parts:'Cơm tấm, sườn nướng, bì thính, chả trứng muối (2 viên), chả hấp (2 lát), mỡ hành & ngò.',
-    V:{ burnt:[[390,385,100]], raw:[[420,470,75]], rim:[[352,642,70]], foreign:[[622,402,65]], chip:[[766,626,55]], smudge:[[760,190,55]], mold:[[738,446,70]] },
+    V:{ burnt:[[390,385,100]], raw:[[420,470,75]], rim:[[352,642,70]], foreign:[[622,402,65]], chip:[[766,626,55]], mold:[[738,446,70]] },
     M:[['noHerb','mỡ hành và ngò',[[552,335,80]]], ['noEgg','2 viên chả trứng muối',[[680,243,95]]], ['noCha','2 lát chả hấp',[[565,558,95]]], ['noBi','bì thính',[[738,446,95]]], ['noSide','chén nước mắm',[[948,122,100]]]],
     N:{ noherb:[[552,335,80]], peanut:[[640,455,75]] } },
   banhmi: { name:'Bánh Mì Thịt Nướng', draw:drawBanhMi, w:1200, h:800, seed:202607, side:'Ly trà đá', qty:'1 ổ', temp:[74,48], std:'Nóng từ 65°C',
@@ -2855,12 +2855,12 @@ const DISH = {
     N:{ peanut:[[858,485,75]] } },
   goicuon: { name:'Gỏi Cuốn Tôm Thịt', draw:drawGoiCuon, w:960, h:960, seed:202605, side:'Tương đậu phộng', qty:'3 cuốn + 2 khúc', temp:[6,19], cold:true, std:'Lạnh, không quá 8°C',
     parts:'Bánh tráng, tôm, thịt, bún, rau sống (trong cuốn và ăn kèm), hẹ.',
-    V:{ rim:[[345,668,60]], foreign:[[500,495,60]], wilt:[[735,268,100]], mold:[[540,462,65]], smudge:[[815,420,55]] },
+    V:{ rim:[[345,668,60]], foreign:[[500,495,60]], wilt:[[735,268,100]], mold:[[540,462,65]] },
     M:[['noHerb','rau sống ăn kèm',[[735,268,115],[148,486,75]]], ['noRoll','một cuốn gỏi',[[576,598,110],[660,520,90],[500,670,90]]], ['noSide','tương đậu phộng',[[232,218,130]]]],
     N:{ peanut:[[232,218,130]], shrimp:[[428,390,120],[502,494,120],[576,598,120]] } },
   bunbo: { name:'Bún Bò Huế', draw:drawBunBo, w:1200, h:800, seed:202606, side:'Đĩa bắp chuối, rau giá', qty:'1 tô', temp:[84,55], std:'Nóng từ 75°C',
     parts:'Bún, nước dùng, thịt bò, giò heo, hành lá & rau thơm, ớt.',
-    V:{ rim:[[262,566,65]], foreign:[[585,420,65]], chip:[[262,232,55]], smudge:[[770,250,55]], wilt:[[1012,470,100]] },
+    V:{ rim:[[262,566,65]], foreign:[[585,420,65]], chip:[[262,232,55]], wilt:[[1012,470,100]] },
     M:[['noHerb','hành lá và rau thơm',[[515,365,100]]], ['noGio','giò heo',[[376,340,85],[392,466,80]]], ['noSide','đĩa rau bắp chuối',[[1012,468,180]]]],
     N:{ nochili:[[515,375,92]], peanut:[[600,440,75]] } },
   banhxeo: { name:'Bánh Xèo Miền Tây', draw:drawBanhXeo, w:1024, h:768, seed:202604, side:'Rổ rau, nước mắm', qty:'2 cái', temp:[70,44], std:'Nóng từ 65°C',
@@ -2880,14 +2880,14 @@ const DISH = {
     N:{ shrimp:[[336,230,75],[522,210,75],[708,230,75],[228,394,75],[414,386,75],[600,380,75],[786,394,75],[322,554,75],[510,564,75],[698,552,75]] } },
   caphe: { name:'Cà Phê Phin Sữa Đá', draw:drawCaPhe, w:1200, h:800, seed:202610, side:'Muỗng khuấy', qty:'1 ly + 1 phin', temp:[6,19], cold:true, std:'Lạnh, không quá 8°C',
     parts:'Cà phê phin, sữa đặc, đá viên, ống hút.',
-    V:{ foreign:[[432,262,60]], chip:[[334,226,55]], smudge:[[405,470,60]], rim:[[640,720,60]] },
+    V:{ foreign:[[432,262,60]], chip:[[334,226,55]], rim:[[640,720,60]] },
     M:[['noIce','đá viên',[[432,350,130]]], ['noStraw','ống hút',[[510,160,110],[470,360,90]]], ['noSide','muỗng khuấy',[[610,724,110]]], ['noMilk','sữa đặc',[[432,590,90],[786,620,75]]]],
     N:{ black:[[432,590,100],[786,620,80]] } },
 };
 const V_INFO = {
   burnt:['Cháy đen','Cháy đen: đắng, phải làm lại.'], raw:['Thịt chưa chín','Thịt còn hồng sống: nguy cơ ngộ độc.'],
   rim:['Sốt vấy bẩn','Sốt vấy ra ngoài: phải lau hoặc bày lại.'], chip:['Mẻ, nứt','Bát đĩa mẻ hoặc nứt: mảnh vỡ có thể lẫn vào món.'],
-  smudge:['Dấu tay bẩn','Dấu tay dính dầu mỡ: phải thay hoặc lau sạch.'], wilt:['Rau héo úa','Rau héo úa: bỏ, thay rau tươi.'],
+  wilt:['Rau héo úa','Rau héo úa: bỏ, thay rau tươi.'],
   mold:['Mốc','Có đốm mốc: bỏ toàn bộ, báo bếp kiểm tra kho.'], foreign:['Dị vật','Có dị vật'],
 };
 const FOREIGN = { hair:'sợi tóc', fly:'con ruồi', plastic:'mảnh nhựa xanh', worm:'con sâu', roach:'con gián', staple:'kim bấm', bandaid:'băng cá nhân' };
@@ -2900,7 +2900,7 @@ const NOTE_TEXT = {
   black: { t:'Cà phê đen, KHÔNG sữa', flag:'noMilk', why:'Khách gọi cà phê đen mà vẫn pha sữa đặc.' },
 };
 const ZONES = [['meat','Thịt, nhân, topping'],['herb','Rau, hành, ngò'],['surface','Đậu phộng, ớt lạ trên món'],['foreign','Dị vật, mốc'],['rim','Vệt sốt, vết bẩn'],['vessel','Bát, đĩa, ly'],['side','Món kèm, dụng cụ'],['temp','Nhiệt độ'],['note','Ghi chú của khách'],['title','Tên món trên phiếu']];
-const ZONE_OF = { burnt:'meat', raw:'meat', rim:'rim', smudge:'rim', chip:'vessel', wilt:'herb', mold:'foreign', foreign:'foreign' };
+const ZONE_OF = { burnt:'meat', raw:'meat', rim:'rim', chip:'vessel', wilt:'herb', mold:'foreign', foreign:'foreign' };
 
 const shuffle = (a) => { for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 const any = (a) => a[Math.random()*a.length|0];
@@ -3054,12 +3054,6 @@ function drawChip(g, x, y, r) {
   crack(); stroke(g,'rgba(255,255,255,0.85)',6); crack(); stroke(g,'#24160c',3);
   g.restore();
 }
-function drawSmudge(g, x, y, r) {
-  g.save(); g.translate(x, y); g.rotate(-0.5);
-  ell(g, 0, 0, r*0.66, r*0.86, 'rgba(120,74,20,0.42)');
-  for (let i=1;i<8;i++) { g.beginPath(); g.ellipse(0, i*2, r*0.085*i, r*0.11*i, 0, 0.3*(i%3), TAU-0.6*(i%2)); stroke(g,'rgba(76,42,8,0.85)',2.6); }
-  g.restore();
-}
 function drawMold(g, x, y, r) {
   const rng = mulberry32(31);
   for (let i=0;i<9;i++) {
@@ -3115,7 +3109,7 @@ function drawPeanuts(g, x, y) {
     ell(g, px-r*0.3, py-r*0.3, r*0.3, r*0.2, 'rgba(255,250,220,0.85)', rot);
   }
 }
-const PAINT = { burnt:drawBurnt, raw:drawRaw, rim:drawSpill, chip:drawChip, smudge:drawSmudge, mold:drawMold, wilt:drawWilt };
+const PAINT = { burnt:drawBurnt, raw:drawRaw, rim:drawSpill, chip:drawChip, mold:drawMold, wilt:drawWilt };
 const PLATE_CACHE = new Map();
 function renderPlate(canvas, p) {
   const d = p.d;
