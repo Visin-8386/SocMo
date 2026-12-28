@@ -856,7 +856,8 @@ Clip 8–17 s đi liền một mạch: quầy bar → bếp nóng dọc dãy b�
 
 - Ảnh chụp trình duyệt trong app (910×670): cảnh 01, 02, 03, 04, 06 và thẻ kết — khung phim sáng rõ, chữ vẫn đọc tốt; thẻ kết thấy đầu bếp với kệ, cửa sổ và quầy bếp.
 - `tsc --noEmit`, `eslint`: sạch; `vitest`: 63/63; `verify-cuon-assets.mjs`: ĐẠT; `e2e-demo-cuon.mjs`: **64/64 ĐẠT** (đã chạy lại sau khi sửa; xem `qa-e2e-demo-cuon-results.json` + ảnh chụp `qa-screenshots/demo-cuon-*.png`).
-- CSS gzip tuyến `/demo-cuon` sau sửa: xem ghi chú cuối (ngân sách ≤ 5 KB).
+- CSS gzip riêng tuyến `/demo-cuon` sau sửa: **21.934 B raw / 4.818 B gzip** (≈ 4,70 KiB, trong ngân sách ≤ 5 KB).
+- Ảnh chụp E2E mới: `qa-screenshots/demo-cuon-desktop-p1000.png` (thẻ kết: cửa sổ, quầy, đầu bếp sáng rõ sau thẻ) và `demo-cuon-mobile-p1000.png` (dải phim phía trên vẫn sáng, chữ trên nền tối).
 
 ### E.4. Tệp đã sửa (vòng 4)
 

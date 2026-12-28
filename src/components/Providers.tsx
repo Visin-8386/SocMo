@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { MotionConfig } from "motion/react";
 import type { PropsWithChildren } from "react";
 import { JourneyShell } from "@/components/layout/JourneyShell";
+import { withBasePath } from "@/lib/base-path";
 
 /**
  * Providers client: MotionConfig reducedMotion="user" + khung hành trình dùng chung
@@ -18,7 +19,7 @@ export function Providers({ children }: PropsWithChildren) {
     if (process.env.NODE_ENV !== "production") return;
     if (!("serviceWorker" in navigator)) return;
     const register = () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
+      navigator.serviceWorker.register(withBasePath("/sw.js")).catch(() => {
         /* offline là lớp dự phòng — lỗi thì trang vẫn chạy bình thường */
       });
     };

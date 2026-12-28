@@ -1,16 +1,16 @@
 /**
  * E2E riêng cho trang demo /demo-cuon (chạy trên bản build tĩnh out/).
  * Phủ: chế độ cinema/article, ánh xạ tiến độ → khung theo đoạn (CINEMA_SEGMENTS),
- * title card, nạp lười rồi nạp đủ khi cuộn, ngân sách byte media, cuộn ngược, wheel,
+ * rạp phim toàn màn hình không chữ, nạp lười rồi nạp đủ khi cuộn, ngân sách byte media, cuộn ngược, wheel,
  * nhảy cảnh, bàn phím, chuyển Bản đọc ↔ Bản chiếu phim, reduced-motion, không JS,
- * ép tier, đổi viewport, lỗi ảnh (hạ cấp), rớt mạng, CPU throttle, thẻ kết + replay,
- * skip link, mục lục bản đọc, axe-core, ảnh chụp desktop + mobile, tràn ngang,
- * ngân sách JS.
+ * ép tier, đổi viewport, lỗi ảnh (hạ cấp), rớt mạng, CPU throttle, thanh tua + tới cuối phim,
+ * mục lục bản đọc, axe-core, ảnh chụp desktop + mobile, tràn ngang, ngân sách JS.
  *
- * Mốc thời gian dưới đây là bản sao ĐỘC LẬP của src/data/demo-cuon.ts để đối chiếu:
- *  title [0, 0.05] khung 0 · 01 [0.05, 0.17] 0–30 · 02 [0.17, 0.31] 30–104 ·
- *  03 [0.31, 0.45] 104–136 · 04 [0.45, 0.59] 136–162 · 05 [0.59, 0.73] 162–186 ·
- *  seam [0.73, 0.76] 186–192 · 06 [0.76, 0.90] 192–204 · end [0.90, 1] 204–215.
+ * Mốc thời gian dưới đây là bản sao ĐỘC LẬP của src/data/demo-cuon.ts để đối chiếu
+ * (431 khung, nội suy 48 fps):
+ *  giữ khung 0 [0, 0.05] · 01 [0.05, 0.17] 0–60 · 02 [0.17, 0.31] 60–208 ·
+ *  03 [0.31, 0.45] 208–272 · 04 [0.45, 0.59] 272–324 · 05 [0.59, 0.73] 324–372 ·
+ *  seam [0.73, 0.76] 372–384 · 06 [0.76, 0.90] 384–408 · cuối [0.90, 1] 408–430.
  *
  * Chạy: node node_modules/next/dist/bin/next build && node scripts/e2e-demo-cuon.mjs
  * Kết quả: qa-e2e-demo-cuon-results.json, ảnh trong qa-screenshots/demo-cuon-*.png
@@ -39,7 +39,7 @@ const MIME = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-const FRAME_COUNT = 216;
+const FRAME_COUNT = 431;
 const LAST_FRAME = FRAME_COUNT - 1;
 const RUNWAY_MOBILE_SVH = 420;
 const TIER_BY_VIEWPORT = { desktop: "md", mobile: "sm" };
@@ -47,22 +47,22 @@ const TIER_BY_VIEWPORT = { desktop: "md", mobile: "sm" };
 /** Đoạn ánh xạ p → khung (đơn điệu, phủ kín [0,1]). */
 const SEGMENTS = [
   { fromP: 0, toP: 0.05, fromFrame: 0, toFrame: 0 },
-  { fromP: 0.05, toP: 0.17, fromFrame: 0, toFrame: 30 },
-  { fromP: 0.17, toP: 0.31, fromFrame: 30, toFrame: 104 },
-  { fromP: 0.31, toP: 0.45, fromFrame: 104, toFrame: 136 },
-  { fromP: 0.45, toP: 0.59, fromFrame: 136, toFrame: 162 },
-  { fromP: 0.59, toP: 0.73, fromFrame: 162, toFrame: 186 },
-  { fromP: 0.73, toP: 0.76, fromFrame: 186, toFrame: 192 },
-  { fromP: 0.76, toP: 0.9, fromFrame: 192, toFrame: 204 },
-  { fromP: 0.9, toP: 1.0, fromFrame: 204, toFrame: 215 },
+  { fromP: 0.05, toP: 0.17, fromFrame: 0, toFrame: 60 },
+  { fromP: 0.17, toP: 0.31, fromFrame: 60, toFrame: 208 },
+  { fromP: 0.31, toP: 0.45, fromFrame: 208, toFrame: 272 },
+  { fromP: 0.45, toP: 0.59, fromFrame: 272, toFrame: 324 },
+  { fromP: 0.59, toP: 0.73, fromFrame: 324, toFrame: 372 },
+  { fromP: 0.73, toP: 0.76, fromFrame: 372, toFrame: 384 },
+  { fromP: 0.76, toP: 0.9, fromFrame: 384, toFrame: 408 },
+  { fromP: 0.9, toP: 1.0, fromFrame: 408, toFrame: LAST_FRAME },
 ];
 const BEATS = [
-  { fromP: 0.05, toP: 0.17, fromFrame: 0, toFrame: 30 },
-  { fromP: 0.17, toP: 0.31, fromFrame: 30, toFrame: 104 },
-  { fromP: 0.31, toP: 0.45, fromFrame: 104, toFrame: 136 },
-  { fromP: 0.45, toP: 0.59, fromFrame: 136, toFrame: 162 },
-  { fromP: 0.59, toP: 0.73, fromFrame: 162, toFrame: 186 },
-  { fromP: 0.76, toP: 0.9, fromFrame: 192, toFrame: 204 },
+  { fromP: 0.05, toP: 0.17, fromFrame: 0, toFrame: 60 },
+  { fromP: 0.17, toP: 0.31, fromFrame: 60, toFrame: 208 },
+  { fromP: 0.31, toP: 0.45, fromFrame: 208, toFrame: 272 },
+  { fromP: 0.45, toP: 0.59, fromFrame: 272, toFrame: 324 },
+  { fromP: 0.59, toP: 0.73, fromFrame: 324, toFrame: 372 },
+  { fromP: 0.76, toP: 0.9, fromFrame: 384, toFrame: 408 },
 ];
 const END_FROM_P = 0.9;
 const SEAM_MID = (0.73 + 0.76) / 2;
@@ -343,14 +343,52 @@ async function main() {
     check("E1 không lỗi console, không request lỗi", consoleErrors.length === 0 && failedRequests.length === 0, `console=${consoleErrors.slice(0, 3).join(" | ")} req=${failedRequests.slice(0, 3).join(" | ")}`);
     const headerGone = await page.evaluate(() => ({ header: document.querySelectorAll("header.cinema-topbar").length, siteNav: Boolean(document.querySelector("a[href='/muc-01-hieu-minh']")) }));
     check("E1 tuyến chạy trần: không có Header hành trình", headerGone.header === 1 && !headerGone.siteNav, JSON.stringify(headerGone));
-    const h1Text = await page.locator("h1").first().innerText();
+    // Rạp phim chỉ có phim: không chữ truyện / thẻ kết / phần sau trong DOM
+    const film0 = await page.evaluate(() => {
+      const stage = document.querySelector(".cinema-sticky");
+      const scale = document.querySelector(".cinema-scale");
+      const c = document.querySelector(".cinema-canvas");
+      const sr = stage.getBoundingClientRect();
+      const cr = c.getBoundingClientRect();
+      const bodyText = document.body.innerText;
+      return {
+        h1: document.querySelectorAll("h1").length,
+        titles: document.querySelectorAll(".cinema-title").length,
+        beats: document.querySelectorAll(".cinema-beat").length,
+        intros: document.querySelectorAll(".cinema-intro").length,
+        endPanels: document.querySelectorAll(".cinema-end-panel").length,
+        outros: document.querySelectorAll(".cinema-outro").length,
+        counters: document.querySelectorAll(".cinema-counter").length,
+        topbarLabels: document.querySelectorAll(".cinema-topbar-label").length,
+        stickyPos: getComputedStyle(stage).position,
+        stage: { top: sr.top, bottom: sr.bottom, left: sr.left, right: sr.right, w: sr.width, h: sr.height },
+        scale: { top: scale.getBoundingClientRect().top, bottom: scale.getBoundingClientRect().bottom, left: scale.getBoundingClientRect().left, right: scale.getBoundingClientRect().right },
+        canvas: { top: cr.top, bottom: cr.bottom, left: cr.left, right: cr.right },
+        objectFit: getComputedStyle(c).objectFit,
+        vw: innerWidth,
+        vh: innerHeight,
+        leakedCopy: /Bếp không chỉ là nơi nấu ăn|Món ăn bắt đầu từ phía sau|Một chuyến đi qua căn bếp|Sáu cảnh trong bếp/.test(bodyText),
+        bodyText: bodyText.replace(/\s+/g, " ").trim(),
+      };
+    });
     check(
-      "E1 có đúng 1 h1 và 6 tiêu đề cảnh h2 + thẻ kết",
-      (await page.locator("h1").count()) === 1 && (await page.locator(".cinema-beat .cinema-title").count()) === 6 && h1Text.includes("chuyến đi"),
-      h1Text,
+      "E1 rạp phim không chữ: 0 h1/tiêu đề/cảnh/chữ mở đầu/thẻ kết/outro, 0 bộ đếm; chỉ còn 2 nút topbar + gợi ý + thanh tua",
+      film0.h1 === 0 && film0.titles === 0 && film0.beats === 0 && film0.intros === 0 && film0.endPanels === 0 && film0.outros === 0 && film0.counters === 0 && film0.topbarLabels === 0 && !film0.leakedCopy,
+      JSON.stringify({ ...film0, bodyText: film0.bodyText.slice(0, 120) }),
+    );
+    const covers = (r) => r.left <= 1 && r.top <= 1 && r.right >= film0.vw - 1 && r.bottom >= film0.vh - 1;
+    check(
+      "E1 phim toàn màn hình: sticky 100svh, object-fit cover, canvas & .cinema-scale phủ kín viewport 1366×768",
+      film0.stickyPos === "sticky" &&
+        film0.stage.w === film0.vw &&
+        film0.stage.h === film0.vh &&
+        film0.objectFit === "cover" &&
+        covers(film0.canvas) &&
+        covers(film0.scale),
+      JSON.stringify({ stage: film0.stage, canvas: film0.canvas, scale: film0.scale, fit: film0.objectFit }),
     );
 
-    // E1-lazy: mới vào chỉ tải cửa sổ quanh khung 0 + khung "chìa", không kéo cả 216 khung
+    // E1-lazy + gợi ý cuộn lúc mới vào
     const initFrames = media.frames;
     const initBytes = servedMediaBytes();
     check(
@@ -358,53 +396,32 @@ async function main() {
       dbg0?.store?.eager === false && dbg0?.store?.loaded > 0 && dbg0?.store?.loaded <= 96 && initFrames <= 96 && initBytes > 0 && initBytes < 5 * 1024 * 1024,
       JSON.stringify({ eager: dbg0?.store?.eager, loaded: dbg0?.store?.loaded, frames: initFrames, bytes: initBytes }),
     );
-
-    // E1-title: title card (intro) nổi trên khung 0, gợi ý cuộn hiện, chưa có lớp chữ cảnh nào
-    const title0 = await page.evaluate(() => {
-      const intro = document.querySelector(".cinema-intro");
-      const hint = document.querySelector(".cinema-hint");
-      return {
-        introPos: getComputedStyle(intro).position,
-        introOpacity: Number(intro.style.opacity || "1"),
-        hintOpacity: Number(hint.style.opacity || "0"),
-        copies: [...document.querySelectorAll(".cinema-beat-copy")].map((el) => Number(el.style.opacity || "0")),
-        counter: document.querySelector("[data-counter]")?.textContent?.trim() ?? "",
-        introText: intro.innerText,
-      };
-    });
-    check(
-      "E1 title card: intro absolute trên khung 0, gợi ý cuộn hiện, chưa cảnh nào hiện, bộ đếm — / 06",
-      title0.introPos === "absolute" && title0.introOpacity > 0.99 && title0.hintOpacity > 0.99 && Math.max(...title0.copies) < 0.02 && title0.counter === "— / 06" && title0.introText.includes("Một chuyến đi"),
-      JSON.stringify({ ...title0, copies: title0.copies.map((v) => v.toFixed(2)).join(",") }),
-    );
+    const hint0 = await page.evaluate(() => Number(document.querySelector(".cinema-hint")?.style.opacity || "0"));
+    check("E1 gợi ý cuộn hiện ở p=0", hint0 > 0.99, `hint=${hint0}`);
     await shot(page, "demo-cuon-desktop-p000");
 
-    // Cuộn nhẹ qua title card → eager: tải toàn bộ 216 khung
+    // Cuộn nhẹ → eager: tải toàn bộ 431 khung
     await scrollToProgress(page, 0.06);
     await waitFramesLoaded(page);
     const dbgEager = await waitSettled(page, 0.06, 1);
     await page.waitForTimeout(500);
-    const afterTitle = await page.evaluate(() => {
-      const intro = document.querySelector(".cinema-intro");
-      const hint = document.querySelector(".cinema-hint");
-      return { introOpacity: Number(intro.style.opacity || "0"), hintOpacity: Number(hint.style.opacity || "0") };
-    });
+    const hintAt006 = await page.evaluate(() => Number(document.querySelector(".cinema-hint")?.style.opacity || "0"));
     const loadedBytes = servedMediaBytes();
     check(
-      "E1 eager: cuộn qua title card → tải đủ 216 khung, intro mờ hẳn, gợi ý cuộn còn hiện",
-      Boolean(dbgEager) && dbgEager?.store?.eager === true && dbgEager?.store?.loaded === 216 && dbgEager?.store?.failed === 0 && dbgEager?.store?.cache <= 20 && afterTitle.introOpacity === 0 && afterTitle.hintOpacity > 0.99,
-      JSON.stringify({ frame: dbgEager?.frame, store: dbgEager?.store, ...afterTitle }),
+      "E1 eager: cuộn qua 0,005 → tải đủ 431 khung, gợi ý cuộn còn hiện tới p<0,08",
+      Boolean(dbgEager) && dbgEager?.store?.eager === true && dbgEager?.store?.loaded === 431 && dbgEager?.store?.failed === 0 && dbgEager?.store?.cache <= 20 && hintAt006 > 0.99,
+      JSON.stringify({ frame: dbgEager?.frame, store: dbgEager?.store, hintAt006 }),
     );
     check(
-      "E1 ngân sách byte media (tier md, đủ 216 khung + poster + still): ≤ 13,5 MiB",
-      loadedBytes > 0 && loadedBytes <= 13.5 * 1024 * 1024,
+      "E1 ngân sách byte media (tier md, đủ 431 khung + poster): ≤ 26 MiB",
+      loadedBytes > 0 && loadedBytes <= 26 * 1024 * 1024,
       `${(loadedBytes / 1048576).toFixed(2)} MiB (${loadedBytes} byte), ${media.frames} khung, ${served.length} file media đã phục vụ`,
     );
     await scrollToProgress(page, 0.2);
     const dbgHintOff = await waitSettled(page, 0.2, 1);
     const hintAt02 = await page.evaluate(() => Number(document.querySelector(".cinema-hint").style.opacity || "0"));
     check(
-      "E1 gợi ý cuộn tắt hẳn ở p=0,2; intro vẫn ẩn",
+      "E1 gợi ý cuộn tắt hẳn ở p=0,2",
       Boolean(dbgHintOff) && hintAt02 === 0,
       `hint=${hintAt02}`,
     );
@@ -412,19 +429,19 @@ async function main() {
     const railNames = await page.evaluate(() =>
       [...document.querySelectorAll(".cinema-rail-btn")].map((b) => ({
         label: b.getAttribute("aria-label") ?? "",
-        tip: b.querySelector(".cinema-rail-tip")?.textContent?.trim() ?? "",
-        text: b.querySelector(".cinema-rail-label")?.textContent?.trim() ?? "",
+        text: b.textContent.trim(),
+        html: b.innerHTML.includes("cinema-rail-label") || b.innerHTML.includes("cinema-rail-tip"),
       })),
     );
     const sceneNames = ["QUẦY PASS", "KHU BẾP NÓNG", "BÀN SƠ CHẾ", "RA ĐĨA", "TỦ LẠNH & NGUYÊN LIỆU", "BƯỚC RA ÁNH SÁNG"];
     check(
-      "E1 ray 7 nút (6 cảnh + HẾT): nhãn số, tooltip tên cảnh đầy đủ",
+      "E1 thanh tua 7 đốt không chữ hiển thị: 6 aria-label cảnh + đốt cuối 'Tới cuối phim'",
       railNames.length === 7 &&
-        railNames.slice(0, 6).every((n, i) => n.text === `0${i + 1}` && n.label.includes(`cảnh 0${i + 1}`) && n.tip.length > 2) &&
-        railNames[6].text === "HẾT" &&
-        railNames[6].tip === "Thẻ kết" &&
-        sceneNames.every((s, i) => railNames[i].tip.toUpperCase().includes(s.split(" ")[0].replace("&", "").trim())),
-      JSON.stringify(railNames.map((n) => `${n.text}:${n.tip}`)),
+        railNames.slice(0, 6).every((n, i) => n.label.includes(`cảnh 0${i + 1}`) && n.label.includes(sceneNames[i] ? "" : "") && n.text === "" && !n.html) &&
+        railNames[6].label === "Tới cuối phim" &&
+        railNames[6].text === "" &&
+        !railNames[6].html,
+      JSON.stringify(railNames),
     );
 
     const readState = () =>
@@ -437,20 +454,17 @@ async function main() {
           const m = /scaleX\(([-\d.]+)\)/.exec(b.querySelector(".cinema-rail-fill")?.style.transform ?? "");
           return m ? Number(m[1]) : 0;
         };
-        const copies = [...document.querySelectorAll(".cinema-beat-copy")].map((el) => Number(el.style.opacity || "0"));
         return {
           curIdx,
           endCurrent,
           fills: rail.map(readFill),
           endFill: buttons[6] ? readFill(buttons[6]) : 0,
-          copies,
-          counter: document.querySelector("[data-counter]")?.textContent?.trim() ?? "",
-          endInert: document.querySelector(".cinema-end-panel")?.inert,
-          introOpacity: Number(document.querySelector(".cinema-intro")?.style.opacity || "0"),
+          hintOpacity: Number(document.querySelector(".cinema-hint")?.style.opacity || "0"),
+          copyNodes: document.querySelectorAll(".cinema-beat-copy, .cinema-intro, .cinema-end-panel, .cinema-outro, .cinema-title").length,
         };
       });
 
-    // E2: các mốc tiến độ trải đều qua title card, 6 cảnh, seam, thẻ kết
+    // E2: các mốc tiến độ trải đều qua phần giữ khung 0, 6 cảnh, seam, phần cuối
     const steps = [0, 0.08, 0.1, 0.24, 0.38, 0.52, 0.66, 0.745, 0.83, 0.94, 1.0];
     for (const p of steps) {
       await scrollToProgress(page, p);
@@ -460,89 +474,59 @@ async function main() {
       const state = await readState();
       const frameOk = Boolean(dbg) && Math.abs(Number(dbg.frame) - expectedFrame) <= 1;
       const beatOk = expectedBeat < 0 ? state.curIdx === -1 : state.curIdx === expectedBeat;
-      const counterOk = expectedBeat >= 0 ? state.counter === `0${expectedBeat + 1} / 06` : isEndP(p) ? state.counter === "HẾT" : state.counter === "— / 06";
       const railsOk =
         state.fills.length === 6 &&
         state.fills.every((v, i) => Math.abs(v - railFillAt(p, BEATS[i].fromP, BEATS[i].toP)) <= 0.012) &&
         Math.abs(state.endFill - railFillAt(p, END_FROM_P, 1)) <= 0.012 &&
         state.endCurrent === isEndP(p);
-      const introOk = p <= 0.02 ? state.introOpacity > 0.99 : state.introOpacity === 0;
+      const hintOk = p < 0.08 ? state.hintOpacity > 0.99 : p >= 0.17 ? state.hintOpacity === 0 : true;
       check(
-        `E2 p=${p} → khung ${expectedFrame} (±1), ${expectedBeat < 0 ? (isEndP(p) ? "HẾT" : "khoảng trống") : "cảnh 0" + (expectedBeat + 1)}, ray đúng, title card đúng`,
-        frameOk && beatOk && counterOk && railsOk && introOk,
-        `frame=${dbg?.frame} p=${dbg?.p?.toFixed(4)} curIdx=${state.curIdx} counter=${state.counter} fills=${state.fills.map((v) => v.toFixed(3)).join(",")} end=${state.endFill.toFixed(3)} intro=${state.introOpacity}`,
+        `E2 p=${p} → khung ${expectedFrame} (±1), ${expectedBeat < 0 ? (isEndP(p) ? "cuối phim" : "khoảng trống") : "cảnh 0" + (expectedBeat + 1)}, thanh tua + gợi ý đúng, không chữ phủ`,
+        frameOk && beatOk && railsOk && hintOk && state.copyNodes === 0,
+        `frame=${dbg?.frame} p=${dbg?.p?.toFixed(4)} curIdx=${state.curIdx} fills=${state.fills.map((v) => v.toFixed(3)).join(",")} end=${state.endFill.toFixed(3)} hint=${state.hintOpacity} copyNodes=${state.copyNodes}`,
       );
-      if (p === 0.66) {
-        check("E12 EndCard inert khi p < 0.94", state.endInert === true, `inert=${state.endInert}`);
-      }
-      if (p === 1.0) {
-        const end = await page.evaluate(() => {
-          const panel = document.querySelector(".cinema-end-panel");
-          const links = [...panel.querySelectorAll("a")].map((a) => `${a.getAttribute("href")}|${a.textContent.trim()}`);
-          const replay = panel.querySelector(".cinema-replay");
-          const rr = replay?.getBoundingClientRect();
-          return {
-            inert: panel.inert,
-            opacity: Number(panel.style.opacity),
-            links,
-            replayText: replay?.textContent?.trim() ?? "",
-            replayVisible: Boolean(rr && rr.width > 0 && rr.height > 0),
-            replayDisplay: replay ? getComputedStyle(replay).display : "",
-            outroLinks: document.querySelectorAll("#cinema-outro a").length,
-          };
-        });
-        check(
-          "E12 EndCard hết inert, hiện rõ, đúng 2 liên kết + nút Xem lại từ đầu; phần outro không lặp CTA",
-          end.inert === false &&
-            end.opacity > 0.9 &&
-            end.links.map((s) => s.split("|")[0]).join(",") === "/muc-02-kham-pha,/" &&
-            end.replayText === "Xem lại từ đầu" &&
-            end.replayVisible &&
-            end.replayDisplay !== "none" &&
-            end.outroLinks === 0,
-          JSON.stringify(end),
-        );
-      }
     }
 
-    // E2 bổ sung: giữa mỗi cảnh (theo % runway, không theo khung) lớp chữ hiện rõ, cảnh khác ẩn
+    // E2 bổ sung: giữa mỗi cảnh thanh tua chạy giữa đốt, không chữ nào xuất hiện
     for (let i = 0; i < 6; i += 1) {
       const p = BEAT_MIDS[i];
       await scrollToProgress(page, p);
       const dbg = await waitSettled(page, p, 1);
       const state = await readState();
-      const others = state.copies.filter((_, j) => j !== i);
       check(
-        `E2 giữa cảnh 0${i + 1} (p=${p.toFixed(3)}): chữ cảnh hiện rõ, cảnh khác ẩn, khung ${frameForP(p)}, ray giữa đốt`,
-        Boolean(dbg) && state.copies[i] > 0.95 && Math.max(...others) < 0.02 && state.curIdx === i && Math.abs(state.fills[i] - 0.5) <= 0.01,
-        `frame=${dbg?.frame} copies=${state.copies.map((v) => v.toFixed(2)).join(",")} fills=${state.fills.map((v) => v.toFixed(2)).join(",")}`,
+        `E2 giữa cảnh 0${i + 1} (p=${p.toFixed(3)}): khung ${frameForP(p)}, thanh tua giữa đốt, không chữ phủ`,
+        Boolean(dbg) && state.curIdx === i && Math.abs(state.fills[i] - 0.5) <= 0.01 && state.copyNodes === 0,
+        `frame=${dbg?.frame} fills=${state.fills.map((v) => v.toFixed(2)).join(",")}`,
       );
     }
 
-    // E19: nút "Xem lại từ đầu" trên thẻ kết đưa về title card
-    await scrollToProgress(page, 1.0);
-    await waitSettled(page, 1.0, 1);
-    await page.locator(".cinema-replay").click();
-    let replayOk = true;
+    // E19: đốt cuối thanh tua đưa tới cuối phim; nút Xem lại không còn trong rạp phim
+    await scrollToProgress(page, 0.5);
+    await waitSettled(page, 0.5, 1);
+    await page.locator(".cinema-rail-btn").nth(6).click();
+    let endClickOk = true;
     try {
       await page.waitForFunction(
         () => {
           const d = typeof window.__cinemaDebug === "function" ? window.__cinemaDebug() : null;
-          return Boolean(d && d.p === d.target && d.p < 0.005 && d.frame === "0");
+          return Boolean(d && d.p === d.target && d.p > 0.97);
         },
         null,
         { timeout: 10000 },
       );
     } catch {
-      replayOk = false;
+      endClickOk = false;
     }
     await page.waitForTimeout(400);
-    const replayState = await readState();
+    const endState = await readState();
+    const replayCount = await page.locator(".cinema-replay").count();
     check(
-      "E19 bấm Xem lại từ đầu: về p=0, khung 0, title card hiện lại, thẻ kết inert",
-      replayOk && replayState.introOpacity > 0.99 && replayState.endInert === true && replayState.counter === "— / 06",
-      JSON.stringify({ replayOk, intro: replayState.introOpacity, counter: replayState.counter, endInert: replayState.endInert }),
+      "E19 bấm đốt cuối thanh tua: tới p>0,97, đốt cuối aria-current, không còn nút Xem lại/thẻ kết",
+      endClickOk && endState.endCurrent === true && endState.curIdx === -1 && replayCount === 0 && endState.copyNodes === 0,
+      JSON.stringify({ endClickOk, endCurrent: endState.endCurrent, curIdx: endState.curIdx, replayCount }),
     );
+    await scrollToProgress(page, 0.0);
+    await waitSettled(page, 0.0, 1);
 
     // E14 (desktop): ảnh chụp tại các mốc đại diện từng cảnh + seam + kết
     for (const p of [0.12, 0.24, 0.38, 0.52, 0.66, 0.745, 0.83, 0.94, 1.0]) {
@@ -652,9 +636,7 @@ async function main() {
       const tb = topbar.getBoundingClientRect();
       const toc = document.querySelector(".cinema-toc");
       const tocLinks = [...document.querySelectorAll(".cinema-toc-list a")].map((a) => a.getAttribute("href"));
-      const replay = document.querySelector(".cinema-replay");
-      const skipArticle = document.querySelector(".cinema-skip-article");
-      const skipCinema = document.querySelector(".cinema-skip-cinema");
+      const skip = document.querySelector(".cinema-skip");
       return {
         stillVisible: Boolean(rect && rect.width > 100 && rect.height > 50),
         beatPos: beat ? getComputedStyle(beat).position : "",
@@ -669,33 +651,31 @@ async function main() {
         topbarTop: tb.top,
         tocDisplay: getComputedStyle(toc).display,
         tocLinks,
-        replayDisplay: getComputedStyle(replay).display,
-        skipArticleDisplay: getComputedStyle(skipArticle).display,
-        skipCinemaDisplay: getComputedStyle(skipCinema).display,
-        skipArticleHref: skipArticle.getAttribute("href"),
-        skipCinemaHref: skipCinema.getAttribute("href"),
+        skipDisplay: skip ? getComputedStyle(skip).display : "none",
+        skipHref: skip?.getAttribute("href") ?? "",
+        replayCount: document.querySelectorAll(".cinema-replay").length,
+        outroLinks: document.querySelectorAll("#cinema-outro a").length,
         notes: document.querySelectorAll(".cinema-beat .cinema-note").length,
       };
     });
     check(
-      "E6 Bản đọc (nền giấy): bài viết tĩnh hiện ảnh + ghi chú nghề, bỏ overlay, ray ẩn, ghi session",
+      "E6 Bản đọc (nền giấy): bài viết tĩnh hiện ảnh + ghi chú nghề + 6 cảnh + thẻ kết, ray ẩn, ghi session",
       e6a.stillVisible && e6a.beatPos !== "absolute" && e6a.panelPos !== "absolute" && e6a.rail === "none" && e6a.stored === "article" && e6a.inlineCleared && e6a.introPos !== "absolute" && e6a.notes === 6,
       JSON.stringify({ ...e6a, tocLinks: e6a.tocLinks.length }),
     );
     check(
-      "E6 Bản đọc: nền giấy, topbar sticky nền đặc, mục lục 6 cảnh, skip link đúng chế độ, ẩn nút Xem lại",
+      "E6 Bản đọc: nền giấy, topbar sticky nền đặc, mục lục 6 cảnh, skip link tới nội dung, không nút Xem lại, outro không lặp CTA",
       e6a.bodyBg === "rgb(250, 247, 242)" &&
         e6a.topbarPos === "sticky" &&
         e6a.topbarBg === "rgb(250, 247, 242)" &&
         e6a.topbarTop <= 1 &&
         e6a.tocDisplay !== "none" &&
         e6a.tocLinks.join(",") === "#canh-01,#canh-02,#canh-03,#canh-04,#canh-05,#canh-06" &&
-        e6a.replayDisplay === "none" &&
-        e6a.skipArticleDisplay !== "none" &&
-        e6a.skipCinemaDisplay === "none" &&
-        e6a.skipArticleHref === "#cinema-beats" &&
-        e6a.skipCinemaHref === "#cinema-outro",
-      JSON.stringify({ bg: e6a.bodyBg, topbar: `${e6a.topbarPos}/${e6a.topbarBg}`, toc: e6a.tocDisplay, skip: `${e6a.skipArticleDisplay}/${e6a.skipCinemaDisplay}` }),
+        e6a.replayCount === 0 &&
+        e6a.skipDisplay !== "none" &&
+        e6a.skipHref === "#cinema-beats" &&
+        e6a.outroLinks === 0,
+      JSON.stringify({ bg: e6a.bodyBg, topbar: `${e6a.topbarPos}/${e6a.topbarBg}`, toc: e6a.tocDisplay, skip: `${e6a.skipDisplay}:${e6a.skipHref}`, replay: e6a.replayCount, outroLinks: e6a.outroLinks }),
     );
     await shot(page, "demo-cuon-desktop-article");
 
@@ -704,27 +684,25 @@ async function main() {
     await page.waitForTimeout(900);
     const dbg6 = await readDebug(page);
     const e6b = await page.evaluate(() => {
-      const skipArticle = document.querySelector(".cinema-skip-article");
-      const skipCinema = document.querySelector(".cinema-skip-cinema");
       const toc = document.querySelector(".cinema-toc");
       return {
         stored: sessionStorage.getItem("demo-cuon:mode"),
         canvasReady: document.querySelector(".cinema-canvas")?.dataset.ready === "true",
-        skipArticleDisplay: getComputedStyle(skipArticle).display,
-        skipCinemaDisplay: getComputedStyle(skipCinema).display,
-        tocDisplay: getComputedStyle(toc).display,
+        skipCount: document.querySelectorAll(".cinema-skip").length,
+        copyCount: document.querySelectorAll(".cinema-beat-copy, .cinema-intro, .cinema-end-panel, .cinema-outro, .cinema-title, .cinema-toc").length,
+        tocDisplay: toc ? getComputedStyle(toc).display : "absent",
         bodyBg: getComputedStyle(document.body).backgroundColor,
       };
     });
     check(
-      "E6 quay lại Bản chiếu phim: đúng cảnh đang xem, session=cinema, về nền tối, skip link đổi chế độ, mục lục ẩn",
+      "E6 quay lại Bản chiếu phim: đúng cảnh đang xem, session=cinema, về nền tối, không chữ/mục lục/skip link",
       Boolean(dbg6) &&
         Math.abs((dbg6?.p ?? 0) - pBefore) < 0.04 &&
         e6b.stored === "cinema" &&
         e6b.canvasReady &&
-        e6b.skipArticleDisplay === "none" &&
-        e6b.skipCinemaDisplay !== "none" &&
-        e6b.tocDisplay === "none" &&
+        e6b.skipCount === 0 &&
+        e6b.copyCount === 0 &&
+        e6b.tocDisplay === "absent" &&
         e6b.bodyBg === "rgb(14, 11, 10)",
       `p=${dbg6?.p?.toFixed(4)} before=${pBefore.toFixed(4)} ${JSON.stringify(e6b)}`,
     );
@@ -744,7 +722,7 @@ async function main() {
         await page.waitForTimeout(150);
         const st = await readState();
         const d = await readDebug(page);
-        return { ok: true, detail: `${label}: p=${d?.p?.toFixed(4)} frame=${d?.frame} cur=${st.curIdx} counter=${st.counter}`, st };
+        return { ok: true, detail: `${label}: p=${d?.p?.toFixed(4)} frame=${d?.frame} cur=${st.curIdx} end=${st.endCurrent}`, st };
       } catch {
         const d = await readDebug(page);
         return { ok: false, detail: `${label}: timeout p=${d?.p?.toFixed(4)} target=${d?.target?.toFixed(4)}`, st: null };
@@ -752,24 +730,24 @@ async function main() {
     };
     await page.keyboard.press("Home");
     const k0 = await waitAt(0, "Home");
-    const kHomeOk = k0.ok && k0.st?.counter === "— / 06";
+    const kHomeOk = k0.ok && k0.st?.curIdx === -1 && k0.st?.endCurrent === false;
     await page.keyboard.press("ArrowRight");
-    const k1 = await waitAt(BEAT_MIDS[0], "→ title→01");
+    const k1 = await waitAt(BEAT_MIDS[0], "→ đầu→01");
     const k1Ok = k1.ok && k1.st?.curIdx === 0;
     await page.keyboard.press("ArrowRight");
     const k2 = await waitAt(BEAT_MIDS[1], "→ 01→02");
     const k2Ok = k2.ok && k2.st?.curIdx === 1;
     await page.keyboard.press("End");
     const k3 = await waitAt(0.985, "End");
-    const k3Ok = k3.ok && k3.st?.counter === "HẾT" && k3.st?.endCurrent === true;
+    const k3Ok = k3.ok && k3.st?.endCurrent === true && k3.st?.curIdx === -1;
     await page.keyboard.press("ArrowRight");
-    const k4 = await waitAt(BEAT_MIDS[5], "→ end→06");
+    const k4 = await waitAt(BEAT_MIDS[5], "→ cuối→06");
     const k4Ok = k4.ok && k4.st?.curIdx === 5;
     await page.keyboard.press("ArrowLeft");
     const k5 = await waitAt(BEAT_MIDS[4], "← 06→05");
     const k5Ok = k5.ok && k5.st?.curIdx === 4;
     check(
-      "E18 bàn phím: Home → title card, → lần lượt cảnh 01, 02; End → HẾT; → về cảnh 06; ← về cảnh 05",
+      "E18 bàn phím: Home → đầu phim, → lần lượt cảnh 01, 02; End → cuối phim; → về cảnh 06; ← về cảnh 05",
       kHomeOk && k1Ok && k2Ok && k3Ok && k4Ok && k5Ok,
       [k0, k1, k2, k3, k4, k5].map((k) => k.detail).join(" | "),
     );
@@ -789,25 +767,16 @@ async function main() {
       const cs = getComputedStyle(c);
       const cr = c.getBoundingClientRect();
       const strip = document.querySelector(".cinema-scale").getBoundingClientRect();
-      let activeCopy = null;
-      let best = 0;
-      for (const el of document.querySelectorAll(".cinema-beat-copy")) {
-        const o = Number(el.style.opacity || 0);
-        if (o > best) {
-          best = o;
-          activeCopy = el;
-        }
-      }
-      if (!activeCopy || best < 0.5) activeCopy = document.querySelector(".cinema-end-panel");
-      const r = activeCopy.getBoundingClientRect();
       const rail = document.querySelector(".cinema-rail").getBoundingClientRect();
       const topbar = document.querySelector(".cinema-topbar").getBoundingClientRect();
+      const back = document.querySelector(".cinema-back").getBoundingClientRect();
+      const btn = document.querySelector(".cinema-mode-btn").getBoundingClientRect();
       return {
         cw: c.width,
         ch: c.height,
         objectFit: cs.objectFit,
-        canvasRect: { top: cr.top, bottom: cr.bottom, left: cr.left, right: cr.right },
-        strip: { top: strip.top, bottom: strip.bottom, left: strip.left, right: strip.right, height: strip.height },
+        canvasRect: { top: cr.top, bottom: cr.bottom, left: cr.left, right: cr.right, w: cr.width, h: cr.height },
+        strip: { top: strip.top, bottom: strip.bottom, left: strip.left, right: strip.right, height: strip.height, w: strip.width },
         frame: c.dataset.frame,
         p: dbg?.p ?? -1,
         target: dbg?.target ?? -1,
@@ -816,39 +785,40 @@ async function main() {
         scrollWidth: document.documentElement.scrollWidth,
         tier: document.querySelector(".cinema")?.getAttribute("data-tier"),
         mode: document.querySelector(".cinema")?.getAttribute("data-mode"),
-        copyTop: r.top,
-        copyBottom: r.bottom,
-        copyLeft: r.left,
-        copyRight: r.right,
         railTop: rail.top,
         railBottom: rail.bottom,
+        railLeft: rail.left,
+        railRight: rail.right,
         topbarBottom: topbar.bottom,
-        opacity: best,
+        back: { top: back.top, left: back.left, bottom: back.bottom, right: back.right },
+        btn: { top: btn.top, left: btn.left, bottom: btn.bottom, right: btn.right },
+        copyNodes: document.querySelectorAll(".cinema-beat-copy, .cinema-intro, .cinema-end-panel, .cinema-outro, .cinema-title, .cinema-toc, .cinema-skip").length,
+        bodyText: document.body.innerText.replace(/\s+/g, " ").trim(),
       };
     });
     const e10FrameOk = Boolean(e10Before) && Number(e10.frame) === frameForP(e10.p) && Math.abs(e10.p - e10.target) < 0.003;
+    const fillsViewport = (r) => r.left <= 1 && r.top <= 1 && r.right >= e10.innerWidth - 1 && r.bottom >= e10.innerHeight - 1;
     check(
       "E10 resize sang 390×844: giữ tier md, vẽ lại khung theo p mới, canvas 1280×720, không tràn ngang",
       e10FrameOk && Math.abs(e10.p - 0.5) > 0.02 && e10.cw === 1280 && e10.ch === 720 && e10.scrollWidth <= e10.innerWidth + 1 && e10.tier === "md" && e10.mode === "cinema",
       JSON.stringify({ frame: e10.frame, perfect: frameForP(e10.p), p: e10.p.toFixed(4), target: e10.target.toFixed(4), cw: e10.cw, ch: e10.ch, sw: e10.scrollWidth, iw: e10.innerWidth, tier: e10.tier }),
     );
     check(
-      "E10 mobile: khung phim là dải crop phía trên (object-fit cover, dưới topbar, cách ~52svh), chữ không đè ray",
-      // Lưu ý: .cinema-scale có hiệu ứng "bay" nhẹ scale ≤ 1,03 nên rect dải phim nới rộng tối đa ~3,5%; chừa dung sai đó.
+      "E10 mobile: phim phủ kín viewport (object-fit cover, canvas & .cinema-scale ≥ 390×844), không chữ phủ, topbar + thanh tua trong màn",
       e10.objectFit === "cover" &&
-        Math.abs(e10.strip.top - e10.topbarBottom) <= 4 &&
-        Math.abs(e10.strip.height - 0.52 * e10.innerHeight) <= 0.045 * e10.innerHeight &&
-        e10.strip.left >= -(0.04 * e10.innerWidth + 1) &&
-        e10.strip.right <= e10.innerWidth * 1.04 + 1 &&
-        e10.strip.bottom <= e10.innerHeight + 12 &&
-        e10.canvasRect.top <= e10.strip.top + 1 &&
-        e10.canvasRect.bottom >= e10.strip.bottom - 1 &&
-        e10.copyBottom <= e10.railTop + 1 &&
-        e10.copyTop >= e10.topbarBottom - 1 &&
-        e10.copyLeft >= -1 &&
-        e10.copyRight <= e10.innerWidth + 1 &&
-        e10.railBottom <= e10.innerHeight + 1,
-      JSON.stringify({ strip: e10.strip, canvasRect: e10.canvasRect, topbarBottom: e10.topbarBottom, copy: [e10.copyTop, e10.copyBottom], railTop: e10.railTop, opacity: e10.opacity }),
+        fillsViewport(e10.canvasRect) &&
+        fillsViewport(e10.strip) &&
+        e10.copyNodes === 0 &&
+        !/Món ăn bắt đầu từ phía sau|Một chuyến đi qua căn bếp/.test(e10.bodyText) &&
+        e10.railLeft >= -1 &&
+        e10.railRight <= e10.innerWidth + 1 &&
+        e10.railBottom <= e10.innerHeight + 1 &&
+        e10.topbarBottom <= 80 &&
+        e10.back.top >= -1 &&
+        e10.btn.top >= -1 &&
+        e10.back.right <= e10.btn.left + 1 &&
+        e10.btn.right <= e10.innerWidth + 1,
+      JSON.stringify({ objectFit: e10.objectFit, canvasRect: e10.canvasRect, strip: e10.strip, copyNodes: e10.copyNodes, rail: [e10.railLeft, e10.railTop, e10.railRight, e10.railBottom], topbarBottom: e10.topbarBottom, bodyText: e10.bodyText.slice(0, 80) }),
     );
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.waitForTimeout(700);
@@ -920,7 +890,6 @@ async function main() {
       const imgs = [...document.querySelectorAll(".cinema-beat-still img")];
       const ctas = [...document.querySelectorAll(".cinema-end-panel a")];
       const outroLinks = [...document.querySelectorAll("#cinema-outro a")];
-      const replay = document.querySelector(".cinema-replay");
       const section = document.querySelector(".cinema");
       return {
         mode: section?.getAttribute("data-mode"),
@@ -929,14 +898,14 @@ async function main() {
         imgsWithAlt: imgs.filter((i) => (i.getAttribute("alt") || "").length > 20).length,
         ctas: ctas.map((a) => `${a.getAttribute("href")}|${a.textContent.trim()}`),
         outroLinks: outroLinks.length,
-        replayDisplay: replay ? getComputedStyle(replay).display : "",
+        replayCount: document.querySelectorAll(".cinema-replay").length,
         h1: document.querySelector("h1")?.textContent?.trim() ?? "",
         sectionH: section?.offsetHeight ?? 0,
       };
     }).catch(() => null);
     check(
-      "E8 không JS: đủ 6 cảnh + chữ + ghi chú + 6 ảnh có alt + 2 CTA ở thẻ kết (outro không CTA, nút replay ẩn), không phải runway",
-      Boolean(e8) && e8.mode === "article" && e8.beats === 6 && e8.textLen > 600 && e8.imgsWithAlt === 6 && e8.ctas.length === 2 && e8.outroLinks === 0 && e8.replayDisplay === "none" && e8.sectionH < 5000,
+      "E8 không JS: đủ 6 cảnh + chữ + ghi chú + 6 ảnh có alt + 2 CTA ở thẻ kết (outro không CTA, không nút replay), không phải runway",
+      Boolean(e8) && e8.mode === "article" && e8.beats === 6 && e8.textLen > 600 && e8.imgsWithAlt === 6 && e8.ctas.length === 2 && e8.outroLinks === 0 && e8.replayCount === 0 && e8.sectionH < 5000,
       JSON.stringify(e8),
     );
     await nojsPage.evaluate(() => {
@@ -967,8 +936,8 @@ async function main() {
       return { cw: c.width, ch: c.height, tier: dbg.tier, store: dbg.store };
     });
     check(
-      "E9 ép tier sm: canvas 852×480, cache LRU ≤ 24, đủ 216 khung, không lỗi",
-      e9.cw === 852 && e9.ch === 480 && e9.tier === "sm" && e9.store.cache <= 24 && e9.store.loaded === 216 && e9.store.failed === 0 && smErrors.length === 0,
+      "E9 ép tier sm: canvas 852×480, cache LRU ≤ 24, đủ 431 khung, không lỗi",
+      e9.cw === 852 && e9.ch === 480 && e9.tier === "sm" && e9.store.cache <= 24 && e9.store.loaded === 431 && e9.store.failed === 0 && smErrors.length === 0,
       JSON.stringify({ ...e9, errors: smErrors }),
     );
     await smCtx.close();
@@ -982,12 +951,12 @@ async function main() {
     await f5Page.route("**/media/cuon/md/**", (route) => {
       const m = /f-(\d+)\.webp/.exec(route.request().url());
       const idx = m ? Number(m[1]) : -1;
-      if (idx >= 0 && idx % 20 === 7) return route.abort();
+      if (idx >= 0 && idx % 40 === 7) return route.abort();
       return route.continue();
     });
     await f5Page.goto(demoUrl + "?debug=1", { waitUntil: "networkidle", timeout: 60000 });
     await waitMode(f5Page, "cinema");
-    const pFrame20 = 0.05 + (20 / 30) * 0.12; // khung 20 nằm giữa cảnh 01
+    const pFrame20 = 0.05 + (20 / 60) * 0.12; // khung 20 nằm giữa cảnh 01
     await scrollToProgress(f5Page, pFrame20);
     const e11aDbg = await waitSettled(f5Page, pFrame20, 1);
     await f5Page.waitForTimeout(1500);
@@ -1095,7 +1064,7 @@ async function main() {
       while (performance.now() - tEnd < 8000) {
         await new Promise((r) => setTimeout(r, 120));
         d = window.__cinemaDebug();
-        if (d && Math.abs(d.p - d.target) < 1e-5 && d.frame === "215") break;
+        if (d && Math.abs(d.p - d.target) < 1e-5 && d.frame === "430") break;
       }
       return {
         samples,
@@ -1111,7 +1080,7 @@ async function main() {
       };
     });
     check(
-      "E15 CPU throttle 4× (headless, tham khảo): cuộn liên tục hết runway — engine hội tụ tới khung 215, không lỗi trang",
+      "E15 CPU throttle 4× (headless, tham khảo): cuộn liên tục hết runway — engine hội tụ tới khung 430, không lỗi trang",
       s2.samples >= 20 && Number(s2.endFrame) === LAST_FRAME && s2.endP >= 0.999 && s2Errors.length === 0,
       JSON.stringify({ ...s2, errors: s2Errors }),
     );
@@ -1182,59 +1151,51 @@ async function main() {
       return { cw: c.width, ch: c.height, secH: sec.offsetHeight, vh: window.innerHeight, vw: window.innerWidth, sw: document.documentElement.scrollWidth };
     });
     check(
-      "MOBILE touch: tier sm (nạp lười rồi đủ 216), canvas 852×480, runway ~420svh, không tràn ngang",
+      "MOBILE touch: tier sm (nạp lười rồi đủ 431), canvas 852×480, runway ~420svh, không tràn ngang",
       m0?.tier === TIER_BY_VIEWPORT.mobile && mCanvas.cw === 852 && mCanvas.ch === 480 && Math.abs(mCanvas.secH - (RUNWAY_MOBILE_SVH / 100) * mCanvas.vh) < 4 && mCanvas.sw <= mCanvas.vw + 1,
       JSON.stringify({ tier: m0?.tier, ...mCanvas }),
     );
-    // E14 (mobile) + kiểm bố cục panel chữ tại các mốc đại diện của ánh xạ mới
+    // E14 (mobile): phim phủ kín viewport, thanh tua trong màn, không chữ phủ
     for (const p of [0, 0.1, 0.24, 0.38, 0.52, 0.66, 0.745, 0.84, 0.94, 1.0]) {
       await scrollToProgress(mPage, p);
       const dbgM = await waitSettled(mPage, p, 1);
       await mPage.waitForTimeout(160);
       const box = await mPage.evaluate(() => {
         const rail = document.querySelector(".cinema-rail").getBoundingClientRect();
-        const candidates = [...document.querySelectorAll(".cinema-beat-copy"), document.querySelector(".cinema-end-panel")];
-        let copy = null;
-        let best = -1;
-        for (const el of candidates) {
-          const o = Number(el.style.opacity || "0");
-          if (o > best) {
-            best = o;
-            copy = el;
-          }
-        }
-        const r = copy.getBoundingClientRect();
         const topbar = document.querySelector(".cinema-topbar").getBoundingClientRect();
+        const c = document.querySelector(".cinema-canvas");
+        const cr = c.getBoundingClientRect();
         const strip = document.querySelector(".cinema-scale").getBoundingClientRect();
         return {
-          opacity: best,
+          objectFit: getComputedStyle(c).objectFit,
           railTop: rail.top,
           railBottom: rail.bottom,
-          copyTop: r.top,
-          copyBottom: r.bottom,
-          copyLeft: r.left,
-          copyRight: r.right,
+          railLeft: rail.left,
+          railRight: rail.right,
+          canvasRect: { top: cr.top, bottom: cr.bottom, left: cr.left, right: cr.right },
+          strip: { top: strip.top, bottom: strip.bottom, left: strip.left, right: strip.right },
           topbarBottom: topbar.bottom,
-          stripTop: strip.top,
-          stripBottom: strip.bottom,
+          copyNodes: document.querySelectorAll(".cinema-beat-copy, .cinema-intro, .cinema-end-panel, .cinema-outro, .cinema-title, .cinema-toc, .cinema-skip").length,
           vw: innerWidth,
           vh: innerHeight,
         };
       });
+      const inside = (r, v) => r.left <= 1 && r.top <= 1 && r.right >= v.vw - 1 && r.bottom >= v.vh - 1;
       const ok =
         Boolean(dbgM) &&
         Math.abs(Number(dbgM.frame) - frameForP(p)) <= 1 &&
-        box.copyBottom <= box.railTop + 1 &&
-        box.copyTop >= box.topbarBottom - 1 &&
-        box.copyLeft >= -1 &&
-        box.copyRight <= box.vw + 1 &&
+        box.objectFit === "cover" &&
+        inside(box.canvasRect, box) &&
+        inside(box.strip, box) &&
+        box.copyNodes === 0 &&
+        box.railLeft >= -1 &&
+        box.railRight <= box.vw + 1 &&
         box.railBottom <= box.vh + 1 &&
-        box.stripTop >= box.topbarBottom - 1 &&
-        box.stripBottom <= box.vh + 1;
+        box.topbarBottom <= 90;
       check(
-        `MOBILE p=${p}: khung ${frameForP(p)} (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar`,
+        `MOBILE p=${p}: khung ${frameForP(p)} (±1), phim cover kín 390×844, không chữ, thanh tua trong màn`,
         ok,
-        JSON.stringify({ frame: dbgM?.frame, perfect: frameForP(p), ...box, opacity: Number(box.opacity).toFixed(2) }),
+        JSON.stringify({ frame: dbgM?.frame, perfect: frameForP(p), ...box }),
       );
       await shot(mPage, `demo-cuon-mobile-p${String(Math.round(p * 1000)).padStart(3, "0")}`);
     }

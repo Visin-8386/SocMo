@@ -9,6 +9,7 @@ import type { CareerBlueprint } from "@/types/career";
 import type { ChapterStatus } from "@/lib/scoring";
 import { MascotSocMo } from "@/components/ui/MascotSocMo";
 import { cn } from "@/lib/utils";
+import { withBasePath } from "@/lib/base-path";
 
 interface HeaderProps {
   blueprint: CareerBlueprint;
@@ -71,7 +72,7 @@ export function Header({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/avatar-soc.png"
+            src={withBasePath("/avatar-soc.png")}
             alt=""
             width={36}
             height={36}

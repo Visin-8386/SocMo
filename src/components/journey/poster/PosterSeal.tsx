@@ -1,3 +1,5 @@
+import { withBasePath } from "@/lib/base-path";
+
 interface PosterSealProps {
   /** Lớp định vị (relative/absolute), định cỡ (chiều rộng) và xoay của con dấu,
    *  vd "absolute right-[5%] bottom-[4%] w-[18%] -rotate-6" hoặc "relative w-[25cqw] -rotate-3". */
@@ -35,7 +37,7 @@ export function PosterSeal({ className = "" }: PosterSealProps) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/avatar-soc.png"
+            src={withBasePath("/avatar-soc.png")}
             alt=""
             className="h-full w-full object-cover"
           />

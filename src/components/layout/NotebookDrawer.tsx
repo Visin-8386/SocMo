@@ -10,6 +10,7 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { withBasePath } from "@/lib/base-path";
 import { sound } from "@/lib/sound";
 
 interface NotebookDrawerProps {
@@ -129,7 +130,7 @@ export function NotebookDrawer({
               <div className="flex min-w-0 items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/avatar-soc.png"
+                  src={withBasePath("/avatar-soc.png")}
                   alt=""
                   width={44}
                   height={44}

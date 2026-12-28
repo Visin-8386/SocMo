@@ -39,7 +39,7 @@ export function verifyCuonAssets(dir = DIR) {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const sha = manifest.sha256 ?? {};
   const n = manifest.source?.frameCount ?? 0;
-  if (n !== 216) errors.push(`frameCount lạ: ${n} (mong đợi 216)`);
+  if (n !== 431) errors.push(`frameCount lạ: ${n} (mong đợi 431)`);
 
   const checkFile = (rel, expectSize) => {
     const p = join(dir, rel);

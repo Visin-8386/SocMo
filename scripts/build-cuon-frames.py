@@ -6,13 +6,17 @@ Restaurant Massimo FPV Flythrough 4K, cat tu giay 8 den giay 17).
 
 Dau ra (mac dinh public/media/cuon):
   poster.webp                 - khung 0 (1600x900, q=78) cho LCP / che cho
-  hd/f-000.webp ... f-215.webp   - 1600x900 WebP (thu nho tu nguon 4K + unsharp nhe)
-  md/f-000.webp ... f-215.webp   - 1280x720 WebP (cho laptop man hinh thuong DPR 1)
-  sm/f-000.webp ... f-215.webp   - 852x480 WebP (cho dien thoai / mang 3G)
+  hd/f-000.webp ... f-430.webp   - 1600x900 WebP (thu nho tu nguon 4K + unsharp nhe)
+  md/f-000.webp ... f-430.webp   - 1280x720 WebP (cho laptop man hinh thuong DPR 1)
+  sm/f-000.webp ... f-430.webp   - 852x480 WebP (cho dien thoai / mang 3G)
   still/f-000.webp ... f-005.webp - 6 anh tinh cho che do doc (1280x720)
   manifest.json               - thong so ky thuat + kich thuoc + sha256
 
-Nguon 4K 24 fps: cat [start, end) giay -> 216 khung that (khong noi suy).
+Nguon 4K 24 fps: cat [start, end) giay -> 216 khung that. De cuon muot hon, giua
+moi cap khung that duoc noi suy 1 khung trung gian bang optical flow (Farneback
+hai chieu + warp doi xung + tron 50/50) => 431 khung, nhip 48 khung/giay.
+Khung that nam o chi so chan (0, 2, 4, ...); khung noi suy nam o chi so le.
+
 Anh duoc thu nho bang INTER_AREA + unsharp nhe (khong phong to, khong them chi tiet gia).
 
 Chay lai phai ra cung byte (tat dinh). Yeu cau: Python 3.10+, opencv-python.
@@ -40,15 +44,20 @@ DEFAULT_SRC = os.path.join(
 DEFAULT_START = 8.0
 DEFAULT_END = 17.0
 
+# Noi suy giua moi cap khung that: 1 = giu nguyen, 2 = them 1 khung trung gian (48 fps).
+INTERPOLATION = 2
+FLOW_WIDTH, FLOW_HEIGHT = 960, 540
+
 # (ten tier, rong, cao, chat luong webp, ngan sach byte, do net unsharp, sigma blur)
 TIERS = [
-    ("hd", 1600, 900, 80, 19_000_000, 0.42, 1.1),
-    ("md", 1280, 720, 76, 12_500_000, 0.38, 1.05),
-    ("sm", 852, 480, 72, 8_200_000, 0.0, 0.0),
+    ("hd", 1600, 900, 80, 38_000_000, 0.42, 1.1),
+    ("md", 1280, 720, 76, 25_000_000, 0.38, 1.05),
+    ("sm", 852, 480, 72, 13_000_000, 0.0, 0.0),
 ]
 
-# Khung dai dien cho 6 canh (che do doc) - khop voi src/data/demo-cuon.ts (chi so trong doan da cat)
-STILL_FRAMES = [12, 80, 128, 144, 176, 200]
+# Khung dai dien cho 6 canh (che do doc) - tinh theo khung NGUON trong doan da cat;
+# chi so khung trong timeline = STILL_SOURCE_FRAMES[i] * INTERPOLATION.
+STILL_SOURCE_FRAMES = [12, 80, 128, 144, 176, 200]
 STILL_QUALITY = 78
 STILL_WIDTH, STILL_HEIGHT = 1280, 720
 STILL_SHARP, STILL_SIGMA = 0.42, 1.1
@@ -62,7 +71,7 @@ POSTER_SHARP, POSTER_SIGMA = 0.42, 1.1
 MIN_STDDEV = 8.0
 
 
-def read_frames(src: str, start: float = 0.0, end: float | None = None):
+def open_reader(src: str, start: float, end: float | None):
     cap = cv2.VideoCapture(src)
     if not cap.isOpened():
         raise SystemExit(f"Khong mo duoc video nguon: {src}")
@@ -73,17 +82,24 @@ def read_frames(src: str, start: float = 0.0, end: float | None = None):
     last = int(round(end * fps)) if end is not None else None
     if first > 0:
         cap.set(cv2.CAP_PROP_POS_FRAMES, first)
-    frames = []
-    while last is None or (first + len(frames)) < last:
-        ok, frame = cap.read()
-        if not ok:
-            break
-        frames.append(frame)
-    cap.release()
-    if not frames:
-        raise SystemExit("Video nguon khong co khung hinh nao trong doan da chon.")
-    h, w = frames[0].shape[:2]
-    return frames, fps, w, h, first
+    return cap, fps, first, last
+
+
+def interpolate_mid(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Khung trung gian giua a va b: optical flow Farneback hai chieu + warp doi xung."""
+    h, w = a.shape[:2]
+    ga = cv2.cvtColor(cv2.resize(a, (FLOW_WIDTH, FLOW_HEIGHT), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+    gb = cv2.cvtColor(cv2.resize(b, (FLOW_WIDTH, FLOW_HEIGHT), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+    fab = cv2.calcOpticalFlowFarneback(ga, gb, None, 0.5, 4, 31, 5, 7, 1.5, 0)
+    fba = cv2.calcOpticalFlowFarneback(gb, ga, None, 0.5, 4, 31, 5, 7, 1.5, 0)
+    sx = w / FLOW_WIDTH
+    sy = h / FLOW_HEIGHT
+    fab = cv2.resize(fab, (w, h), interpolation=cv2.INTER_LINEAR) * np.array([sx, sy], dtype=np.float32)
+    fba = cv2.resize(fba, (w, h), interpolation=cv2.INTER_LINEAR) * np.array([sx, sy], dtype=np.float32)
+    gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    aw = cv2.remap(a, gx + 0.5 * fab[..., 0], gy + 0.5 * fab[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    bw = cv2.remap(b, gx + 0.5 * fba[..., 0], gy + 0.5 * fba[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return cv2.addWeighted(aw, 0.5, bw, 0.5, 0)
 
 
 def prepare_frame(frame: np.ndarray, tw: int, th: int, sharp: float, sigma: float) -> np.ndarray:
@@ -123,18 +139,7 @@ def main() -> int:
     parser.add_argument("--out", default=os.path.join(ROOT, "public", "media", "cuon"))
     args = parser.parse_args()
 
-    frames, fps, width, height, first = read_frames(args.src, args.start, args.end)
-    n = len(frames)
-    print(f"Nguon: {args.src}")
-    print(f"  goc {width}x{height} @ {fps:.4f} fps; cat [{args.start:.3f}s, {args.end:.3f}s) = khung {first}..{first + n - 1}")
-    print(f"  {n} khung ({n / fps:.3f} s)")
-
-    # Kiem tra khung hinh khong hong / khong den
-    for i, fr in enumerate(frames):
-        if fr.shape[0] != height or fr.shape[1] != width:
-            raise SystemExit(f"Khung {i} sai kich thuoc: {fr.shape}")
-        if float(fr.std()) < MIN_STDDEV:
-            raise SystemExit(f"Khung {i} bat thuong (std={float(fr.std()):.2f})")
+    cap, fps, first, last = open_reader(args.src, args.start, args.end)
 
     out_dir = os.path.abspath(args.out)
     if os.path.isdir(out_dir):
@@ -143,79 +148,149 @@ def main() -> int:
 
     sha: dict[str, str] = {}
     problems: list[str] = []
+    tier_stats = {
+        name: {"total": 0, "min": 10**9, "max": 0, "frames": 0} for name, *_ in TIERS
+    }
+    stills: list[dict] = []
+    poster_bytes = 0
+    width = height = 0
+    src_count = 0
+    last_source_idx = -1
 
-    # Poster = khung 0 (cung chat luong voi hd de man hinh lon khong bi mo luc cho)
-    poster_img = prepare_frame(frames[0], POSTER_WIDTH, POSTER_HEIGHT, POSTER_SHARP, POSTER_SIGMA)
-    poster = encode_webp(poster_img, POSTER_QUALITY)
-    sha["poster.webp"] = write_bytes(os.path.join(out_dir, "poster.webp"), poster)
-    print(f"poster.webp: {len(poster) / 1024:.1f} KB ({POSTER_WIDTH}x{POSTER_HEIGHT} q={POSTER_QUALITY})")
-
-    tier_meta = {}
-    for name, tw, th, quality, budget, sharp, sigma in TIERS:
-        total = 0
-        smallest, largest = 10**9, 0
-        for i, fr in enumerate(frames):
+    def emit(fr: np.ndarray, out_idx: int) -> None:
+        for name, tw, th, quality, _budget, sharp, sigma in TIERS:
             img = prepare_frame(fr, tw, th, sharp, sigma)
             data = encode_webp(img, quality)
-            rel = f"{name}/f-{i:03d}.webp"
-            sha[rel] = write_bytes(os.path.join(out_dir, name, f"f-{i:03d}.webp"), data)
-            total += len(data)
-            smallest = min(smallest, len(data))
-            largest = max(largest, len(data))
+            rel = f"{name}/f-{out_idx:03d}.webp"
+            sha[rel] = write_bytes(os.path.join(out_dir, name, f"f-{out_idx:03d}.webp"), data)
+            st = tier_stats[name]
+            st["total"] += len(data)
+            st["frames"] += 1
+            st["min"] = min(st["min"], len(data))
+            st["max"] = max(st["max"], len(data))
+
+    print(f"Nguon: {args.src}")
+    prev: np.ndarray | None = None
+    still_lookup = {idx: k for k, idx in enumerate(STILL_SOURCE_FRAMES)}
+    out_count = 0
+
+    while last is None or (first + src_count) < last:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        idx = src_count
+        if width == 0:
+            height, width = frame.shape[:2]
+            print(f"  goc {width}x{height} @ {fps:.4f} fps; cat [{args.start:.3f}s, {args.end:.3f}s) = khung {first}..")
+        if frame.shape[0] != height or frame.shape[1] != width:
+            raise SystemExit(f"Khung nguon {idx} sai kich thuoc: {frame.shape}")
+        if float(frame.std()) < MIN_STDDEV:
+            raise SystemExit(f"Khung nguon {idx} bat thuong (std={float(frame.std()):.2f})")
+
+        if idx == 0:
+            poster_img = prepare_frame(frame, POSTER_WIDTH, POSTER_HEIGHT, POSTER_SHARP, POSTER_SIGMA)
+            poster = encode_webp(poster_img, POSTER_QUALITY)
+            sha["poster.webp"] = write_bytes(os.path.join(out_dir, "poster.webp"), poster)
+            poster_bytes = len(poster)
+            print(f"poster.webp: {len(poster) / 1024:.1f} KB ({POSTER_WIDTH}x{POSTER_HEIGHT} q={POSTER_QUALITY})")
+            emit(frame, 0)
+            out_count = 1
+        else:
+            assert prev is not None
+            mid = interpolate_mid(prev, frame)
+            emit(mid, out_count)
+            out_count += 1
+            emit(frame, out_count)
+            out_count += 1
+
+        if idx in still_lookup:
+            k = still_lookup[idx]
+            still_img = prepare_frame(frame, STILL_WIDTH, STILL_HEIGHT, STILL_SHARP, STILL_SIGMA)
+            data = encode_webp(still_img, STILL_QUALITY)
+            rel = f"still/f-{k:03d}.webp"
+            sha[rel] = write_bytes(os.path.join(out_dir, rel), data)
+            stills.append({
+                "beat": f"{k + 1:02d}",
+                "frame": idx * INTERPOLATION,
+                "sourceFrame": idx,
+                "file": rel,
+                "bytes": len(data),
+            })
+
+        prev = frame
+        last_source_idx = idx
+        src_count += 1
+        if src_count % 24 == 0:
+            print(f"  ... {src_count} khung nguon -> {out_count} khung ra", flush=True)
+
+    cap.release()
+    if src_count == 0:
+        raise SystemExit("Video nguon khong co khung hinh nao trong doan da chon.")
+
+    n_src = src_count
+    n_out = out_count
+    duration = n_src / fps
+    print(f"  {n_src} khung nguon ({duration:.3f} s) -> {n_out} khung ra @ {fps * INTERPOLATION:.2f} fps (noi suy ×{INTERPOLATION})")
+
+    tier_meta = {}
+    for name, tw, th, quality, budget, _sharp, _sigma in TIERS:
+        st = tier_stats[name]
+        if st["frames"] != n_out:
+            raise SystemExit(f"Tier {name}: chi ghi {st['frames']} khung, mong doi {n_out}")
+        total = st["total"]
         tier_meta[name] = {
             "dir": name,
             "width": tw,
             "height": th,
             "pattern": "f-{i}.webp",
             "pad": 3,
-            "frames": n,
+            "frames": n_out,
             "quality": quality,
             "bytes": total,
-            "avgBytes": round(total / n, 1),
-            "minBytes": smallest,
-            "maxBytes": largest,
+            "avgBytes": round(total / n_out, 1),
+            "minBytes": st["min"],
+            "maxBytes": st["max"],
             "budgetBytes": budget,
         }
         status = "OK" if total <= budget else "VUOT NGAN SACH"
-        print(f"{name}: {n} khung {tw}x{th} q={quality} - {total / 1048576:.2f} MB "
-              f"(TB {total / n / 1024:.1f} KB, min {smallest / 1024:.1f}, max {largest / 1024:.1f}) [{status}]")
+        print(f"{name}: {n_out} khung {tw}x{th} q={quality} - {total / 1048576:.2f} MB "
+              f"(TB {total / n_out / 1024:.1f} KB, min {st['min'] / 1024:.1f}, max {st['max'] / 1024:.1f}) [{status}]")
         if total > budget:
             problems.append(f"Tier {name} vuot ngan sach: {total} > {budget}")
 
-    stills = []
-    for k, idx in enumerate(STILL_FRAMES):
-        if idx >= n:
-            raise SystemExit(f"Khung still {idx} vuot qua so khung {n}")
-        still_img = prepare_frame(frames[idx], STILL_WIDTH, STILL_HEIGHT, STILL_SHARP, STILL_SIGMA)
-        data = encode_webp(still_img, STILL_QUALITY)
-        rel = f"still/f-{k:03d}.webp"
-        sha[rel] = write_bytes(os.path.join(out_dir, rel), data)
-        stills.append({"beat": f"{k + 1:02d}", "frame": idx, "file": rel, "bytes": len(data)})
+    stills.sort(key=lambda s: s["file"])
     still_total = sum(s["bytes"] for s in stills)
     print(f"still: {len(stills)} anh {STILL_WIDTH}x{STILL_HEIGHT} q={STILL_QUALITY}, tong {still_total / 1024:.1f} KB")
     if still_total > STILL_BUDGET:
         problems.append(f"Anh still vuot ngan sach: {still_total} > {STILL_BUDGET}")
+    if len(stills) != len(STILL_SOURCE_FRAMES):
+        problems.append(f"So anh still {len(stills)} != {len(STILL_SOURCE_FRAMES)}")
 
     manifest = {
-        "version": 1,
+        "version": 2,
         "source": {
             "file": os.path.basename(args.src),
             "width": width,
             "height": height,
-            "fps": fps,
-            "frameCount": n,
-            "duration": round(n / fps, 4),
+            "fps": round(fps * INTERPOLATION, 4),
+            "sourceFps": fps,
+            "frameCount": n_out,
+            "sourceFrameCount": n_src,
+            "duration": round(duration, 4),
             "clipStart": args.start,
             "clipEnd": args.end,
             "sourceFrameStart": first,
+            "sourceFrameEnd": first + n_src - 1,
+            "interpolation": INTERPOLATION,
+            "interpolatedFrames": n_out - n_src,
         },
-        "poster": {"file": "poster.webp", "width": POSTER_WIDTH, "height": POSTER_HEIGHT, "bytes": len(poster)},
+        "poster": {"file": "poster.webp", "width": POSTER_WIDTH, "height": POSTER_HEIGHT, "bytes": poster_bytes},
         "tiers": tier_meta,
         "stills": stills,
         "stillQuality": STILL_QUALITY,
         "stillWidth": STILL_WIDTH,
         "stillHeight": STILL_HEIGHT,
-        "stillFrames": STILL_FRAMES,
+        "stillFrames": [f * INTERPOLATION for f in STILL_SOURCE_FRAMES],
         "sha256": sha,
     }
     manifest_path = os.path.join(out_dir, "manifest.json")
@@ -223,8 +298,8 @@ def main() -> int:
         json.dump(manifest, fh, ensure_ascii=False, indent=2)
         fh.write("\n")
 
-    deploy_bytes = sum(t["bytes"] for t in tier_meta.values()) + len(poster) + still_total
-    print(f"Tong dung luong tinh (ca 2 tier + poster + still): {deploy_bytes / 1048576:.2f} MB")
+    deploy_bytes = sum(t["bytes"] for t in tier_meta.values()) + poster_bytes + still_total
+    print(f"Tong dung luong tinh (3 tier + poster + still): {deploy_bytes / 1048576:.2f} MB")
     print(f"Manifest: {manifest_path}")
 
     if problems:

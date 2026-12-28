@@ -3,6 +3,7 @@ import { Be_Vietnam_Pro, JetBrains_Mono, Lora } from "next/font/google";
 import type { PropsWithChildren } from "react";
 import { OpeningCurtain } from "@/components/ui/OpeningCurtain";
 import { Providers } from "@/components/Providers";
+import { withBasePath } from "@/lib/base-path";
 import "./globals.css";
 
 /**
@@ -38,36 +39,40 @@ const SITE_TITLE = "Viết nên ước mơ — Hành trình trở thành đầu 
 const SITE_DESCRIPTION =
   "Hành trình hướng nghiệp tương tác 5 chặng cho học sinh lớp 9: hiểu mình, khám phá nghề đầu bếp, trang bị hành trang, vẽ bản đồ tương lai và bắt tay hành động.";
 
+// Next.js không tự thêm basePath cho URL trong metadata (manifest, icon, ảnh OG)
+// nên phải tự gắn — nếu không, khi deploy ở thư mục con (/SocMo) các URL này sẽ 404.
+const OG_IMAGE = withBasePath("/og-cover.jpg");
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100"),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
-  manifest: "/manifest.webmanifest",
+  manifest: withBasePath("/manifest.webmanifest"),
   appleWebApp: { capable: true, title: "Ước mơ đầu bếp", statusBarStyle: "default" },
   openGraph: {
     type: "website",
     locale: "vi_VN",
-    url: "/",
+    url: withBasePath("/"),
     siteName: "Viết nên ước mơ",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [
-      { url: "/og-cover.jpg", width: 1200, height: 630, alt: SITE_TITLE },
+      { url: OG_IMAGE, width: 1200, height: 630, alt: SITE_TITLE },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/og-cover.jpg"],
+    images: [OG_IMAGE],
   },
   icons: {
     icon: [
-      { url: "/avatar-soc.png", sizes: "512x512", type: "image/png" },
-      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: withBasePath("/avatar-soc.png"), sizes: "512x512", type: "image/png" },
+      { url: withBasePath("/favicon.svg"), type: "image/svg+xml" },
     ],
-    shortcut: "/avatar-soc.png",
-    apple: "/avatar-soc.png",
+    shortcut: withBasePath("/avatar-soc.png"),
+    apple: withBasePath("/avatar-soc.png"),
   },
 };
 

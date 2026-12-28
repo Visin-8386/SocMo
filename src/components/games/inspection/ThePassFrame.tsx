@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { withBasePath } from "@/lib/base-path";
 import type { KitchenResult } from "@/types/career";
+
+const THEPASS_URL = withBasePath("/thepass/index.html");
 
 interface ThePassFrameProps {
   /** Nhận kết quả từng đĩa từ game nhúng để ghi vào hồ sơ hành trình của trang chính. */
@@ -76,7 +79,7 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
       <div className="overflow-hidden rounded-[28px] border border-hairline bg-linen shadow-[0_30px_70px_-40px_rgba(87,60,30,0.55)]">
         <iframe
           title="Trạm Kiểm Duyệt Cửa Bếp — trò chơi soi lỗi món ăn trong Mục 02"
-          src="/thepass/index.html"
+          src={THEPASS_URL}
           sandbox="allow-scripts allow-same-origin"
           loading="lazy"
           referrerPolicy="no-referrer"
@@ -86,7 +89,7 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
       </div>
       <p className="mt-3 text-right">
         <a
-          href="/thepass/index.html"
+          href={THEPASS_URL}
           target="_blank"
           rel="noreferrer noopener"
           className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted underline decoration-hairline underline-offset-4 transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent-deep"

@@ -36,11 +36,11 @@ const spans: BeatSpan[] = CINEMA_BEATS.map((b, index) => ({
 
 describe("progressToFrame / frameToProgress (tuyến tính)", () => {
   it("ánh xạ hai đầu và giữa đúng", () => {
-    expect(FRAME_COUNT).toBe(216);
-    expect(LAST_FRAME).toBe(215);
+    expect(FRAME_COUNT).toBe(431);
+    expect(LAST_FRAME).toBe(430);
     expect(progressToFrame(0, FRAME_COUNT)).toBe(0);
     expect(progressToFrame(1, FRAME_COUNT)).toBe(LAST_FRAME);
-    expect(progressToFrame(0.5, FRAME_COUNT)).toBe(108);
+    expect(progressToFrame(0.5, FRAME_COUNT)).toBe(215);
   });
 
   it("kẹp giá trị ngoài [0,1] và chịu được NaN", () => {
@@ -61,7 +61,7 @@ describe("progressToFrame / frameToProgress (tuyến tính)", () => {
   });
 
   it("frameToProgress là nghịch đảo của progressToFrame trên lưới khung", () => {
-    for (const f of [0, 1, 30, 104, 136, 162, 186, 192, 204, LAST_FRAME]) {
+    for (const f of [0, 1, 60, 208, 272, 324, 372, 384, 408, LAST_FRAME]) {
       expect(progressToFrame(frameToProgress(f, FRAME_COUNT), FRAME_COUNT)).toBe(f);
     }
     expect(frameToProgress(0, FRAME_COUNT)).toBe(0);
@@ -86,16 +86,16 @@ describe("ánh xạ theo đoạn CINEMA_SEGMENTS (thời lượng đọc tách k
     }
   });
 
-  it("các mốc chính: title card giữ khung 0, biên cảnh, seam, thẻ kết", () => {
+  it("các mốc chính: giữ khung 0, biên cảnh, seam, phần cuối", () => {
     expect(progressToFrame(0, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(0);
     expect(progressToFrame(0.04, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(0);
     expect(progressToFrame(CINEMA_BEATS[0].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(0);
-    expect(progressToFrame(CINEMA_BEATS[1].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(30);
-    expect(progressToFrame(CINEMA_BEATS[2].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(104);
-    expect(progressToFrame(CINEMA_BEATS[5].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(192);
-    expect(progressToFrame((CINEMA_BEATS[4].fromP + CINEMA_BEATS[4].toP) / 2, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(174);
-    expect(progressToFrame(CINEMA_END.fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(204);
-    expect(progressToFrame(1, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(215);
+    expect(progressToFrame(CINEMA_BEATS[1].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(60);
+    expect(progressToFrame(CINEMA_BEATS[2].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(208);
+    expect(progressToFrame(CINEMA_BEATS[5].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(384);
+    expect(progressToFrame((CINEMA_BEATS[4].fromP + CINEMA_BEATS[4].toP) / 2, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(348);
+    expect(progressToFrame(CINEMA_END.fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(408);
+    expect(progressToFrame(1, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(430);
   });
 
   it("đơn điệu không giảm và không nhảy quá 1 khung mỗi bước nhỏ", () => {
