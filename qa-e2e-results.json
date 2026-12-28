@@ -1,0 +1,273 @@
+{
+  "generatedAt": "2026-12-28T09:04:58.802Z",
+  "total": 53,
+  "passed": 53,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Trang tải, tiêu đề đúng",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Hero H1 + 2 CTA hiện",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Trang chủ có bản đồ đủ 5 thẻ chặng liên kết",
+      "pass": true,
+      "detail": "6 link (5 thẻ + nút đi tiếp)"
+    },
+    {
+      "name": "Sóc Dẻ 3D dựng canvas + chào (wave)",
+      "pass": true,
+      "detail": "{\"state\":\"wave\",\"canvas\":true}"
+    },
+    {
+      "name": "Chạm Sóc Dẻ đổi điệu bộ (next -> talk)",
+      "pass": true,
+      "detail": "talk"
+    },
+    {
+      "name": "Nút âm thanh bật aria-pressed=true",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Nút âm thanh tắt lại",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sóc nhảy ra đứng bên ngoài thẻ quiz, không đè chữ trong thẻ",
+      "pass": true,
+      "detail": "{\"sqLeft\":138,\"sqRight\":278,\"cardLeft\":292,\"cardRight\":1060}"
+    },
+    {
+      "name": "Quiz xong hiện Badge hình mẫu + Radar",
+      "pass": true,
+      "detail": "archetype=true radar=true"
+    },
+    {
+      "name": "Chọn 3 điểm mạnh -> nút Hoàn thành bật",
+      "pass": true,
+      "detail": "pressed=3"
+    },
+    {
+      "name": "Header lên 1/5 sau Mục 01",
+      "pass": true,
+      "detail": "SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành 02 KHÁM PHÁ Đi tới chặng Khám phá 03 HÀNH"
+    },
+    {
+      "name": "Timeline ghi các mốc đã xem (gồm mốc mặc định)",
+      "pass": true,
+      "detail": "ĐÃ XEM 4/5 MỐC GIỜ"
+    },
+    {
+      "name": "Lật thẻ + chọn môi trường yêu thích",
+      "pass": true,
+      "detail": "favVisible=true pressed=true"
+    },
+    {
+      "name": "Ledger desktop đủ Cơ hội + Thách thức",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sóc 3D nấp sau mép thẻ (peek) khi tới lưới môi trường",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sóc 3D đậu bên trái ở lưới môi trường (nhảy ziczac)",
+      "pass": true,
+      "detail": "{\"x\":20,\"y\":204,\"state\":\"idle\"}"
+    },
+    {
+      "name": "Không còn dòng chữ dưới chân Sóc Dẻ",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sóc 3D nhảy lên điểm đậu bên phải ở khung game khi cuộn tới",
+      "pass": true,
+      "detail": "{\"x\":1202,\"y\":76,\"state\":\"idle\"}"
+    },
+    {
+      "name": "Game iframe tải màn giới thiệu",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Đối chiếu nhiệt kế không bị tính trượt",
+      "pass": true,
+      "detail": "ĐÃ BẮT 0 LỖI · TRƯỢT 0/5"
+    },
+    {
+      "name": "Đối chiếu phiếu không bị tính trượt",
+      "pass": true,
+      "detail": "ĐÃ BẮT 0 LỖI · TRƯỢT 0/5"
+    },
+    {
+      "name": "Chạm sai trên đĩa vẫn tính trượt",
+      "pass": true,
+      "detail": "ĐÃ BẮT 0 LỖI · TRƯỢT 1/5"
+    },
+    {
+      "name": "Verdict hiện sau đóng dấu",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tổng kết ca hiện sau 5 đĩa",
+      "pass": true,
+      "detail": "Tổng kết ca 5 đĩa · Thong thả ★★☆☆☆ 2/5 điểm · Kỷ lục mới đã ghi vào Sổ tay Bạn đã để lọt món gây dị ứng. Ngoài đời, đây là lỗi nguy hiểm tính mạng: luôn đọc dò"
+    },
+    {
+      "name": "Điểm game nối về hồ sơ trang chính (5 đĩa)",
+      "pass": true,
+      "detail": "banhchung,buncha,banhxeo,pho,banhmi"
+    },
+    {
+      "name": "Header lên 2/5 sau Mục 02 (timeline+môi trường+game)",
+      "pass": true,
+      "detail": "SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành ✓ KHÁM PHÁ Đi tới chặng Khám phá, đã hoàn"
+    },
+    {
+      "name": "Balo đạt 100% sau 12 kỹ năng",
+      "pass": true,
+      "detail": "100%"
+    },
+    {
+      "name": "Nút hoàn thành Mục 03 bật khi đủ 12",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Header lên 3/5 sau Mục 03",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Lọc Bằng cấp cao còn đúng 1 lộ trình",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "Chọn lộ trình hiện nhãn Đã chọn",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Bậc thang hiện chi tiết vai trò",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sticky note đánh dấu đã đọc",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Header lên 4/5 sau Mục 04",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Đóng dấu ngày -> đếm 1/7",
+      "pass": true,
+      "detail": "1/7 ngày"
+    },
+    {
+      "name": "Đồng hồ chạy theo thời gian thật",
+      "pass": true,
+      "detail": "clock=19:57 (1197s)"
+    },
+    {
+      "name": "Đủ 3 ô kế hoạch -> Header 5/5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Reload giữ nguyên 5/5 + banner hiện tên học sinh",
+      "pass": true,
+      "detail": "{\"header\":\"SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành ✓ KHÁM PHÁ Đi tới chặng Khám phá, đã hoàn thành ✓ HÀNH TRANG Đi tới chặng Hành trang, đã hoàn thành ✓ BẢN ĐỒ T"
+    },
+    {
+      "name": "Poster A4 có #print-root đúng 1 vùng",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Tải PNG 9:16 xuống máy",
+      "pass": true,
+      "detail": "ho-so-uoc-mo-9x16.png"
+    },
+    {
+      "name": "Tải PNG 16:9 xuống máy",
+      "pass": true,
+      "detail": "ho-so-uoc-mo-16x9.png"
+    },
+    {
+      "name": "Poster ngang 16:9 có node chụp data-poster-wide",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape đóng Poster",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sổ tay hiện đủ 5 chặng + tóm tắt hình mẫu",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape đóng Sổ tay và trả focus về nút mở",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Console không có lỗi trong suốt hành trình desktop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mobile: nút danh sách chặng hiển thị",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mobile: mở danh sách 5 chặng",
+      "pass": true,
+      "detail": "5"
+    },
+    {
+      "name": "Mobile: chọn chặng chuyển tới trang Mục 03",
+      "pass": true,
+      "detail": "/muc-03-hanh-trang"
+    },
+    {
+      "name": "Mobile: chạm đáp án quiz chuyển câu",
+      "pass": true,
+      "detail": "CÂU 02 / 08"
+    },
+    {
+      "name": "Mobile: không có pageerror",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Reduced-motion: màn mở đầu bị tắt ngay",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "Storage bị chặn: trang vẫn chạy + quiz chuyển câu (memory fallback)",
+      "pass": true,
+      "detail": "heading=true errors="
+    }
+  ]
+}

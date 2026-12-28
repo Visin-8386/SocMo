@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# next.js / build output
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# local env
+.env*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# raw source clips (quá lớn cho git; giữ trên máy để sinh lại asset)
+YTSave.to_YouTube_Media_*.mp4
+cuon.mp4

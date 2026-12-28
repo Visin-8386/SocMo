@@ -1,0 +1,19 @@
+{
+  "name": "Viết nên ước mơ — Hành trình trở thành đầu bếp",
+  "short_name": "Ước mơ đầu bếp",
+  "description": "Hành trình hướng nghiệp tương tác 5 chặng cho học sinh lớp 9 khám phá nghề đầu bếp.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "icons": [
+    {
+      "src": "/avatar-soc.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { Section01SelfDiscovery } from "@/components/journey/Section01SelfDiscovery";
+import { NextChapterBar } from "@/components/layout/NextChapterBar";
+
+export const metadata: Metadata = {
+  title: "Mục 01 · Hiểu mình — Viết nên ước mơ",
+  description:
+    "Trắc nghiệm khám phá tố chất đầu bếp, biểu đồ Radar 5 tố chất và lưới điểm mạnh hiện có cho học sinh lớp 9.",
+};
+
+export default function Page() {
+  return (
+    <>
+      <Section01SelfDiscovery />
+      <NextChapterBar currentIndex={0} />
+    </>
+  );
+}

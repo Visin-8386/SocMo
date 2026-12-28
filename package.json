@@ -1,0 +1,44 @@
+{
+  "name": "viet-nen-uoc-mo-chef",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "node scripts/e2e-manual.mjs",
+    "assets:cuon": "python scripts/build-cuon-frames.py",
+    "check:cuon": "node scripts/verify-cuon-assets.mjs",
+    "e2e:cuon": "node scripts/e2e-demo-cuon.mjs",
+    "qa": "node scripts/qa-overflow.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.462.0",
+    "modern-screenshot": "^4.7.0",
+    "motion": "^15.0.3",
+    "next": "^16.5.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.2.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.188.0",
+    "autoprefixer": "^10.4.20",
+    "axe-core": "^4.14.1",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.5.3",
+    "playwright-core": "^1.66.1",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.2"
+  }
+}

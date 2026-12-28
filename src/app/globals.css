@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — Warm Culinary Editorial (Tailwind v4 @theme).
+ * Nguồn sự thật cho màu nền chương & màu nhấn nằm tại đây và trong data nghề.
+ */
+@theme {
+  --color-paper: #faf7f2;
+  --color-linen: #f3ede2;
+  --color-espresso: #1c1917;
+  --color-espresso-soft: #292524;
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-ink-faint: #6b6156;
+  --color-hairline: #e6ddd0;
+  --color-hairline-dark: #44403c;
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  --color-accent-deep: #9a3412;
+  --color-accent-dark: #fb923c;
+  --color-herb: #3f6212;
+  --color-herb-dark: #a3b875;
+  --color-honey: #b45309;
+  --color-honey-deep: #92400e;
+  --color-honey-dark: #f59e0b;
+  --color-cream: #faf7f2;
+  --color-parchment: #d6cfc5;
+  --color-control: #8a7f72;
+
+  --font-display: var(--font-display), Georgia, serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+
+  --animate-marquee: marquee 36s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@utility max-w-content {
+  max-width: 1280px;
+}
+
+@utility max-w-wide {
+  max-width: 1360px;
+}
+
+html {
+  /* clip thay vì hidden: không phá position sticky. QA phải đo phần tử vượt mép, không dùng clip để che lỗi. */
+  overflow-x: clip;
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: clip;
+  background-color: #faf7f2;
+  color: #1c1917;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #c2410c;
+  color: #faf7f2;
+}
+
+/* Focus nhìn thấy rõ trên cả máy chiếu sáng mờ — không chỉ dựa vào màu. */
+:focus-visible {
+  outline: 2px solid #c2410c;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Trên nền tối, focus đổi sang màu sáng hơn để vẫn đạt tương phản. */
+.on-dark:focus-visible,
+section:focus-visible,
+.focus-light:focus-visible {
+  outline-color: #fb923c;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+/* Lưới chấm drafting cho Mục 04 (khóa 20px). */
+.dot-grid {
+  background-image: radial-gradient(circle, rgba(28, 25, 23, 0.09) 1px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+/* Vùng bấm cảm ứng: bỏ độ trễ tap mặc định của một số trình duyệt cũ. */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* ---------- OpeningCurtain thuần CSS (server-render, <=0.85s, không khóa tương tác) ---------- */
+.opening-curtain {
+  pointer-events: none;
+  animation: curtain-life 0.6s ease-out forwards;
+}
+
+@keyframes curtain-life {
+  0% {
+    opacity: 1;
+    visibility: visible;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+html.curtain-seen .opening-curtain {
+  display: none;
+}
+
+/* ---------- Sóc Mơ đi theo nhịp cuộn: nhún nhảy nhẹ như đang đi bộ dọc thanh tiến độ ---------- */
+.squirrel-bob {
+  display: block;
+  animation: squirrel-bob 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes squirrel-bob {
+  from {
+    transform: translateY(0) rotate(-2.5deg);
+  }
+  to {
+    transform: translateY(-3px) rotate(2.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squirrel-bob {
+    animation: none;
+  }
+}
+
+/* ---------- MaskReveal cho Hero: CSS keyframes, không chờ hydration ---------- */
+.mask-reveal-line {
+  animation: mask-reveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+@keyframes mask-reveal {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Tôn trọng reduced-motion cho cuộn mượt, marquee, curtain và mask reveal. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none !important;
+  }
+  .opening-curtain {
+    display: none;
+  }
+  .mask-reveal-line {
+    animation: none;
+  }
+}
+
+/* ---------- In A4: chỉ in vùng #print-root ---------- */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #print-root,
+  #print-root *,
+  #dream-poster-a4,
+  #dream-poster-a4 * {
+    visibility: visible;
+  }
+  #print-root,
+  #dream-poster-a4 {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

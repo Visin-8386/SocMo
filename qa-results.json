@@ -1,0 +1,169 @@
+{
+  "generatedAt": "2026-12-28T09:02:21.697Z",
+  "url": "http://127.0.0.1:54764/",
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "viewports": [
+    {
+      "viewport": "320x568",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": [],
+      "perf": null
+    },
+    {
+      "viewport": "375x812",
+      "innerWidth": 375,
+      "scrollWidth": 375,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": null,
+      "perf": {
+        "lcp": 236,
+        "cls": 0,
+        "fcp": 236
+      }
+    },
+    {
+      "viewport": "430x932",
+      "innerWidth": 430,
+      "scrollWidth": 430,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": null,
+      "perf": null
+    },
+    {
+      "viewport": "768x1024",
+      "innerWidth": 768,
+      "scrollWidth": 753,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": [],
+      "perf": null
+    },
+    {
+      "viewport": "1024x768-may-chieu",
+      "innerWidth": 1024,
+      "scrollWidth": 1009,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": null,
+      "perf": null
+    },
+    {
+      "viewport": "1366x768-laptop-truong",
+      "innerWidth": 1366,
+      "scrollWidth": 1351,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": [],
+      "perf": {
+        "lcp": 172,
+        "cls": 0,
+        "fcp": 172
+      }
+    },
+    {
+      "viewport": "1366x650-viewport-thap",
+      "innerWidth": 1366,
+      "scrollWidth": 1351,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": null,
+      "perf": null
+    },
+    {
+      "viewport": "1024x650-viewport-thap",
+      "innerWidth": 1024,
+      "scrollWidth": 1009,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": null,
+      "perf": null
+    },
+    {
+      "viewport": "1280x600-viewport-thap",
+      "innerWidth": 1280,
+      "scrollWidth": 1265,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": null,
+      "perf": null
+    },
+    {
+      "viewport": "844x390-ngang",
+      "innerWidth": 844,
+      "scrollWidth": 829,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": null,
+      "perf": null
+    },
+    {
+      "viewport": "1440x900",
+      "innerWidth": 1440,
+      "scrollWidth": 1425,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": null,
+      "perf": null
+    },
+    {
+      "viewport": "1920x1080",
+      "innerWidth": 1920,
+      "scrollWidth": 1905,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": null,
+      "perf": null
+    },
+    {
+      "viewport": "683x384-zoom200",
+      "innerWidth": 683,
+      "scrollWidth": 668,
+      "offenders": [],
+      "consoleErrors": 0,
+      "axeSerious": null,
+      "perf": null
+    }
+  ],
+  "totalOffenders": 0,
+  "axeSeriousNodesTotal": 0,
+  "consoleErrorsAll": [],
+  "hydrationChecks": [
+    {
+      "scenario": "reload-co-du-lieu",
+      "consoleErrors": [],
+      "bannerText": "Bỏ qua đến nội dung chínhSỐ 01Đầu bếp— về trang chủ✓Hiểu mìnhĐi tới chặng Hiểu mình, đã hoàn thành02Khám pháĐi tới chặng Khám phá✓Hành trangĐi tới chặng Hành tr",
+      "persisted": {
+        "header": "SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành 02 KHÁM PHÁ Đi tới chặng Khám phá ✓ HÀNH TRANG Đi tới chặng Hành trang, đã hoàn t",
+        "quizCount": 8,
+        "timelineViewed": [
+          "t-1100",
+          "t-1400"
+        ],
+        "name": "An · 9A2"
+      }
+    },
+    {
+      "scenario": "storage-bi-chan",
+      "consoleErrors": [],
+      "headingVisible": true
+    },
+    {
+      "scenario": "poster-png-9x16",
+      "printRootCount": 1,
+      "pngReady": true,
+      "errorShown": false,
+      "consoleErrors": []
+    },
+    {
+      "scenario": "notebook-drawer-escape",
+      "focusInside": true,
+      "dialogGone": false,
+      "focusReturned": true
+    }
+  ]
+}
