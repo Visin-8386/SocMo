@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T11:51:51.274Z",
+  "generatedAt": "2026-12-28T12:01:18.934Z",
   "total": 64,
   "passed": 64,
   "failed": 0,
@@ -232,12 +232,12 @@
     {
       "name": "E9 ép tier sm: canvas 852×480, cache LRU ≤ 24, đủ 216 khung, không lỗi",
       "pass": true,
-      "detail": "{\"cw\":852,\"ch\":480,\"tier\":\"sm\",\"store\":{\"cache\":24,\"loaded\":216,\"failed\":0,\"inFlight\":0,\"decoded\":125,\"eager\":true},\"errors\":[]}"
+      "detail": "{\"cw\":852,\"ch\":480,\"tier\":\"sm\",\"store\":{\"cache\":24,\"loaded\":216,\"failed\":0,\"inFlight\":0,\"decoded\":100,\"eager\":true},\"errors\":[]}"
     },
     {
       "name": "E11a ~5% khung lỗi: vẫn cinema, khung khác vẫn vẽ đúng (khung 20)",
       "pass": true,
-      "detail": "{\"mode\":\"cinema\",\"frame\":\"20\",\"ready\":true,\"store\":{\"cache\":20,\"loaded\":205,\"failed\":11,\"inFlight\":0,\"decoded\":20,\"eager\":true},\"dbg\":\"20\",\"expect\":20}"
+      "detail": "{\"mode\":\"cinema\",\"frame\":\"20\",\"ready\":true,\"store\":{\"cache\":20,\"loaded\":205,\"failed\":11,\"inFlight\":0,\"decoded\":22,\"eager\":true},\"dbg\":\"20\",\"expect\":20}"
     },
     {
       "name": "E11b ~20% khung lỗi: hạ cấp article, nội dung tĩnh vẫn hiện",
@@ -247,7 +247,7 @@
     {
       "name": "E15 CPU throttle 4× (headless, tham khảo): cuộn liên tục hết runway — engine hội tụ tới khung 215, không lỗi trang",
       "pass": true,
-      "detail": "{\"samples\":270,\"median\":7,\"dropped\":117,\"droppedPct\":43.49,\"longTasks\":4,\"maxLong\":75,\"endP\":1,\"endTarget\":1,\"endFrame\":\"215\",\"settleMs\":474,\"errors\":[]}"
+      "detail": "{\"samples\":137,\"median\":14.3,\"dropped\":62,\"droppedPct\":45.59,\"longTasks\":55,\"maxLong\":129,\"endP\":1,\"endTarget\":1,\"endFrame\":\"215\",\"settleMs\":725,\"errors\":[]}"
     },
     {
       "name": "E16 rớt mạng giữa chừng (>10% khung lỗi): hạ cấp article, đủ 6 cảnh chữ, không lỗi trang",
@@ -322,7 +322,7 @@
     {
       "name": "JS riêng của route /demo-cuon ≤ 12 KB gzip",
       "pass": true,
-      "detail": "9.76 KB gzip (455dhor4nfvi_.js=9.76 KB; nối trong demo-cuon.html=true)"
+      "detail": "9.85 KB gzip (3d7wz1oz71-t0.js=9.85 KB; nối trong demo-cuon.html=true)"
     }
   ]
 }
