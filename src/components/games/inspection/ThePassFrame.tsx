@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { withBasePath } from "@/lib/base-path";
 import type { KitchenResult } from "@/types/career";
 
@@ -26,24 +26,85 @@ function starsFromPoints(pts: number): number {
 
 /**
  * Nhúng trò chơi Trạm Kiểm Duyệt (public/thepass/index.html) cùng origin.
+ * - Khi người chơi bắt đầu một ca ('thepass:start'), khung game phủ toàn màn hình,
+ *   che toàn bộ trang chính để chỉ còn thấy game. Có thể thoát bằng nút "✕ Thoát"
+ *   trong game, phím Esc, hoặc thoát chế độ toàn màn hình của trình duyệt.
  * - Game tự báo chiều cao qua postMessage 'thepass:resize' — trang chính
- *   điều chỉnh height theo, không tạo thanh cuộn lồng.
+ *   điều chỉnh height theo, không tạo thanh cuộn lồng. Khi đang phủ toàn màn hình
+ *   thì iframe luôn cao bằng viewport.
  * - Khi kết thúc ca, game gửi 'thepass:finish' kèm log từng đĩa;
  *   khung quy đổi điểm 0–1 của từng đĩa thành sao và ghi vào hồ sơ chung,
  *   để Sổ tay/Mục 02 hoàn thành dùng chung một nguồn dữ liệu.
- * - Chỉ chấp nhận message từ đúng origin của trang (chống giả mạo từ nơi khác).
+ * - Chỉ chấp nhận message từ đúng origin và đúng iframe của game (chống giả mạo từ nơi khác).
  */
 export function ThePassFrame({ onResult }: ThePassFrameProps) {
   const [height, setHeight] = useState(980);
+  const [fullscreen, setFullscreen] = useState(false);
   const onResultRef = useRef(onResult);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const fullscreenRef = useRef(false);
+
+  const setFullscreenState = useCallback((on: boolean) => {
+    if (fullscreenRef.current === on) return;
+    fullscreenRef.current = on;
+    setFullscreen(on);
+  }, []);
 
   useEffect(() => {
     onResultRef.current = onResult;
   }, [onResult]);
 
+  // Khóa cuộn trang chính + cho phép thoát bằng Esc khi game đang phủ toàn màn hình.
+  useEffect(() => {
+    if (!fullscreen) return;
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    const prevGutter = root.style.scrollbarGutter;
+    root.style.overflow = "hidden";
+    // html có scrollbar-gutter: stable — tạm bỏ để lớp phủ phủ kín cả dải thanh cuộn cũ.
+    root.style.scrollbarGutter = "auto";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setFullscreenState(false);
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      root.style.overflow = prevOverflow;
+      root.style.scrollbarGutter = prevGutter;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [fullscreen, setFullscreenState]);
+
+  // Người dùng thoát chế độ toàn màn hình gốc của trình duyệt (Esc / nút hệ thống)
+  // thì cũng trả khung game về trạng thái nhúng bình thường.
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement && fullscreenRef.current) {
+        setFullscreenState(false);
+      }
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, [setFullscreenState]);
+
+  // Đồng bộ trạng thái toàn màn hình cho game (hiện/ẩn nút "✕ Thoát" và thanh tiêu đề dính).
+  useEffect(() => {
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: "thepass:fullscreen", on: fullscreen },
+      window.location.origin,
+    );
+  }, [fullscreen]);
+
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
+      if (event.source !== iframeRef.current?.contentWindow) return;
       const data = event.data as
         | { type?: unknown; height?: unknown; log?: unknown }
         | null;
@@ -53,6 +114,29 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
         const next = Math.round(data.height);
         if (Number.isFinite(next)) {
           setHeight(Math.max(620, Math.min(2600, next)));
+        }
+        return;
+      }
+
+      if (data.type === "thepass:start") {
+        if (!fullscreenRef.current) {
+          setFullscreenState(true);
+          // Cố gắng bật toàn màn hình gốc của trình duyệt (ẩn cả thanh địa chỉ);
+          // nếu trình duyệt chặn (vd. iOS) thì lớp phủ fixed vẫn phủ kín màn hình.
+          const shell = shellRef.current;
+          if (shell && typeof shell.requestFullscreen === "function" && !document.fullscreenElement) {
+            shell.requestFullscreen().catch(() => {});
+          }
+        }
+        return;
+      }
+
+      if (data.type === "thepass:exit") {
+        if (fullscreenRef.current) {
+          setFullscreenState(false);
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+          }
         }
         return;
       }
@@ -72,31 +156,47 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
 
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [setFullscreenState]);
 
   return (
-    <div>
-      <div className="overflow-hidden rounded-[28px] border border-hairline bg-linen shadow-[0_30px_70px_-40px_rgba(87,60,30,0.55)]">
+    <div
+      ref={shellRef}
+      role={fullscreen ? "dialog" : undefined}
+      aria-modal={fullscreen ? true : undefined}
+      aria-label={fullscreen ? "Trạm Kiểm Duyệt Cửa Bếp — đang mở toàn màn hình" : undefined}
+      className={fullscreen ? "fixed inset-0 z-[260] flex flex-col bg-linen" : undefined}
+    >
+      <div
+        className={
+          fullscreen
+            ? "h-full w-full overflow-hidden"
+            : "overflow-hidden rounded-[28px] border border-hairline bg-linen shadow-[0_30px_70px_-40px_rgba(87,60,30,0.55)]"
+        }
+      >
         <iframe
+          ref={iframeRef}
           title="Trạm Kiểm Duyệt Cửa Bếp — trò chơi soi lỗi món ăn trong Mục 02"
           src={THEPASS_URL}
           sandbox="allow-scripts allow-same-origin"
+          allow="fullscreen"
           loading="lazy"
           referrerPolicy="no-referrer"
           className="block w-full border-0"
-          style={{ height: `${height}px` }}
+          style={{ height: fullscreen ? "100dvh" : `${height}px` }}
         />
       </div>
-      <p className="mt-3 text-right">
-        <a
-          href={THEPASS_URL}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted underline decoration-hairline underline-offset-4 transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent-deep"
-        >
-          Mở game toàn màn hình
-        </a>
-      </p>
+      {!fullscreen ? (
+        <p className="mt-3 text-right">
+          <a
+            href={THEPASS_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted underline decoration-hairline underline-offset-4 transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent-deep"
+          >
+            Mở game toàn màn hình
+          </a>
+        </p>
+      ) : null}
     </div>
   );
 }

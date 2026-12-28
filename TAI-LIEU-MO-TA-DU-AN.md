@@ -242,7 +242,7 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 | Học nghề bếp thì chỉ quanh quẩn trong bếp. | Từ bếp có nhiều hướng đi: quản lý nhà hàng, nghiên cứu công thức cho chuỗi cửa hàng, dạy nghề, sáng tạo nội dung ẩm thực, kinh doanh thực phẩm. Bếp là điểm bắt đầu, không phải điểm dừng duy nhất. |
 
 ### 3.5. Trạm Kiểm Duyệt Cửa Bếp (The Pass) — mini-game nhúng
-- Là game HTML5 độc lập nhúng qua `iframe` (`/thepass/index.html`), cao tự động theo nội dung, có link **Mở game toàn màn hình**. Kết quả từng đĩa được gửi về trang chính qua `postMessage` (chỉ chấp nhận đúng origin) và ghi vào hồ sơ chung.
+- Là game HTML5 độc lập nhúng qua `iframe` (`/thepass/index.html`), cao tự động theo nội dung, có link **Mở game toàn màn hình**. Ngay khi người chơi bắt đầu một ca, khung game tự phủ toàn màn hình (chỉ còn thấy game); thoát bằng nút **✕ Thoát** trong game, phím Esc hoặc thoát toàn màn hình của trình duyệt. Kết quả từng đĩa được gửi về trang chính qua `postMessage` (chỉ chấp nhận đúng origin) và ghi vào hồ sơ chung.
 - **Bối cảnh**: học sinh là Bếp trưởng đứng quầy ra món. Có **10 món Việt** vẽ bằng canvas: Cơm tấm sườn bì chả trứng muối, Phở bò tái, Bún chả Hà Nội, Bánh xèo miền Tây, Gỏi cuốn tôm thịt, Bún bò Huế, Bánh mì thịt, Bánh chưng ngày Tết, Bánh bèo Huế… Mỗi đĩa có thể có tới 2 lỗi.
 - **Luật chơi**:
   - Soi **đĩa ăn**, **phiếu gọi món** và **nhiệt kế**; có mục "Món chuẩn" để đối chiếu.
@@ -495,5 +495,5 @@ scripts/
 - **Thêm nghề mới (Chủ đề 02, 03…)**: tạo file `src/data/careers/<nghe>.ts` theo đúng schema `CareerBlueprint`, đăng ký trong `data/careers/index.ts`; không sửa khung giao diện.
 - **Nội dung có yếu tố pháp lý / an toàn** (lộ trình học theo luật, nhiệt độ an toàn thực phẩm, độ tuổi lao động) đều được gắn `sources` với `needsReview: true` — **cần giáo viên/người phụ trách duyệt trước khi dùng chính thức**; không nên xóa cảnh báo này khỏi giao diện khi chưa xác minh lại.
 - **Không có backend**: mọi dữ liệu nằm ở trình duyệt; nếu triển khai trên máy dùng chung, dùng nút "Phiên học sinh mới" hoặc banner đầu trang để tránh lẫn dữ liệu bạn học trước.
-- **Game Trạm Kiểm Duyệt** nằm riêng trong `public/thepass/index.html`; giao tiếp với trang chính qua `postMessage` (`thepass:resize`, `thepass:finish`) và chỉ nhận message cùng origin.
+- **Game Trạm Kiểm Duyệt** nằm riêng trong `public/thepass/index.html`; giao tiếp với trang chính qua `postMessage` (`thepass:resize`, `thepass:start`, `thepass:exit`, `thepass:finish`; trang chính gửi lại `thepass:fullscreen` để đồng bộ trạng thái phủ toàn màn hình) và chỉ nhận message cùng origin.
 - Khi sửa token màu/font, sửa tại `src/app/globals.css` (nguồn sự thật) và `palette` trong `chef.ts`; tránh hard-code màu mới rải rác.

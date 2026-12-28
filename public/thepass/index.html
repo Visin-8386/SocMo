@@ -39,6 +39,10 @@ p{text-wrap:pretty}
 
 /* ---------- Header ---------- */
 header{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+header>div:first-child{min-width:0}
+.hdr-actions{display:flex;gap:8px;align-items:center;flex:none}
+/* Khi trang chính mở game toàn màn hình: giữ thanh tiêu đề + nút Thoát luôn trong tầm tay */
+html.in-fs header{position:sticky;top:0;z-index:30;background:var(--bg);padding-top:calc(6px + env(safe-area-inset-top))}
 header h1{font-size:clamp(1.45rem,3.4vw,2rem);font-weight:500;line-height:1.15;letter-spacing:0}
 header h1 .pass-sub{font-style:italic;font-weight:400;color:var(--accent-deep)}
 header small{display:block;color:var(--accent-deep);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}
@@ -174,6 +178,11 @@ td b{color:var(--ink)}
   .stamps button{min-height:56px;font-size:.92rem}
   #sound{flex:none;font-size:.68rem;padding:6px 12px}
   .chip{padding:6px 12px}
+  html.in-fs header{gap:8px}
+  html.in-fs header h1{font-size:.95rem}
+  html.in-fs header .pass-sub{display:none}
+  html.in-fs .hdr-actions{gap:6px}
+  html.in-fs .hdr-actions .chip{padding:6px 9px;font-size:.64rem}
   #loupe{width:130px;height:130px}
 }
 @media(prefers-reduced-motion:reduce){.slide,.stamp{animation:none}.bar i,.thermo .tube i{transition:none}}
@@ -183,7 +192,10 @@ td b{color:var(--ink)}
 <div class="wrap">
   <header>
     <div><small>Mục 02 · Khám phá nghề đầu bếp</small><h1>Trạm Kiểm Duyệt Cửa Bếp <span class="pass-sub">· The Pass</span></h1></div>
-    <button class="chip" id="sound" aria-pressed="false">Âm thanh: tắt</button>
+    <div class="hdr-actions">
+      <button class="chip" id="exitfs" aria-label="Thoát toàn màn hình, trở về trang" hidden>✕ Thoát</button>
+      <button class="chip" id="sound" aria-pressed="false">Âm thanh: tắt</button>
+    </div>
   </header>
 
   <section class="card intro" id="intro">
@@ -3106,12 +3118,15 @@ function showBest() {
 
 // ================= VÒNG CHƠI =================
 const $ = (id) => document.getElementById(id);
+const embedded = window.parent !== window;
+const postToParent = (msg) => { if (embedded) { try { window.parent.postMessage(msg, window.location.origin); } catch (e) {} } };
 const plateCv = $('plate'), stage = $('stage'), loupe = $('loupe'), lctx = loupe.getContext('2d');
 let mode, size = 5, shift, idx, total, log, cur, found, marks, misses, done, left, last, raf, base, useLoupe = true;
 
 function start(m) {
   mode = m; shift = makeShift(size); idx = 0; total = 0; log = [];
   $('intro').hidden = $('result').hidden = true; $('game').hidden = false;
+  postToParent({ type: 'thepass:start' });
   next();
   $('game').scrollIntoView({ block: 'start' });
 }
@@ -3272,7 +3287,7 @@ function finish() {
     <table>${log.map((x) => `<tr><td><b>${x.name}</b><br>${x.why}</td><td style="white-space:nowrap">+${x.pts}</td></tr>`).join('')}</table>
     <button class="primary" id="again">Chơi ca mới</button> <button class="line" id="home" style="width:auto;display:inline-block">Đổi chế độ</button>`;
   $('again').onclick = () => start(mode);
-  $('home').onclick = () => { r.hidden = true; $('intro').hidden = false; showBest(); };
+  $('home').onclick = () => { r.hidden = true; $('intro').hidden = false; showBest(); postToParent({ type: 'thepass:exit' }); };
   r.scrollIntoView({ block: 'start' });
 }
 
@@ -3336,9 +3351,21 @@ $('sound').onclick = () => {
   $('sound').setAttribute('aria-pressed', soundOn);
   sfx.tick();
 };
+// Nhận trạng thái toàn màn hình từ trang chính: hiện nút Thoát + giữ tiêu đề dính trên.
+$('exitfs').onclick = () => postToParent({ type: 'thepass:exit' });
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.documentElement.classList.contains('in-fs')) postToParent({ type: 'thepass:exit' });
+});
+window.addEventListener('message', (e) => {
+  if (!embedded || e.origin !== window.location.origin || e.source !== window.parent) return;
+  const d = e.data;
+  if (!d || d.type !== 'thepass:fullscreen') return;
+  document.documentElement.classList.toggle('in-fs', !!d.on);
+  $('exitfs').hidden = !d.on;
+});
 // Báo chiều cao cho trang chính khi nhúng iframe (tránh cuộn lồng trong cuộn).
-const __reportH = () => { try { window.parent.postMessage({ type: 'thepass:resize', height: document.documentElement.scrollHeight }, window.location.origin); } catch (e) {} };
-if (window.parent !== window) { new ResizeObserver(__reportH).observe(document.body); window.addEventListener('resize', __reportH); setTimeout(__reportH, 300); }
+const __reportH = () => postToParent({ type: 'thepass:resize', height: document.documentElement.scrollHeight });
+if (embedded) { new ResizeObserver(__reportH).observe(document.body); window.addEventListener('resize', __reportH); setTimeout(__reportH, 300); }
 showBest();
 
 })();
