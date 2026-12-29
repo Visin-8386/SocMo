@@ -50,7 +50,7 @@ export function RadarChartSvg({ traits, scores }: RadarChartSvgProps) {
           key={ratio}
           points={polygonPoints(traits.length, ratio)}
           fill="none"
-          stroke="#E6DDD0"
+          stroke="#C8E3F5"
           strokeWidth="1"
         />
       ))}
@@ -58,14 +58,14 @@ export function RadarChartSvg({ traits, scores }: RadarChartSvgProps) {
       {traits.map((trait, i) => {
         const [x, y] = pointAt(i, traits.length, 1);
         return (
-          <line key={trait.id} x1={CX} y1={CY} x2={x} y2={y} stroke="#E6DDD0" strokeWidth="1" />
+          <line key={trait.id} x1={CX} y1={CY} x2={x} y2={y} stroke="#C8E3F5" strokeWidth="1" />
         );
       })}
       {/* Vùng dữ liệu */}
       <motion.polygon
         points={dataPoints}
         fill="rgba(194,65,12,0.14)"
-        stroke="#C2410C"
+        stroke="#A94405"
         strokeWidth="1.8"
         strokeLinejoin="round"
         initial={{ scale: 0.55, opacity: 0 }}
@@ -82,14 +82,14 @@ export function RadarChartSvg({ traits, scores }: RadarChartSvgProps) {
         const anchor = lx < CX - 8 ? "end" : lx > CX + 8 ? "start" : "middle";
         return (
           <g key={trait.id}>
-            <circle cx={x} cy={y} r="3.2" fill="#3F6212" stroke="#FAF7F2" strokeWidth="1.4" />
+            <circle cx={x} cy={y} r="3.2" fill="#256B28" stroke="#F4FBFF" strokeWidth="1.4" />
             <text
               x={lx}
               y={ly}
               textAnchor={anchor}
               dominantBaseline="middle"
               fontSize="11"
-              fill="#1C1917"
+              fill="#143C5E"
               style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.08em" }}
             >
               {trait.label.toUpperCase()}

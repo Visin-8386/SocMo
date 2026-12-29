@@ -5,9 +5,9 @@ interface EditorialArtProps {
 }
 
 const INK = "#4A4238";
-const ACCENT = "#C2410C";
-const HERB = "#3F6212";
-const HONEY = "#B45309";
+const ACCENT = "#C85A0A";
+const HERB = "#256B28";
+const HONEY = "#B96A0A";
 
 /**
  * Minh họa editorial nét mảnh theo từng bối cảnh (thay khung ảnh trống).

@@ -1,31 +1,32 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — Warm Culinary Editorial (Tailwind v4 @theme).
+ * Design tokens — Sky Islands (Tailwind v4 @theme).
+ * Toàn bộ website dùng một hệ màu trời xanh / cỏ xanh / cam nắng trên đảo.
  * Nguồn sự thật cho màu nền chương & màu nhấn nằm tại đây và trong data nghề.
  */
 @theme {
-  --color-paper: #faf7f2;
-  --color-linen: #f3ede2;
-  --color-espresso: #1c1917;
-  --color-espresso-soft: #292524;
-  --color-ink: #1c1917;
-  --color-ink-muted: #57534e;
-  --color-ink-faint: #6b6156;
-  --color-hairline: #e6ddd0;
-  --color-hairline-dark: #44403c;
-  --color-accent: #c2410c;
-  --color-accent-hover: #9a3412;
-  --color-accent-deep: #9a3412;
-  --color-accent-dark: #fb923c;
-  --color-herb: #3f6212;
-  --color-herb-dark: #a3b875;
-  --color-honey: #b45309;
-  --color-honey-deep: #92400e;
-  --color-honey-dark: #f59e0b;
-  --color-cream: #faf7f2;
-  --color-parchment: #d6cfc5;
-  --color-control: #8a7f72;
+  --color-paper: #f4fbff;
+  --color-linen: #dff2ff;
+  --color-espresso: #123552;
+  --color-espresso-soft: #1b4569;
+  --color-ink: #143c5e;
+  --color-ink-muted: #446b87;
+  --color-ink-faint: #446e91;
+  --color-hairline: #c8e3f5;
+  --color-hairline-dark: #3a668a;
+  --color-accent: #a94405;
+  --color-accent-hover: #8c3704;
+  --color-accent-deep: #8c3704;
+  --color-accent-dark: #ffb84d;
+  --color-herb: #256b28;
+  --color-herb-dark: #8fd07a;
+  --color-honey: #9a5306;
+  --color-honey-deep: #7a4104;
+  --color-honey-dark: #f7b733;
+  --color-cream: #f4fbff;
+  --color-parchment: #c2dcef;
+  --color-control: #527b9c;
 
   --font-display: var(--font-display), Georgia, serif;
   --font-sans: var(--font-sans), system-ui, sans-serif;
@@ -60,20 +61,20 @@ html {
 
 body {
   overflow-x: clip;
-  background-color: #faf7f2;
-  color: #1c1917;
+  background-color: #dff2ff;
+  color: #143c5e;
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: #c2410c;
-  color: #faf7f2;
+  background: #c85a0a;
+  color: #ffffff;
 }
 
 /* Focus nhìn thấy rõ trên cả máy chiếu sáng mờ — không chỉ dựa vào màu. */
 :focus-visible {
-  outline: 2px solid #c2410c;
+  outline: 2px solid #c85a0a;
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -82,7 +83,7 @@ body {
 .on-dark:focus-visible,
 section:focus-visible,
 .focus-light:focus-visible {
-  outline-color: #fb923c;
+  outline-color: #ffb84d;
 }
 
 h1,
@@ -99,10 +100,60 @@ section[id] {
   scroll-margin-top: 5rem;
 }
 
-/* Lưới chấm drafting cho Mục 03 — Bản đồ tương lai (khóa 20px). */
+/* Lưới chấm mây cho Mục 03 — Bản đồ tương lai (khóa 20px). */
 .dot-grid {
-  background-image: radial-gradient(circle, rgba(28, 25, 23, 0.09) 1px, transparent 1.2px);
+  background-image: radial-gradient(circle, rgba(20, 92, 142, 0.1) 1px, transparent 1.2px);
   background-size: 20px 20px;
+}
+
+/* ---------- Phong cách Sky Islands áp lên toàn bộ các trang chặng ---------- */
+.sky-page-shell {
+  background:
+    radial-gradient(60% 30% at 85% 4%, rgba(255, 246, 205, 0.85) 0%, rgba(255, 246, 205, 0) 70%),
+    linear-gradient(180deg, #7acbff 0%, #b0e3ff 36%, #e2f6ff 78%, #f4fbff 100%);
+}
+
+.sky-cloud-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sky-cloud-layer svg {
+  position: absolute;
+  opacity: 0.55;
+  animation: sky-drift 40s ease-in-out infinite alternate;
+}
+
+.sky-cloud-layer svg:nth-child(2) { animation-duration: 52s; animation-direction: alternate-reverse; opacity: 0.42; }
+.sky-cloud-layer svg:nth-child(3) { animation-duration: 46s; top: auto; bottom: 6%; opacity: 0.48; }
+
+/* Mỗi chặng là một vùng trời riêng, thẻ nổi trên mây */
+.sky-chapter {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(244, 251, 255, 0.82) 18%, #f4fbff 100%);
+}
+
+.sky-chapter .rounded-3xl,
+.sky-chapter .rounded-2xl {
+  box-shadow: 0 10px 26px -14px rgba(20, 92, 142, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Nút cam kiểu đảo nổi cho CTA chính */
+.sky-chapter .bg-ink.text-paper,
+.sky-chapter .bg-ink {
+  background: linear-gradient(180deg, #ffc94f 0%, #f58a1f 100%) !important;
+  color: #3a1c04 !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 4px 0 #c25d06, 0 10px 20px rgba(168, 74, 4, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-cloud-layer svg {
+    animation: none !important;
+  }
 }
 
 /* Vùng bấm cảm ứng: bỏ độ trễ tap mặc định của một số trình duyệt cũ. */

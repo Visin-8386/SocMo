@@ -14,8 +14,8 @@ Các em sẽ đi qua **5 chặng**, mỗi chặng là một trang riêng:
 |---|---|---|
 | 1 | Hiểu mình | Làm trắc nghiệm tính cách ngắn và chọn những điểm mạnh của bản thân |
 | 2 | Khám phá nghề | Xem một ngày làm việc của đầu bếp, tìm hiểu 4 nơi làm việc và chơi một trò chơi soi lỗi món ăn |
-| 3 | Trang bị hành trang | Tự đánh giá 12 kỹ năng cần có của nghề bếp |
-| 4 | Vẽ bản đồ tương lai | Chọn hướng học sau lớp 9, xem các bậc thang nghề nghiệp và bí kíp nói chuyện với bố mẹ |
+| 3 | Vẽ bản đồ tương lai | Chọn hướng học sau lớp 9, xem các bậc thang nghề nghiệp và bí kíp nói chuyện với bố mẹ |
+| 4 | Trang bị hành trang | Tự đánh giá 12 kỹ năng cần có của nghề bếp |
 | 5 | Bắt đầu hành động | Nhận thử thách 7 ngày, viết kế hoạch cá nhân và tạo **Hồ sơ ước mơ** để in hoặc lưu ảnh |
 
 - Học sinh có thể đi lần lượt từ chặng 1 đến chặng 5, hoặc vào bất kỳ chặng nào mình muốn.
@@ -66,17 +66,7 @@ Gồm 4 phần:
 
 Ngoài ra còn có mục **"Phim ảnh vs Thực tế"** giải thích 6 hiểu lầm thường gặp về nghề bếp (ví dụ: "đầu bếp chỉ cần nấu ngon", "làm bếp không cần học văn hóa"…).
 
-### Chặng 3 — Trang bị hành trang
-
-Các em tự chấm mức độ của mình với **12 kỹ năng**, chia thành 3 ngăn như ba ngăn của chiếc balo đầu bếp:
-
-- **Kiến thức nền tảng**: toán tỉ lệ và định lượng, khoa học thực phẩm cơ bản, tiếng Anh thuật ngữ bếp, an toàn vệ sinh thực phẩm.
-- **Kỹ năng chuyên môn**: cầm dao và sơ chế an toàn, kiểm soát lửa và nhiệt độ, nêm nếm và cân bằng vị, sắp xếp quầy bếp gọn gàng.
-- **Kỹ năng mềm**: quản lý thời gian lúc cao điểm, giữ bình tĩnh dưới áp lực, phối hợp và giao tiếp nhóm, kỷ luật sạch sẽ và đúng giờ.
-
-Mỗi kỹ năng chọn 1 trong 3 mức: **1 – Chưa biết**, **2 – Đang tập**, **3 – Khá tự tin**. Hình chiếc balo sẽ sáng dần theo tiến độ, và website tự gợi ý **2 kỹ năng nên luyện trước** (những kỹ năng còn yếu nhất). Chấm đủ 12 kỹ năng thì bấm **Hoàn thành Mục 03**.
-
-### Chặng 4 — Vẽ bản đồ tương lai
+### Chặng 3 — Vẽ bản đồ tương lai
 
 Gồm 3 phần:
 
@@ -89,11 +79,21 @@ Gồm 3 phần:
 2. **Năm bậc thang sự nghiệp**: từ Lớp 9 — Nền tảng → Phụ bếp/Học việc → Đầu bếp độc lập → Tổ trưởng/Bếp phó → Bếp trưởng, kèm mốc thời gian và mô tả công việc từng bậc.
 3. **Bí kíp nói chuyện với bố mẹ**: 3 mẩu giấy nhớ ngộ nghĩnh — chuẩn bị thông tin thật, chứng minh bằng hành động, đặt phương án dự phòng. Học sinh có thể đánh dấu đã đọc từng mẩu.
 
+### Chặng 4 — Trang bị hành trang
+
+Các em tự chấm mức độ của mình với **12 kỹ năng**, chia thành 3 ngăn như ba ngăn của chiếc balo đầu bếp:
+
+- **Kiến thức nền tảng**: toán tỉ lệ và định lượng, khoa học thực phẩm cơ bản, tiếng Anh thuật ngữ bếp, an toàn vệ sinh thực phẩm.
+- **Kỹ năng chuyên môn**: cầm dao và sơ chế an toàn, kiểm soát lửa và nhiệt độ, nêm nếm và cân bằng vị, sắp xếp quầy bếp gọn gàng.
+- **Kỹ năng mềm**: quản lý thời gian lúc cao điểm, giữ bình tĩnh dưới áp lực, phối hợp và giao tiếp nhóm, kỷ luật sạch sẽ và đúng giờ.
+
+Mỗi kỹ năng chọn 1 trong 3 mức: **1 – Chưa biết**, **2 – Đang tập**, **3 – Khá tự tin**. Hình chiếc balo sẽ sáng dần theo tiến độ, và website tự gợi ý **2 kỹ năng nên luyện trước** (những kỹ năng còn yếu nhất). Chấm đủ 12 kỹ năng thì bấm **Hoàn thành Mục 04**.
+
 ### Chặng 5 — Bắt đầu hành động
 
 - **Thử thách 7 ngày tập sự an toàn**: mỗi ngày một việc nhỏ, an toàn, có gợi ý thời gian (ví dụ: Ngày 1 quan sát một bữa cơm nhà; Ngày 2 rửa và sơ chế rau cùng người lớn; Ngày 3 trộn một món gỏi; Ngày 4 học toán định lượng qua công thức; Ngày 5 dọn quầy bếp theo kiểu "mise en place"; Ngày 6 nấu một món chín cùng người lớn; Ngày 7 tổng kết và trình bày với gia đình). Việc liên quan đến dao, lửa đều có **cảnh báo an toàn** và nhắc có người lớn đi kèm. Học sinh có đồng hồ đếm giờ, ô ghi chú và đóng dấu **"ĐẠT!"** cho mỗi ngày đã làm.
 - **Trang sổ tay kế hoạch cá nhân**: 4 ô để điền — Tên & Lớp (không bắt buộc), Mục tiêu 3 tháng, Bước nhỏ tuần này, Người lớn mình sẽ chia sẻ.
-- **Nút "Tạo Hồ sơ ước mơ của tôi"**: tạo ra một tờ **Hồ sơ ước mơ** tóm tắt cả hành trình — hình mẫu tính cách và điểm mạnh, môi trường làm việc yêu thích, kết quả trò chơi, các kỹ năng cần rèn, lối đi đã chọn và kế hoạch hành động. Học sinh có thể:
+- **Nút "Tạo Hồ sơ ước mơ của tôi"**: nếu chưa có tên, hiện hộp bắt **nhập Tên & Lớp** trước, rồi mới tạo tờ **Hồ sơ ước mơ** tóm tắt cả hành trình — hình mẫu tính cách và điểm mạnh, môi trường làm việc yêu thích, kết quả trò chơi, các kỹ năng cần rèn, lối đi đã chọn và kế hoạch hành động. Học sinh có thể:
   - In ra khổ **A4** hoặc lưu thành PDF;
   - Tạo ảnh dọc **9:16** để tải về điện thoại, chia sẻ với bố mẹ, thầy cô.
 

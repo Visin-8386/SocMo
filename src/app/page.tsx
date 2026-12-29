@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { ScrollCinema } from "@/components/demo/ScrollCinema";
+import { SkyLanding } from "@/components/journey/sky/SkyLanding";
 
 /**
- * Trang chủ chính thức: mở đầu bằng trải nghiệm cuộn điện ảnh qua căn bếp.
- * SSR vẫn xuất bản đọc tĩnh đầy đủ (article) làm fallback cho no-JS / reduced-motion;
- * bản đồ hành trình 5 chặng nằm ở /hanh-trinh.
+ * Trang chủ chính thức: thế giới đảo nổi "Chef Journey" với Sóc Mơ 3D,
+ * 3 thẻ khám phá và bản đồ 5 hòn đảo tương ứng 5 chặng.
+ * Bản phim cuộn điện ảnh qua căn bếp vẫn được giữ tại /demo-cuon.
  */
 export const metadata: Metadata = {
-  title: "Viết nên ước mơ — Một chuyến đi qua căn bếp",
+  title: "Viết nên ước mơ — Hành trình trở thành đầu bếp",
   description:
-    "Cuộn chuột để lướt xuyên một nhà bếp thật — từ quầy bar, dãy bếp nóng tới cánh tủ dán giấy ghi chú. Hành trình hướng nghiệp đầu bếp cho học sinh lớp 9. Có bản đọc tĩnh cho mọi thiết bị.",
+    "Khám phá nghề đầu bếp cùng Sóc Mơ trên 5 hòn đảo nổi: hiểu mình, khám phá nghề, vẽ bản đồ tương lai, trang bị hành trang và bắt đầu hành động.",
 };
 
 export default function HomePage() {
-  return <ScrollCinema home />;
+  return <SkyLanding />;
 }

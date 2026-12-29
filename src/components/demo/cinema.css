@@ -10,11 +10,11 @@
 /* Nền trang theo chế độ: giấy cho bản đọc, tối cho rạp phim (kể cả rãnh thanh cuộn). */
 html:has(.cinema-page[data-mode="article"]),
 body:has(.cinema-page[data-mode="article"]) {
-  background-color: #faf7f2;
+  background-color: #dff2ff;
 }
 html:has(.cinema-page[data-mode="article"]) {
   color-scheme: light;
-  scrollbar-color: #c9c0b2 #faf7f2;
+  scrollbar-color: #6f98b5 #dff2ff;
 }
 html:has(.cinema-page[data-mode="cinema"]),
 body:has(.cinema-page[data-mode="cinema"]) {
@@ -32,12 +32,12 @@ html:has(.cinema-page[data-mode="cinema"]) {
 .cinema-page {
   /* Token rạp phim tối */
   --cinema-bg: #0e0b0a;
-  --cinema-ink: #faf7f2;
-  --cinema-muted: #d6cfc5;
-  --cinema-faint: #b3aaa0;
-  --cinema-accent: #fb923c;
-  --cinema-accent-deep: #c2410c;
-  --cinema-hairline: rgba(250, 247, 242, 0.16);
+  --cinema-ink: #f4fbff;
+  --cinema-muted: #c2dcef;
+  --cinema-faint: #8fb6d1;
+  --cinema-accent: #ffb84d;
+  --cinema-accent-deep: #c85a0a;
+  --cinema-hairline: rgba(244, 251, 255, 0.18);
   --cinema-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --cinema-serif: var(--font-display), Georgia, "Times New Roman", serif;
   position: relative;
@@ -47,15 +47,15 @@ html:has(.cinema-page[data-mode="cinema"]) {
   color: var(--cinema-ink);
 }
 
-/* Token bản đọc: nền giấy + mực như các trang nội dung của site (Warm Culinary Editorial). */
+/* Token bản đọc: trời xanh + thẻ kính như các trang nội dung của site (Sky Islands). */
 .cinema-page[data-mode="article"] {
-  --cinema-bg: #faf7f2;
-  --cinema-ink: #1c1917;
-  --cinema-muted: #44403c;
-  --cinema-faint: #6b6156;
-  --cinema-accent: #c2410c;
-  --cinema-accent-deep: #9a3412;
-  --cinema-hairline: rgba(28, 25, 23, 0.14);
+  --cinema-bg: #dff2ff;
+  --cinema-ink: #143c5e;
+  --cinema-muted: #446b87;
+  --cinema-faint: #6e95b0;
+  --cinema-accent: #c85a0a;
+  --cinema-accent-deep: #a34706;
+  --cinema-hairline: rgba(20, 92, 142, 0.16);
 }
 
 .cinema-page :focus-visible {
@@ -91,7 +91,7 @@ html:has(.cinema-page[data-mode="cinema"]) {
   padding: 12px 18px;
   border-radius: 999px;
   background: #1c1917;
-  color: #faf7f2;
+  color: #f4fbff;
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -318,7 +318,7 @@ html:has(.cinema-page[data-mode="cinema"]) {
 /* Nút chỉ xuất hiện ở bản đọc — bảng màu giấy (không còn biến thể tối cho cinema). */
 .cinema-btn-primary {
   background: #1c1917;
-  color: #faf7f2;
+  color: #f4fbff;
 }
 .cinema-btn-primary:hover {
   background: #292524;

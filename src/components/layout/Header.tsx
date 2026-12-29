@@ -11,6 +11,15 @@ import { MascotSocMo } from "@/components/ui/MascotSocMo";
 import { cn } from "@/lib/utils";
 import { withBasePath } from "@/lib/base-path";
 
+/** Mỗi chặng đứng trên một đảo riêng → Header lấy tông màu của đảo đó. */
+const ROUTE_ISLAND_THEME: Record<string, string> = {
+  "/muc-01-hieu-minh": "island-theme-anh-dao",
+  "/muc-02-kham-pha": "island-theme-quan-an",
+  "/muc-03-ban-do-tuong-lai": "island-theme-sa-mac",
+  "/muc-04-hanh-trang": "island-theme-mua-thu",
+  "/muc-05-hanh-dong": "island-theme-keo-ngot",
+};
+
 interface HeaderProps {
   blueprint: CareerBlueprint;
   statuses: ChapterStatus[];
@@ -39,6 +48,7 @@ export function Header({
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
   const pathname = usePathname();
+  const normalizedPath = pathname && pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
   const nextChapter = statuses.find((c) => !c.done) ?? statuses[statuses.length - 1];
 
   // Sóc Mơ "đi theo" người học: vị trí trên thanh tiến độ đi theo nhịp cuộn trong
@@ -46,7 +56,6 @@ export function Header({
   // - Ở trang chặng i (0–4): sóc ở nodo chặng i (% = i*25) và đi tới nodo tiếp theo
   //   khi cuộn xuống cuối trang ((i + scrollFraction) * 25).
   // - Ở trang chủ: sóc đứng ở chặng chưa làm đầu tiên, nhích nhẹ theo nhịp cuộn.
-  const normalizedPath = pathname && pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
   const currentChapterIndex = blueprint.chapters.findIndex((c) => c.route === normalizedPath);
   const firstIncompleteIndex = Math.max(
     0,
@@ -61,7 +70,10 @@ export function Header({
 
   return (
     <header
-      className="sticky top-0 z-50 border-b border-hairline bg-paper/95 supports-[backdrop-filter]:bg-paper/88 supports-[backdrop-filter]:backdrop-blur-md"
+      className={cn(
+        "sky-header sticky top-0 z-50 border-b border-hairline bg-paper/95 supports-[backdrop-filter]:bg-paper/88 supports-[backdrop-filter]:backdrop-blur-md",
+        ROUTE_ISLAND_THEME[normalizedPath],
+      )}
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
       <div className="mx-auto flex h-14 w-full max-w-wide items-center gap-2 px-2 sm:gap-3 sm:px-5 lg:h-16 lg:px-8">
@@ -78,10 +90,10 @@ export function Header({
             height={36}
             className="h-9 w-9 shrink-0 rounded-full border border-hairline bg-paper object-cover"
           />
-          <span className="hidden font-mono text-[11px] font-medium tracking-[0.12em] text-accent min-[400px]:inline">
+          <span className="sky-header-word hidden font-mono text-[11px] font-medium tracking-[0.12em] text-accent min-[400px]:inline">
             SỐ {blueprint.edition}
           </span>
-          <span className="hidden max-w-[16ch] truncate font-display text-[15px] font-medium italic text-ink md:block">
+          <span className="sky-header-word hidden max-w-[16ch] truncate font-display text-[15px] font-medium italic text-ink md:block">
             {blueprint.careerName}
           </span>
           <span className="sr-only">— về trang chủ</span>
@@ -115,8 +127,8 @@ export function Header({
                 >
                   <span
                     className={cn(
-                      "flex h-6 w-6 items-center justify-center rounded-full border bg-paper font-mono text-[11px] tracking-[0.08em] transition-colors",
-                      chapter.done ? "border-herb bg-[#EAF0E4] text-herb" : "border-hairline",
+                      "sky-header-node flex h-6 w-6 items-center justify-center rounded-full border bg-paper font-mono text-[11px] tracking-[0.08em] transition-colors",
+                      chapter.done ? "border-herb bg-[#EAF0E4] text-herb sky-header-node-done" : "border-hairline",
                     )}
                   >
                     {chapter.done ? "✓" : chapter.no}
@@ -243,7 +255,7 @@ export function Header({
             type="button"
             onClick={onOpenNotebook}
             aria-label={`Sổ tay ${completedCount}/${blueprint.chapters.length} — mở sổ tay hành trình`}
-            className="flex min-h-11 items-center gap-2 rounded-full border border-ink bg-ink px-3 text-paper transition-transform active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-hover sm:px-4"
+            className="sky-header-notebook flex min-h-11 items-center gap-2 rounded-full border border-ink bg-ink px-3 text-paper transition-transform active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-hover sm:px-4"
           >
             <BookOpen className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             <span className="font-mono text-[12px] tracking-[0.12em]">

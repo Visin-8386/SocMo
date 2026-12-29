@@ -25,8 +25,8 @@
 |---|---|---|---|
 | 01 | Hiểu mình | `/muc-01-hieu-minh` | Làm xong trắc nghiệm 8 câu **và** chọn ≥ 3 điểm mạnh |
 | 02 | Khám phá | `/muc-02-kham-pha` | Xem ≥ 3 mốc timeline **và** chọn ≥ 1 môi trường **và** hoàn thành ≥ 1 đĩa trong Trạm Kiểm Duyệt |
-| 03 | Hành trang | `/muc-03-hanh-trang` | Chấm mức cả 12 kỹ năng **và** bấm nút "Hoàn thành Mục 03 & ghi vào hồ sơ" |
-| 04 | Bản đồ tương lai | `/muc-04-ban-do-tuong-lai` | Chọn 1 trong 3 lộ trình |
+| 03 | Bản đồ tương lai | `/muc-03-ban-do-tuong-lai` | Chọn 1 trong 3 lộ trình |
+| 04 | Hành trang | `/muc-04-hanh-trang` | Chấm mức cả 12 kỹ năng **và** bấm nút "Hoàn thành Mục 04 & ghi vào hồ sơ" |
 | 05 | Hành động | `/muc-05-hanh-dong` | Điền đủ 3 ô bắt buộc: Mục tiêu 3 tháng, Bước nhỏ tuần này, Người lớn mình sẽ chia sẻ |
 
 ---
@@ -49,7 +49,7 @@ Giao diện mang tinh thần tạp chí/bếp ấm, không phải app hoạt hì
 | Đỏ nhạt | `#FDECE6` / chữ `#9A3412` | Mức 1 "Chưa biết", điểm hạn chế |
 
 - Bo góc lớn (`rounded-2xl`/`rounded-3xl`, nút dạng viên thuốc `rounded-full`), bóng đổ mềm, nền giấy có lớp nhiễu hạt mảnh (`PaperGrain`).
-- Mỗi chặng có nền riêng để tạo nhịp: Mục 01 nền `linen`, Mục 02 đoạn timeline nền `espresso` rồi về `paper`, Mục 03 `paper`, Mục 04 `linen` có lưới chấm drafting (`dot-grid`), Mục 05 `paper`.
+- Mỗi chặng có nền riêng để tạo nhịp: Mục 01 nền `linen`, Mục 02 đoạn timeline nền `espresso` rồi về `paper`, Mục 03 `linen` có lưới chấm drafting (`dot-grid`), Mục 04 `paper`, Mục 05 `paper`.
 - Mỗi mục mở đầu bằng nhãn mono nhỏ `01 / HIỂU MÌNH — CHỌN NGHỀ`, tiêu đề lớn dùng hiệu ứng **MaskReveal** (dòng chữ trồi lên khi cuộn tới), các từ khóa được in nghiêng màu cam.
 
 ### 1.2. Header cố định (Sticky Header)
@@ -143,16 +143,16 @@ Ngăn kéo trượt từ phải (rộng tối đa 420px), gồm:
 
 | Hình mẫu | Tagline | Điểm sáng | Điểm cần rèn |
 |---|---|---|---|
-| **Bếp trưởng sáng tạo** | Thích biến món quen thành trải nghiệm mới. | Ý tưởng trình bày món và khả năng kể câu chuyện bằng hình ảnh. | Cần luyện thêm tính nhất quán: món đẹp một lần dễ, đẹp đều mỗi ngày mới khó. |
-| **Nghệ nhân hương vị** | Hạnh phúc nằm trong một thìa nước dùng vừa miệng. | Cảm vị tinh tế và sự kiên nhẫn với từng công đoạn nhỏ. | Cần luyện thêm cách đo lường bằng số (gram, phút, độ) để vị ngon lặp lại được. |
-| **Chỉ huy vận hành** | Bình tĩnh điều phối cả một ca bếp bận rộn. | Tổ chức công việc và giao tiếp rõ ràng dưới áp lực. | Cần luyện thêm sự kiên nhẫn với người mới, để kỷ luật không thành cằn nhằn. |
-| **Người gìn giữ lửa ấm** | Nấu ăn là cách bạn chăm sóc những người mình thương. | Sự tận tâm, chu đáo và khả năng tạo cảm giác được quan tâm. | Cần luyện thêm kiến thức nền (vệ sinh, định lượng) để tình cảm đi cùng chuyên môn. |
+| **Bếp trưởng sáng tạo** | Thích nấu món quen theo cách mới. | Có ý tưởng bày món đẹp, hợp mắt. | Cần luyện thêm để món lúc nào cũng bày gọn đẹp như nhau. |
+| **Nghệ nhân hương vị** | Nếm một lần là biết vị đã vừa chưa. | Nếm vị chính xác, chịu khó chỉnh từng chút một. | Cần luyện thêm cách đo lường bằng số (gram, phút, độ) để vị ngon lặp lại được. |
+| **Chỉ huy vận hành** | Bình tĩnh điều phối cả một ca bếp bận rộn. | Chia việc gọn, nói rõ khi bận. | Cần kiên nhẫn hơn với người mới, đừng chỉ muốn họ làm nhanh như mình. |
+| **Người gìn giữ lửa ấm** | Thích nấu cho người thân ăn. | Chịu khó, để ý khẩu vị và cách ăn của từng người. | Cần học thêm vệ sinh an toàn và định lượng để nấu ngon mà vẫn an toàn. |
 
 **Mô tả đầy đủ từng hình mẫu** (hiển thị trong thẻ kết quả):
-- *Bếp trưởng sáng tạo*: Bạn nghĩ đầu tiên về vẻ ngoài và câu chuyện của món ăn. Một đĩa cơm quen thuộc qua tay bạn sẽ có thêm màu sắc, họa tiết và một tên gọi khiến người ta muốn chụp ảnh trước khi ăn.
-- *Nghệ nhân hương vị*: Bạn nhạy với mùi và vị hơn người thường. Chỉ cần nếm một lần, bạn biết món thiếu chua, thừa mặn hay cần thêm chút cay. Đây là tố chất của người làm món truyền thống và nghiên cứu công thức.
-- *Chỉ huy vận hành*: Bạn nhìn thấy bức tranh toàn cảnh: món nào ra trước, ai làm việc gì, bàn nào đang chờ. Trong giờ cao điểm, người chỉ huy giữ cho mọi thứ chạy đúng nhịp mà vẫn thân thiện với đồng đội.
-- *Người gìn giữ lửa ấm*: Bạn đến với nghề bếp bằng tình cảm: bữa cơm nhà ngon, nồi canh của bà, ổ bánh mì buổi sáng. Sức mạnh của bạn là sự bền bỉ và cảm giác ấm áp mà người ăn nhận được qua từng món.
+- *Bếp trưởng sáng tạo*: Bạn để ý cách bày đĩa trước khi nếm. Món cơm quen cũng được bạn thêm màu sắc, sắp xếp lại cho đẹp và đặt tên mới.
+- *Nghệ nhân hương vị*: Bạn nhạy mùi và vị. Nếm một lần là biết món thiếu chua, thừa mặn hay cần thêm chút cay. Hợp với công việc giữ công thức truyền thống hoặc thử công thức mới.
+- *Chỉ huy vận hành*: Bạn dễ nắm hết việc đang chạy: món nào ra trước, ai làm phần nào, bàn nào đang chờ. Giờ đông khách bạn vẫn chia việc rõ ràng và nói chuyện bình thường với đồng đội.
+- *Người gìn giữ lửa ấm*: Bạn thích nấu cho người thân: bữa cơm nhà, nồi canh của bà, ổ bánh mì buổi sáng. Bạn chịu khó và hay để ý khẩu vị của từng người.
 
 **5 tố chất** (Radar):
 | Tố chất | Mô tả |
@@ -169,8 +169,8 @@ Lưới 6 thẻ (2 cột trên mobile, 3 cột từ tablet). Thẻ được ch�
 | # | Điểm mạnh | Mô tả |
 |---|---|---|
 | 1 | Hay nấu ăn ở nhà | Đã từng vào bếp giúp việc nấu nướng, dù chỉ là việc nhỏ. |
-| 2 | Khéo tay, tỉ mỉ | Cắt rau, gói bánh, trang trí — làm chậm mà chắc. |
-| 3 | Nhớ vị tốt | Ăn một món nhớ được vị của nó rất lâu, phân biệt được ngon – dở. |
+| 2 | Khéo tay, tỉ mỉ | Từng cắt rau, gói bánh, trang trí ở nhà. |
+| 3 | Nhớ vị tốt | Ăn xong nhớ vị lâu, nếm ra món nào ngon, món nào còn lệch vị. |
 | 4 | Tổ chức ngăn nắp | Bàn học, góc bếp gọn gàng; đồ đạc luôn có chỗ riêng. |
 | 5 | Bình tĩnh khi gấp | Càng có nhiều việc cùng lúc càng không rối, biết việc nào làm trước. |
 | 6 | Chịu học, kiên trì | Học một kỹ năng mới đến nơi đến chốn, không bỏ ngang. |
@@ -193,11 +193,11 @@ Lưới 6 thẻ (2 cột trên mobile, 3 cột từ tablet). Thẻ được ch�
 | **22:00** | Tổng vệ sinh & chốt bếp | Rửa chén nồi, khóa ga, chốt sổ nguyên liệu và ghi lại sự cố trong ca. | Vệ sinh cuối ca · Khóa bếp · Ghi sổ |
 
 **Chi tiết từng mốc (hiển thị trong thẻ):**
-- **06:30 — Sơ chế & nhận hàng**: Ca bếp bắt đầu trước khi khách đến rất lâu. Đầu bếp nhận nguyên liệu, kiểm tra từng loại: rau có dập không, thịt có đúng phần đã đặt không, sữa trứng còn hạn sử dụng không. Sau đó sơ chế theo kế hoạch của ngày — rửa, cắt, ướp — và cất trữ đúng ngăn nhiệt độ. Một ca bếp chạy êm thường bắt đầu từ khâu nhận hàng cẩn thận này.
-- **11:00 — Cao điểm trưa**: Từ 11 giờ đến 13 giờ là lúc đông nhất. Phiếu gọi món đổ về liên tục, mỗi bàn một nhịp riêng. Bếp trưởng đọc phiếu, chia việc cho từng vị trí: người lo món xào, người lo món nấu, người lo món lạnh. Sai một chi tiết nhỏ — quên ít hành, món ra chậm — cả dây chuyền đều cảm nhận được. Đây là lúc kỹ năng quản lý thời gian quan trọng nhất.
-- **14:00 — Nghỉ giữa ca & kiểm kho**: Sau giờ trưa, bếp chậm lại. Đội bếp ăn ca cùng nhau, vệ sinh toàn bộ quầy, giặt khăn, kiểm tra tủ lạnh và lên danh sách nguyên liệu cần bổ sung cho ca tối. Đây cũng là lúc đầu bếp học cách bảo quản thực phẩm an toàn: chín sống riêng, nhiệt độ tủ lạnh dưới 5°C, nguyên liệu cũ dùng trước nguyên liệu mới.
-- **18:30 — Cao điểm tối**: Ca tối có nhịp khác ca trưa: khách đến theo bàn, nhiều món đặc biệt theo yêu cầu riêng, có bàn cần trang trí sinh nhật. Đầu bếp vừa nấu vừa kiểm tra chất lượng từng đĩa trước khi ra món — đây là công đoạn gọi là "soi cửa bếp" (the pass): nhìn màu sắc, độ nóng, vệ sinh miệng đĩa. Một chiếc đĩa bị lỗi được trả lại bếp ngay, không tiếc công.
-- **22:00 — Tổng vệ sinh & chốt bếp**: Khi khách cuối cùng ra về, bếp mới thực sự xong việc. Toàn bộ dụng cụ được rửa và cất đúng chỗ, sàn được quét lau, ga được khóa, tủ lạnh được kiểm tra nhiệt độ lần cuối. Bếp trưởng ghi sổ: hôm nay món nào bán chạy, nguyên liệu nào sắp hết, có sự cố gì cần rút kinh nghiệm. Bếp sạch cuối ca là dấu hiệu của một đội bếp chuyên nghiệp.
+- **06:30 — Sơ chế & nhận hàng**: Bếp mở cửa trước khi khách tới khá lâu. Đầu bếp nhận hàng, rồi kiểm tra từng loại: rau có dập không, thịt có đúng phần đã đặt không, sữa trứng còn hạn không. Sau đó rửa, cắt, ướp theo kế hoạch trong ngày và cất đúng ngăn nhiệt độ.
+- **11:00 — Cao điểm trưa**: 11 giờ đến 13 giờ là lúc đông nhất. Phiếu gọi món về liên tục. Bếp trưởng đọc phiếu và chia việc: người lo món xào, người lo món nấu, người lo món lạnh. Quên ít hành hay làm chậm một món là bàn khác cũng phải chờ, nên ai cũng phải biết món nào ra trước.
+- **14:00 — Nghỉ giữa ca & kiểm kho**: Sau giờ trưa, bếp chậm lại. Đội bếp ăn ca cùng nhau, vệ sinh quầy, giặt khăn, kiểm tra tủ lạnh và lên danh sách nguyên liệu cần bổ sung cho ca tối. Nhớ kiểm tra bảo quản: chín sống riêng, tủ lạnh dưới 5°C, nguyên liệu cũ dùng trước.
+- **18:30 — Cao điểm tối**: Ca tối khác ca trưa: khách đến theo bàn, có món đặt riêng, có bàn cần trang trí sinh nhật. Trước khi đưa đĩa ra, đầu bếp soi lại màu sắc, độ nóng và miệng đĩa. Công đoạn này gọi là "soi cửa bếp" (the pass). Đĩa nào lỗi thì trả lại bếp làm lại ngay.
+- **22:00 — Tổng vệ sinh & chốt bếp**: Khi khách cuối cùng ra về, bếp mới xong việc. Dụng cụ được rửa và cất đúng chỗ, sàn được quét lau, ga được khóa, tủ lạnh được kiểm tra nhiệt độ lần cuối. Bếp trưởng ghi sổ: hôm nay món nào bán chạy, nguyên liệu nào sắp hết, có sự cố gì cần rút kinh nghiệm.
 
 > Ghi chú hiển thị: "Năm mốc giờ minh họa một ca làm việc điển hình. Giờ giấc thực tế khác nhau theo từng bếp…"
 
@@ -208,19 +208,19 @@ Lưới 6 thẻ (2 cột trên mobile, 3 cột từ tablet). Thẻ được ch�
 
 | Môi trường | Phụ đề | Mặt trước | Ưu điểm | Hạn chế |
 |---|---|---|---|---|
-| **Nhà hàng 5 sao** | Kỷ luật cao, học hỏi nhanh | Mỗi món ăn là một tác phẩm nhỏ: nguyên liệu chọn lọc, trình bày cầu kỳ, phục vụ chuẩn mực. Đây là nơi bạn học được tiêu chuẩn cao nhất của nghề. | Quy trình bài bản, học được từ đầu bếp giỏi · Cơ hội làm việc ở nhiều quốc gia · Thu nhập và lộ trình thăng tiến rõ ràng | Áp lực giờ cao điểm rất lớn · Quy định khắt khe về đồng phục, tác phong · Những ngày lễ Tết gần như không được nghỉ |
-| **Tiệm bánh** | Ngọt ngào nhưng đúng miligam | Làm bánh là sự kết hợp giữa nấu ăn và khoa học: cân từng gam bột, canh từng độ lò. Sản phẩm làm ra thơm ngon, nhưng không có chỗ cho sự tùy tiện. | Sản phẩm đẹp, dễ chụp ảnh và chia sẻ · Kỹ năng cân đo chính xác áp dụng được nhiều ngành · Một số tiệm bánh có giờ làm linh hoạt hơn | Nhiều tiệm bắt đầu từ 4–5 giờ sáng · Lỗi nhỏ về nhiệt độ hay tỉ lệ là hỏng cả mẻ · Đứng lâu, môi trường nóng gần lò |
-| **Bếp trường học** | Nấu cho hàng trăm bạn nhỏ mỗi ngày | Khách hàng là học sinh: cần ngon, đủ chất và tuyệt đối an toàn. Công việc lặp lại theo thực đơn tuần, đòi hỏi tính kiên nhẫn và trách nhiệm cao. | Giờ giấc ổn định theo lịch trường · Môi trường quen thuộc với lứa tuổi học sinh · Ý nghĩa nhân văn: nuôi dưỡng trẻ em mỗi ngày | Số lượng suất ăn lớn, ít không gian sáng tạo món mới · Tiêu chuẩn an toàn thực phẩm rất nghiêm · Lương thường thấp hơn nhà hàng thương mại |
-| **Quán ăn nhỏ** | Gần gũi, đa năng, học nghề nhanh | Từ chủ quán đến phụ bếp đều làm mọi việc: sơ chế, nấu, bưng bê, tính tiền. Bạn học được toàn bộ nghề trong thời gian ngắn, nhưng cũng vất vả không kém. | Học được nhiều kỹ năng trong thời gian ngắn · Dễ xin việc thực tập khi còn đi học · Có thể mở quán riêng trong tương lai | Giờ làm dài, ít ngày nghỉ · Trang thiết bị có thể chưa hiện đại · Phải kiêm nhiều việc cùng lúc |
+| **Nhà hàng 5 sao** | Kỷ luật cao, học hỏi nhanh | Nguyên liệu được chọn kỹ, món bày cầu kỳ, mỗi khâu đều có quy định riêng. Làm ở đây bạn học được cách giữ chuẩn ở từng đĩa. | Quy trình bài bản, học được từ đầu bếp giỏi · Cơ hội làm việc ở nhiều quốc gia · Thu nhập và lộ trình thăng tiến rõ ràng | Áp lực giờ cao điểm rất lớn · Quy định khắt khe về đồng phục, tác phong · Những ngày lễ Tết gần như không được nghỉ |
+| **Tiệm bánh** | Cân từng gam, canh từng độ | Làm bánh cần cân từng gam bột, canh từng độ lò. Bánh thơm hay hỏng thường nằm ở mấy con số này. | Sản phẩm đẹp, dễ chụp ảnh và chia sẻ · Kỹ năng cân đo chính xác áp dụng được nhiều ngành · Một số tiệm bánh có giờ làm linh hoạt hơn | Nhiều tiệm bắt đầu từ 4–5 giờ sáng · Lỗi nhỏ về nhiệt độ hay tỉ lệ là hỏng cả mẻ · Đứng lâu, môi trường nóng gần lò |
+| **Bếp trường học** | Nấu cho hàng trăm bạn nhỏ mỗi ngày | Nấu cho học sinh nên phải ngon, đủ chất và an toàn. Thực đơn lặp theo tuần, đòi hỏi chịu khó và cẩn thận mỗi ngày. | Giờ giấc ổn định theo lịch trường · Môi trường quen thuộc với lứa tuổi học sinh · Nấu cho trẻ em mỗi ngày | Số lượng suất ăn lớn, ít không gian sáng tạo món mới · Tiêu chuẩn an toàn thực phẩm rất nghiêm · Lương thường thấp hơn nhà hàng thương mại |
+| **Quán ăn nhỏ** | Gần gũi, đa năng, học nghề nhanh | Chủ quán đến phụ bếp đều làm đủ việc: sơ chế, nấu, bưng bê, tính tiền. Nhờ vậy lên nghề nhanh, nhưng việc cũng dồn hơn. | Học được nhiều kỹ năng trong thời gian ngắn · Dễ xin việc thực tập khi còn đi học · Có thể mở quán riêng trong tương lai | Giờ làm dài, ít ngày nghỉ · Trang thiết bị có thể chưa hiện đại · Phải kiêm nhiều việc cùng lúc |
 
 ### 3.3. "Nói thẳng, không tô hồng" — Cơ hội & Thách thức
 - Desktop: 2 cột đối xứng (Cơ hội màu xanh ô-liu, Thách thức màu cam đất), mỗi mục đánh số 01–04.
 - Mobile: tab chuyển **Cơ hội / Thách thức** (viên thuốc trượt).
 
 **Cơ hội:**
-1. Nghề luôn cần người: con người cần ăn uống mỗi ngày, nhà hàng, trường học, bệnh viện và bếp ăn cơ quan đều cần đầu bếp có tay nghề.
-2. Nhiều hướng đi từ một nghề gốc: bếp trưởng, thợ bánh, nghiên cứu công thức cho chuỗi cửa hàng, đào tạo nghề, quản lý nhà hàng hay sáng tạo nội dung ẩm thực.
-3. Học theo hướng thực hành: kỹ năng bếp tiến bộ rõ rệt qua từng ca làm thật, người học được nhìn thấy kết quả ngay trong món ăn.
+1. Mỗi ngày đều có người cần ăn: nhà hàng, trường học, bệnh viện và bếp cơ quan đều tuyển đầu bếp có tay nghề.
+2. Từ một nghề gốc có nhiều hướng đi: bếp trưởng, thợ bánh, nghiên cứu công thức cho chuỗi cửa hàng, đào tạo nghề, quản lý nhà hàng hay làm nội dung ẩm thực.
+3. Học bằng làm thật: qua từng ca bếp, tay nghề tiến lên và thấy ngay trong món mình nấu.
 4. Cơ hội mở rộng ra quốc tế: bằng cấp và kinh nghiệm bếp được nhiều chuỗi nhà hàng nước ngoài công nhận khi có tiếng Anh và tay nghề vững.
 
 **Thách thức:**
@@ -237,9 +237,9 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 | Đầu bếp chỉ cần nấu ngon là đủ. | Nấu ngon là điều kiện cần, chưa đủ. Đầu bếp còn phải tính chi phí phần ăn, kiểm soát tồn kho, đảm bảo an toàn thực phẩm và quản lý giờ giấc của cả đội bếp nếu muốn đi xa. |
 | Làm bếp thì không cần học văn hóa, chỉ cần học nghề sớm. | Ngành bếp hiện đại cần toán (định lượng, tính giá), khoa học thực phẩm (nhiệt độ, vi sinh) và tiếng Anh (thuật ngữ, thực đơn quốc tế). Học văn hóa tốt giúp bạn học nghề nhanh và đi đường dài hơn. |
 | Phim ảnh: đầu bếp quát tháo, ném chảo là bình thường. | Phim thường phóng đại để gây kịch tính. Bếp chuyên nghiệp vẫn có kỷ luật và áp lực, nhưng giao tiếp tôn trọng, rõ ràng mới giữ được người giỏi ở lại với nghề. |
-| Đứng bếp cả ngày thì khỏe, không cần rèn thể lực. | Đầu bếp đứng 8–10 tiếng, bê nồi nặng, chịu nóng và lạnh luân phiên. Thể lực bền bỉ và tư thế lao động đúng là một phần của nghề, cần rèn luyện như vận động viên. |
+| Đứng bếp cả ngày thì khỏe, không cần rèn thể lực. | Đầu bếp đứng 8–10 tiếng, bê nồi nặng, lúc thì gần bếp nóng, lúc vào tủ lạnh. Không rèn thể lực và tư thế đúng thì dễ mỏi, đau lưng. |
 | Nấu ăn ngon là do "có năng khiếu" thiên bẩm. | Cảm vị tốt giúp bạn nhanh hơn, nhưng phần lớn kỹ năng bếp là luyện tập có phương pháp: cắt đúng kỹ thuật, nêm theo quy trình, ghi chép tỉ lệ. Người thường vẫn nấu ngon nếu được hướng dẫn đúng. |
-| Học nghề bếp thì chỉ quanh quẩn trong bếp. | Từ bếp có nhiều hướng đi: quản lý nhà hàng, nghiên cứu công thức cho chuỗi cửa hàng, dạy nghề, sáng tạo nội dung ẩm thực, kinh doanh thực phẩm. Bếp là điểm bắt đầu, không phải điểm dừng duy nhất. |
+| Học nghề bếp thì chỉ quanh quẩn trong bếp. | Từ bếp có nhiều hướng đi: quản lý nhà hàng, nghiên cứu công thức cho chuỗi cửa hàng, dạy nghề, làm nội dung ẩm thực, kinh doanh thực phẩm. |
 
 ### 3.5. Trạm Kiểm Duyệt Cửa Bếp (The Pass) — mini-game nhúng
 - Là game HTML5 độc lập nhúng qua `iframe` (`/thepass/index.html`), cao tự động theo nội dung, có link **Mở game toàn màn hình**. Ngay khi người chơi bắt đầu một ca, khung game tự phủ toàn màn hình (chỉ còn thấy game); thoát bằng nút **✕ Thoát** trong game, phím Esc hoặc thoát toàn màn hình của trình duyệt. Kết quả từng đĩa được gửi về trang chính qua `postMessage` (chỉ chấp nhận đúng origin) và ghi vào hồ sơ chung.
@@ -263,7 +263,7 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 
 ---
 
-## 4. MỤC 03 — TRANG BỊ HÀNH TRANG (trang `/muc-03-hanh-trang`)
+## 4. MỤC 04 — TRANG BỊ HÀNH TRANG (trang `/muc-04-hanh-trang`)
 
 **Tiêu đề**: "Đóng gói hành trang của bạn" · **Dẫn**: "Mười hai kỹ năng nền của nghề đầu bếp, xếp trong balo ba ngăn. Hãy trung thực với từng ô: chưa biết là chưa biết, đang tập là đang tập — xếp đúng ngăn mới mang theo được."
 
@@ -278,7 +278,7 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
   - **1 · Chưa biết** → nền đỏ nhạt, chữ nâu đỏ
   - **2 · Đang tập** → nền vàng nhạt, chữ nâu vàng
   - **3 · Khá tự tin** → nền xanh lá nhạt, chữ xanh
-- Phải chấm đủ cả 12 kỹ năng thì nút **"Hoàn thành Mục 03 & ghi vào hồ sơ"** mới bật (có thông báo "Hãy chọn mức cho cả 12 kỹ năng để balo được đóng gọn"). Đổi mức bất kỳ sẽ hủy xác nhận để học sinh xác nhận lại.
+- Phải chấm đủ cả 12 kỹ năng thì nút **"Hoàn thành Mục 04 & ghi vào hồ sơ"** mới bật (có thông báo "Hãy chọn mức cho cả 12 kỹ năng để balo được đóng gọn"). Đổi mức bất kỳ sẽ hủy xác nhận để học sinh xác nhận lại.
 
 **Ngăn 1 — Kiến thức nền tảng** *(Những kiến thức học ở trường phổ thông, dùng trực tiếp trong bếp nếu biết cách nối chúng với nhau)*
 | Kỹ năng | Mô tả |
@@ -286,14 +286,14 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 | Toán tỉ lệ & định lượng | Nhân công thức từ 2 người ăn lên 20 người ăn mà vị không đổi. |
 | Khoa học thực phẩm cơ bản | Hiểu vì sao thịt chín ở nhiệt độ nào, rau vì sao đổi màu khi nấu quá tay. |
 | Tiếng Anh thuật ngữ bếp | Đọc được thực đơn, công thức và tên dụng cụ bằng tiếng Anh. |
-| An toàn vệ sinh thực phẩm *(ưu tiên 1)* | Biết nguyên tắc chín – sống riêng, bảo quản lạnh và vệ sinh tay, quầy. |
+| An toàn vệ sinh thực phẩm *(ưu tiên 1)* | Chia đồ chín và sống riêng, bảo quản lạnh, rửa tay và lau quầy. |
 
 **Ngăn 2 — Kỹ năng chuyên môn** *(Tay nghề cốt lõi quyết định món ăn ra lò có ngon, an toàn và đúng chuẩn hay không)*
 | Kỹ năng | Mô tả |
 |---|---|
-| Cầm dao & sơ chế an toàn *(ưu tiên 2)* | Cắt thái nhanh, đều tay mà không đứt tay, đúng tư thế gập ngón. |
+| Cầm dao & sơ chế an toàn *(ưu tiên 2)* | Cắt nhanh, đều và an toàn, biết gập ngón khi cầm dao. |
 | Kiểm soát lửa & nhiệt độ | Đọc được độ nóng của chảo, chỉnh lửa cho chín đều trong mà không cháy ngoài. |
-| Nêm nếm & cân bằng vị | Nếm và điều chỉnh mặn – chua – ngọt – cay theo trình tự hợp lý. |
+| Nêm nếm & cân bằng vị | Nếm rồi chỉnh mặn, chua, ngọt, cay cho vừa. |
 | Sắp xếp quầy mise en place *(ưu tiên 3)* | Mọi nguyên liệu sẵn sàng trong tầm tay trước giờ cao điểm. |
 
 **Ngăn 3 — Kỹ năng mềm** *(Cách làm việc với người và với chính mình trong môi trường áp lực cao của ca bếp)*
@@ -301,7 +301,7 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 |---|---|
 | Quản lý thời gian ca cao điểm *(ưu tiên 4)* | Biết món nào làm trước, món nào chờ, để mọi món ra cùng lúc còn nóng. |
 | Giữ bình tĩnh dưới áp lực | Phiếu món dồn dập vẫn làm đúng quy trình, không làm ẩu cho nhanh. |
-| Phối hợp & giao tiếp nhóm | Báo cáo rõ ràng: "Bàn 7, phở tái, ít hành" — ngắn, đúng, không gây hiểu lầm. |
+| Phối hợp & giao tiếp nhóm | Nói ngắn gọn, rõ ràng: "Bàn 7, phở tái, ít hành". |
 | Kỷ luật sạch sẽ & đúng giờ | Đến sớm trước ca, quầy sạch cuối ca, đồng phục chỉnh tề mỗi ngày. |
 
 ### 4.3. Hộp tóm tắt "Ghi vào sổ tay · Ưu tiên rèn trước"
@@ -311,7 +311,7 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 
 ---
 
-## 5. MỤC 04 — VẼ BẢN ĐỒ TƯƠNG LAI (trang `/muc-04-ban-do-tuong-lai`)
+## 5. MỤC 03 — VẼ BẢN ĐỒ TƯƠNG LAI (trang `/muc-03-ban-do-tuong-lai`)
 
 **Tiêu đề**: "Vẽ bản đồ đi từ lớp 9" (nền `linen` + lưới chấm drafting) · **Dẫn**: "Ba lối đi thật sau THCS, năm bậc thang sự nghiệp và cách mở lời với bố mẹ. Không có lối nào đúng cho tất cả — chỉ có lối hợp với hoàn cảnh và quyết tâm của riêng em."
 
@@ -349,19 +349,19 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 
 | Bậc | Tên | Thời gian | Vai trò | Mô tả |
 |---|---|---|---|---|
-| 01 | Lớp 9 — Nền tảng | Hiện tại | Học sinh khám phá nghề | Tập trung học văn hóa, đặc biệt là toán tỉ lệ và khoa học tự nhiên. Thử nấu các món đơn giản tại nhà dưới sự hướng dẫn của người lớn, ghi chép lại những gì học được sau mỗi lần vào bếp. |
-| 02 | Phụ bếp / Học việc | 1 – 3 năm đầu | Phụ bếp | Làm quen với nhịp ca bếp thật: sơ chế, rửa rau, chuẩn bị nguyên liệu theo mise en place. Đây là giai đoạn học kỷ luật quầy, nhịp độ và cách nhận việc từ bếp trưởng. Việc làm phụ bếp/học việc chỉ bắt đầu khi đủ tuổi và đáp ứng các điều kiện lao động theo luật. |
+| 01 | Lớp 9: Nền tảng | Hiện tại | Học sinh khám phá nghề | Tập trung học văn hóa, đặc biệt là toán tỉ lệ và khoa học tự nhiên. Thử nấu các món đơn giản tại nhà dưới sự hướng dẫn của người lớn, ghi chép lại những gì học được sau mỗi lần vào bếp. |
+| 02 | Phụ bếp / Học việc | 1 – 3 năm đầu | Phụ bếp | Làm quen với ca bếp thật: sơ chế, rửa rau, chuẩn bị nguyên liệu theo mise en place, nhận việc từ bếp trưởng. Phải đủ tuổi và đúng điều kiện lao động mới bắt đầu làm phụ bếp hoặc học việc. |
 | 03 | Đầu bếp độc lập | 3 – 5 năm kinh nghiệm | Đầu bếp phụ trách quầy | Được giao một quầy riêng (quầy xào, quầy nấu, quầy lạnh) và chịu trách nhiệm chất lượng món của quầy đó trong giờ cao điểm. Bắt đầu được nếm thử, đánh giá và góp ý món. |
-| 04 | Tổ trưởng / Bếp phó | 5 – 8 năm kinh nghiệm | Tổ trưởng ca / Bếp phó | Chia việc cho đội, kiểm tra chất lượng thành phẩm ở cửa bếp, đào tạo người mới. Người ở nấc này vừa giỏi tay nghề, vừa giỏi điều phối con người. |
-| 05 | Bếp trưởng | 8+ năm kinh nghiệm | Bếp trưởng điều hành | Chịu trách nhiệm toàn bộ bếp: thực đơn, chi phí, tuyển dụng và đào tạo đội ngũ, tiêu chuẩn an toàn thực phẩm. Bếp trưởng giỏi là người biến một đội bếp thành một tập thể nhịp nhàng. |
+| 04 | Tổ trưởng / Bếp phó | 5 – 8 năm kinh nghiệm | Tổ trưởng ca / Bếp phó | Chia việc cho đội, soi món ở cửa bếp, hướng dẫn người mới. Ngoài tay nghề, còn phải biết sắp xếp công việc cho cả nhóm. |
+| 05 | Bếp trưởng | 8+ năm kinh nghiệm | Bếp trưởng điều hành | Chịu trách nhiệm toàn bộ bếp: thực đơn, chi phí, tuyển dụng, đào tạo và an toàn thực phẩm. |
 
 ### 5.3. "Bí kíp nói chuyện với bố mẹ" — 3 mẩu giấy nhớ (sticky notes)
 Ba thẻ giấy nhớ ghim nghiêng nhẹ, có băng dính, tông màu mật ong / xanh ô-liu / cam đất. Mỗi thẻ có nút **Đánh dấu đã đọc** → **Đã nghiền ngẫm xong** (đổi nền tối, lưu vào hồ sơ).
 
 | # | Tiêu đề | Nội dung |
 |---|---|---|
-| 1 | Chuẩn bị thông tin thật | Trước khi nói chuyện, hãy tìm hiểu ba thông tin thật về nghề: một ngày làm việc của đầu bếp, các lộ trình học sau THCS, và mức lương khởi điểm. Bố mẹ tin những điều có thật, không tin những lời hứa suông. |
-| 2 | Chứng minh bằng hành động | Đừng chỉ nói "con ước mơ làm đầu bếp". Hãy nấu một bữa cơm cho cả nhà, dọn quầy sạch sẽ, và duy trì việc này vài tuần. Hành động đều đặn thuyết phục hơn mọi lời nói. |
+| 1 | Chuẩn bị thông tin thật | Trước khi nói chuyện, hãy tìm hiểu ba việc thật: một ngày làm của đầu bếp, lộ trình học sau THCS và lương khởi điểm. Nói có số liệu thì bố mẹ dễ tin hơn. |
+| 2 | Chứng minh bằng hành động | Đừng chỉ nói "con ước mơ làm đầu bếp". Hãy nấu một bữa cơm cho cả nhà, dọn quầy sạch, làm đều vài tuần rồi kể lại cho bố mẹ. |
 | 3 | Đặt phương án dự phòng | Trình bày cả hai phương án: nếu được học nghề ngay thì sao, nếu học THPT rồi mới vào nghề thì sao. Khi bố mẹ thấy bạn đã nghĩ kỹ cho cả hai, cuộc trò chuyện sẽ nhẹ nhàng hơn nhiều. |
 
 ---
@@ -377,20 +377,20 @@ Ba thẻ giấy nhớ ghim nghiêng nhẹ, có băng dính, tông màu mật ong
 
 | Ngày | Tiêu đề | Thời lượng | Nội dung | Cảnh báo an toàn |
 |---|---|---|---|---|
-| 01 | Quan sát một bữa cơm nhà | ~15 phút | Ngồi xem người nấu trong gia đình làm một món, ghi lại thứ tự các bước: nguyên liệu chuẩn bị trước, món nào nấu trước, nêm nếm lúc nào. Không cần đụng tay hôm nay — chỉ quan sát và ghi chép như một đầu bếp thực thụ ghi sổ ca. | — |
-| 02 | Rửa và sơ chế rau cùng người lớn | ~20 phút | Cùng người lớn rửa rau, nhặt lá hỏng, ngâm nước muối loãng theo hướng dẫn. Học cách nhận biết rau tươi qua màu lá, độ giòn và mùi. Rửa tay sạch trước khi bắt đầu — quy tắc đầu tiên của mọi ca bếp. | Dao cắt để người lớn phụ trách. Bạn chỉ dùng dao nhỏ khi có người lớn bên cạnh và đã được hướng dẫn cầm dao đúng cách. |
+| 01 | Quan sát một bữa cơm nhà | ~15 phút | Ngồi xem người nấu trong gia đình làm một món, ghi lại thứ tự các bước: nguyên liệu chuẩn bị trước, món nào nấu trước, nêm nếm lúc nào. Hôm nay chưa cần nấu, chỉ xem và ghi lại. | — |
+| 02 | Rửa và sơ chế rau cùng người lớn | ~20 phút | Cùng người lớn rửa rau, nhặt lá hỏng, ngâm nước muối loãng theo hướng dẫn. Học cách nhận biết rau tươi qua màu lá, độ giòn và mùi. Rửa tay sạch trước khi bắt đầu. | Dao cắt để người lớn phụ trách. Bạn chỉ dùng dao nhỏ khi có người lớn bên cạnh và đã được hướng dẫn cầm dao đúng cách. |
 | 03 | Trộn một món gỏi đơn giản | ~25 phút | Làm món trộn nguội không qua lửa: gỏi rau củ hoặc trái cây trộn cùng sốt giấm đường. Luyện kỹ năng nêm theo tỉ lệ: thử một thìa, điều chỉnh từng chút, ghi lại tỉ lệ cuối cùng đã dùng. | — |
-| 04 | Học toán định lượng qua công thức | ~20 phút | Chọn một công thức cho 2 người ăn, tự tính sang 4 người và 6 người bằng phép nhân tỉ lệ. Ghi lại cách tính. Đây chính là bài toán tỉ lệ trong chương trình lớp 9, chỉ khác là được ăn kết quả. | — |
-| 05 | Dọn một quầy bếp nhỏ đúng chuẩn | ~20 phút | Sắp xếp lại một góc quầy bếp hoặc bàn ăn theo nguyên tắc mise en place: nguyên liệu nhóm này để cạnh nhau, dụng cụ dùng trước đặt gần tay nhất. Chụp lại trước – sau nếu muốn, rồi tự đánh giá chỗ nào còn bất tiện. | — |
+| 04 | Học toán định lượng qua công thức | ~20 phút | Chọn một công thức cho 2 người ăn, tự tính sang 4 người và 6 người bằng phép nhân tỉ lệ. Ghi lại cách tính. Bài toán này giống phần tỉ lệ ở lớp 9, chỉ khác là tính xong có món để ăn. | — |
+| 05 | Dọn một quầy bếp nhỏ đúng chuẩn | ~20 phút | Sắp xếp lại một góc quầy bếp hoặc bàn ăn theo nguyên tắc mise en place: nguyên liệu nhóm này để cạnh nhau, dụng cụ dùng trước đặt gần tay nhất. Chụp lại trước và sau nếu muốn, rồi tự đánh giá chỗ nào còn bất tiện. | — |
 | 06 | Nấu một món chín hoàn toàn cùng người lớn | ~40 phút | Cùng người lớn nấu một món ăn chín hoàn toàn như canh rau, trứng chiên hoặc cơm rang. Bạn phụ trách trộn, nêm nếm và trình bày; người lớn phụ trách phần lửa và dao sắc. Nếm thử và ghi lại nhận xét trung thực. | Bếp ga, chảo nóng và dầu sôi do người lớn trực tiếp phụ trách. Không tự ý bật bếp khi không có người lớn trong phòng. |
-| 07 | Tổng kết tuần tập sự & trình bày với gia đình | ~30 phút | Ngồi lại xem ghi chép 6 ngày: món nào làm tốt, kỹ thuật nào còn vụng. Chọn một món tâm đắc nhất để trình bày lại với gia đình trong bữa cơm chung. Đây là bước đầu tiên của "bí kíp nói chuyện với bố mẹ": chứng minh bằng hành động thật. | — |
+| 07 | Tổng kết tuần tập sự & trình bày với gia đình | ~30 phút | Xem lại ghi chép 6 ngày: món nào làm tốt, chỗ nào còn vụng. Chọn một món ưng ý nhất nấu lại cho cả nhà ăn, rồi kể cho bố mẹ nghe những gì mình đã làm được tuần này. | — |
 
 ### 6.2. Khung lập kế hoạch cá nhân — "Trang sổ tay · Kế hoạch của em"
 Thiết kế như trang sổ có dòng kẻ ngang, gồm 4 ô nhập (cao tối đa 140 ký tự, riêng Tên & Lớp 40 ký tự), có bộ đếm ký tự và tự lưu:
 
 | Trường | Nhãn | Gợi ý (placeholder) | Ghi chú |
 |---|---|---|---|
-| `nameClass` | Tên & Lớp *(tùy chọn)* | VD: Minh An · 9A2 | Để trống vẫn được; nếu trống, hồ sơ dùng tên mặc định "Nhà khám phá Ẩm thực". Kèm dòng cam kết: "Mọi dữ liệu của hành trình này chỉ lưu trên chính thiết bị này — không gửi lên máy chủ, không quảng cáo, không theo dõi." |
+| `nameClass` | Tên & Lớp *(bắt buộc để tạo chứng chỉ)* | VD: Minh An · 9A2 | Bấm "Tạo Hồ sơ ước mơ" khi chưa có tên sẽ mở hộp nhập tên; chỉ tạo chứng chỉ sau khi nhập tên thật. Kèm dòng cam kết: "Mọi dữ liệu của hành trình này chỉ lưu trên chính thiết bị này — không gửi lên máy chủ, không quảng cáo, không theo dõi." |
 | `goal3Months` | Mục tiêu 3 tháng | VD: Nấu được 3 món chín hoàn toàn cùng người lớn… | Bắt buộc để hoàn thành Mục 05 |
 | `smallStep` | Bước nhỏ tuần này | VD: Mỗi tối thứ 7 phụ nấu một món với mẹ… | Bắt buộc |
 | `shareWith` | Người lớn mình sẽ chia sẻ | VD: Mẹ, cô giáo chủ nhiệm… | Bắt buộc |
@@ -411,8 +411,8 @@ Thiết kế như trang sổ có dòng kẻ ngang, gồm 4 ô nhập (cao tối 
 |---|---|---|
 | 01 · Hiểu mình | Mục 01 | `[Hình mẫu tính cách] · Điểm mạnh: [các điểm mạnh đã chọn]` |
 | 02 · Khám phá | Mục 02 | `Môi trường yêu thích: [các môi trường đã chọn] · Trạm Kiểm Duyệt Cửa Bếp: đã kiểm duyệt X lượt · trung bình Y★` |
-| 03 · Hành trang | Mục 03 | `Sẵn sàng [x]% · Ưu tiên rèn trước: [2 kỹ năng ưu tiên]` |
-| 04 · Bản đồ tương lai | Mục 04 | `[Lộ trình đã chọn] · Bậc thang hướng tới: [bậc đã chọn]` |
+| 03 · Bản đồ tương lai | Mục 03 | `[Lộ trình đã chọn] · Bậc thang hướng tới: [bậc đã chọn]` |
+| 04 · Hành trang | Mục 04 | `Sẵn sàng [x]% · Ưu tiên rèn trước: [2 kỹ năng ưu tiên]` |
 | 05 · Hành động | Mục 05 | `Mục tiêu 3 tháng: … · Bước nhỏ tuần này: … · Sẽ chia sẻ với: … · Thử thách 7 ngày: x/7 ngày` |
 
 ---
@@ -430,7 +430,7 @@ interface JourneyState {
   favoriteEnvironments: string[];                // tối đa 2 id môi trường yêu thích
   kitchen: Record<string, { stars: number; passed: boolean }>; // kết quả tốt nhất từng đĩa game
   skills: Record<string, 1 | 2 | 3>;            // mức tự đánh giá từng kỹ năng
-  skillsConfirmed: boolean;                      // đã bấm xác nhận Mục 03
+  skillsConfirmed: boolean;                      // đã bấm xác nhận Mục 04
   routeId: string | null;                        // lộ trình đã chọn
   ladderId: string | null;                       // bậc thang đã chọn
   notesRead: string[];                           // sticky note đã đánh dấu đọc
@@ -454,8 +454,8 @@ src/
     page.tsx                  # Trang chủ: Hero + bản đồ 5 chặng
     muc-01-hieu-minh/page.tsx
     muc-02-kham-pha/page.tsx
-    muc-03-hanh-trang/page.tsx
-    muc-04-ban-do-tuong-lai/page.tsx
+    muc-03-ban-do-tuong-lai/page.tsx
+    muc-04-hanh-trang/page.tsx
     muc-05-hanh-dong/page.tsx
     globals.css               # design tokens Tailwind v4, print A4, animation
   components/

@@ -21,8 +21,8 @@ interface EditorialImageSlotProps {
 }
 
 const toneClasses: Record<NonNullable<EditorialImageSlotProps["tone"]>, string> = {
-  paper: "border-hairline bg-[linear-gradient(160deg,#F7F1E6_0%,#EFE6D6_55%,#E7DAC3_100%)] text-ink-muted",
-  linen: "border-hairline bg-[linear-gradient(160deg,#F1E9DA_0%,#E6DCC6_100%)] text-ink-muted",
+  paper: "border-hairline bg-[linear-gradient(160deg,#E6F6FF_0%,#D2EDFF_55%,#BDE3FA_100%)] text-ink-muted",
+  linen: "border-hairline bg-[linear-gradient(160deg,#E2F4FF_0%,#C9E9FF_100%)] text-ink-muted",
   espresso: "border-hairline-dark bg-espresso-soft text-parchment",
 };
 

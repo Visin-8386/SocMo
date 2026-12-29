@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T09:02:21.697Z",
-  "url": "http://127.0.0.1:54764/",
+  "generatedAt": "2026-12-29T02:58:16.518Z",
+  "url": "http://127.0.0.1:65480/",
   "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "viewports": [
     {
@@ -20,9 +20,9 @@
       "consoleErrors": 0,
       "axeSerious": null,
       "perf": {
-        "lcp": 236,
+        "lcp": 188,
         "cls": 0,
-        "fcp": 236
+        "fcp": 188
       }
     },
     {
@@ -60,9 +60,9 @@
       "consoleErrors": 0,
       "axeSerious": [],
       "perf": {
-        "lcp": 172,
+        "lcp": 260,
         "cls": 0,
-        "fcp": 172
+        "fcp": 260
       }
     },
     {
@@ -136,9 +136,9 @@
     {
       "scenario": "reload-co-du-lieu",
       "consoleErrors": [],
-      "bannerText": "Bỏ qua đến nội dung chínhSỐ 01Đầu bếp— về trang chủ✓Hiểu mìnhĐi tới chặng Hiểu mình, đã hoàn thành02Khám pháĐi tới chặng Khám phá✓Hành trangĐi tới chặng Hành tr",
+      "bannerText": "Bỏ qua đến nội dung chínhSỐ 01Đầu bếp— về trang chủ✓Hiểu mìnhĐi tới chặng Hiểu mình, đã hoàn thành02Khám pháĐi tới chặng Khám phá✓Bản đồ tương laiĐi tới chặng B",
       "persisted": {
-        "header": "SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành 02 KHÁM PHÁ Đi tới chặng Khám phá ✓ HÀNH TRANG Đi tới chặng Hành trang, đã hoàn t",
+        "header": "SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành 02 KHÁM PHÁ Đi tới chặng Khám phá ✓ BẢN ĐỒ TƯƠNG LAI Đi tới chặng Bản đồ tương la",
         "quizCount": 8,
         "timelineViewed": [
           "t-1100",

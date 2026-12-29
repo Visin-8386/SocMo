@@ -13,7 +13,7 @@ import {
   TimerReset,
 } from "lucide-react";
 import type { PlanDraft } from "@/types/career";
-import { MaskReveal } from "@/components/ui/MaskReveal";
+import { IslandChapterBanner } from "./sky/IslandChapterBanner";
 import { useJourney } from "@/components/layout/JourneyShell";
 import { sound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
@@ -116,10 +116,10 @@ export function Section05ActionPlan() {
   }> = [
     {
       key: "nameClass",
-      label: "Tên & Lớp (tùy chọn)",
+      label: "Tên & Lớp",
       placeholder: "VD: Minh An · 9A2",
       maxLength: NAME_MAX_LENGTH,
-      hint: "Ô này luôn tùy chọn, để trống cũng không sao.",
+      hint: "Bắt buộc nhập trước khi tạo Hồ sơ ước mơ để ghi tên lên chứng chỉ.",
     },
     {
       key: "goal3Months",
@@ -142,30 +142,16 @@ export function Section05ActionPlan() {
   ];
 
   return (
-    <section id="muc-05" data-perch data-perch-side="right" className="scroll-mt-20 bg-paper text-ink" aria-labelledby="muc-05-title">
+    <section id="muc-05" data-perch data-perch-side="right" className="sky-chapter island-theme-keo-ngot scroll-mt-20 bg-paper text-ink" aria-labelledby="muc-05-title">
+      <IslandChapterBanner
+        no="05"
+        kicker="ĐẢO 05 · BẮT ĐẦU HÀNH ĐỘNG"
+        title="Bảy ngày tập sự an toàn"
+        lead="Xem xong bản đồ rồi, giờ thử làm vài việc thật. Bảy ngày tập sự nhỏ, an toàn; việc nào dùng dao hoặc lửa đều có người lớn bên cạnh. Làm ngày nào đóng dấu ngày đó."
+        theme="keo-ngot"
+        titleId="muc-05-title"
+      />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-[3%] top-5 select-none font-display text-[5.5rem] font-medium leading-none text-ink/[0.05] lg:text-[7.5rem]"
-        >
-          05
-        </span>
-        <header className="max-w-[76ch]">
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
-            05 / Bắt đầu hành động
-          </p>
-          <h2
-            id="muc-05-title"
-            className="mt-4 font-display text-[clamp(1.9rem,5vw,3.2rem)] font-medium leading-[1.12] lg:leading-[1.08]"
-          >
-            <MaskReveal lines={["Bảy ngày", "tập sự an toàn"]} accentIndex={1} accentClassName="text-accent italic" inView />
-          </h2>
-          <p className="mt-4 max-w-[62ch] text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
-            Đọc bản đồ xong chưa đủ — phải đi vài bước thật. Bảy ngày tập sự nhỏ, an toàn,
-            luôn có người lớn ở những việc liên quan tới dao và lửa. Làm ngày nào đóng dấu ngày đó.
-          </p>
-        </header>
-
         {/* Đếm ngày */}
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <p className="font-display text-2xl font-medium" aria-live="polite">
@@ -451,7 +437,7 @@ export function Section05ActionPlan() {
                     {field.key === "nameClass" ? (
                       <p className="mt-2 flex items-start gap-1.5 text-[12.5px] leading-snug text-ink-muted">
                         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-herb" strokeWidth={1.5} aria-hidden="true" />
-                        Mọi dữ liệu của hành trình này chỉ lưu trên chính thiết bị này — không gửi lên máy chủ,
+                        Dữ liệu của em chỉ lưu trên máy này, không gửi lên máy chủ,
                         không quảng cáo, không theo dõi.
                       </p>
                     ) : null}
@@ -473,7 +459,7 @@ export function Section05ActionPlan() {
             </h3>
             <p className="mt-4 text-[15px] leading-[1.7] text-parchment">
               Hình mẫu của em, môi trường yêu thích, hai kỹ năng ưu tiên, lối đi đã chọn,
-              kế hoạch ba tháng và thử thách 7 ngày — tất cả nằm trên một trang A4 để in,
+              kế hoạch ba tháng và thử thách 7 ngày, tất cả nằm gọn trên một trang A4 để in,
               hoặc một ảnh dọc 9:16 để lưu chia sẻ cùng gia đình. Chặng nào chưa làm sẽ hiện
               dòng nhắc quay lại, không bị bỏ trống khó hiểu.
             </p>
@@ -489,7 +475,8 @@ export function Section05ActionPlan() {
               {blueprint.ui.posterCta}
             </button>
             <p className="mt-3 text-center text-[12.5px] leading-snug text-parchment/85">
-              Có thể tạo ngay cả khi chưa làm hết — hồ sơ sẽ ghi rõ phần nào còn chờ em quay lại.
+              Cần nhập Tên &amp; Lớp trước khi tạo chứng chỉ. Có thể tạo ngay cả khi chưa làm hết;
+              hồ sơ sẽ ghi rõ phần nào còn chờ em quay lại.
             </p>
           </div>
         </div>

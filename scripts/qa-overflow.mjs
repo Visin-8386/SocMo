@@ -151,6 +151,8 @@ async function main() {
   }
   await mkdir(SHOT_DIR, { recursive: true });
   const { server, url } = await startStaticServer();
+  // Trang /hanh-trinh là bản đồ hành trình có Header/Sổ tay (trang chủ "/" là phim cuộn).
+  const journeyUrl = url + "hanh-trinh";
   const browser = await chromium.launch({ executablePath: exe, headless: true });
   const results = [];
   let totalOffenders = 0;
@@ -185,7 +187,7 @@ async function main() {
           }).observe({ type: "layout-shift", buffered: true });
         } catch {}
       });
-      await page.goto(url, { waitUntil: "networkidle", timeout: 45000 });
+      await page.goto(journeyUrl, { waitUntil: "networkidle", timeout: 45000 });
       await page.waitForTimeout(900);
       const overflow = await measureOverflow(page);
 
@@ -268,7 +270,7 @@ async function main() {
       const errors = [];
       page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 300)); });
       page.on("pageerror", (e) => errors.push(String(e).slice(0, 300)));
-      await page.goto(url, { waitUntil: "networkidle" });
+      await page.goto(journeyUrl, { waitUntil: "networkidle" });
       await page.evaluate(() => {
         const skills = {};
         ["sk-math-ratio", "sk-food-science", "sk-english-terms", "sk-food-safety", "sk-knife", "sk-fire-control", "sk-seasoning", "sk-mise-en-place", "sk-time-rush", "sk-calm-pressure", "sk-team-communicate", "sk-discipline"].forEach((id) => (skills[id] = 3));
@@ -334,7 +336,7 @@ async function main() {
       const errors = [];
       page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 300)); });
       page.on("pageerror", (e) => errors.push(String(e).slice(0, 300)));
-      await page.goto(url, { waitUntil: "networkidle" });
+      await page.goto(journeyUrl, { waitUntil: "networkidle" });
       await page.waitForTimeout(600);
       const headingVisible = await page.evaluate(() => document.body.innerText.includes("Viết nên ước mơ"));
       hydrationChecks.push({ scenario: "storage-bi-chan", consoleErrors: errors, headingVisible });
@@ -347,10 +349,13 @@ async function main() {
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (e) => errors.push(String(e).slice(0, 240)));
-      await page.goto(url, { waitUntil: "networkidle" });
+      await page.goto(journeyUrl, { waitUntil: "networkidle" });
       await page.goto(url + "muc-05-hanh-dong", { waitUntil: "networkidle", timeout: 60000 });
       await page.waitForTimeout(1000);
       await page.getByText("TẠO HỒ SƠ ƯỚC MƠ CỦA TÔI").click();
+      await page.waitForTimeout(500);
+      await page.locator("#certificate-student-name").fill("An · 9A2");
+      await page.getByRole("button", { name: /Lưu tên & tạo chứng chỉ/ }).click();
       await page.waitForTimeout(700);
       const printRootCount = await page.evaluate(() => document.querySelectorAll("#print-root").length);
       await page.getByRole("tab", { name: /9:16/ }).click();
@@ -369,7 +374,7 @@ async function main() {
     {
       const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
       const page = await context.newPage();
-      await page.goto(url, { waitUntil: "networkidle" });
+      await page.goto(journeyUrl, { waitUntil: "networkidle" });
       await page.waitForTimeout(500);
       await page.getByRole("button", { name: /Sổ tay 0\/5/ }).click();
       await page.waitForTimeout(600);

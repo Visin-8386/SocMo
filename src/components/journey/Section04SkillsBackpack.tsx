@@ -6,7 +6,7 @@ import { ArrowRight, Backpack, BriefcaseBusiness, GraduationCap, Users } from "l
 import type { CareerBlueprint, SkillLevel } from "@/types/career";
 import { useRouter } from "next/navigation";
 import { getPrioritySkills, skillReadinessPercent } from "@/lib/scoring";
-import { MaskReveal } from "@/components/ui/MaskReveal";
+import { IslandChapterBanner } from "./sky/IslandChapterBanner";
 import { useJourney } from "@/components/layout/JourneyShell";
 import { sound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
@@ -42,9 +42,9 @@ const GROUP_ICONS = {
 } as const;
 
 const GROUP_COLORS: Record<string, string> = {
-  "group-foundation": "#B45309",
-  "group-craft": "#C2410C",
-  "group-soft": "#3F6212",
+  "group-foundation": "#B96A0A",
+  "group-craft": "#C85A0A",
+  "group-soft": "#2F7D32",
 };
 
 function BackpackSvg({
@@ -57,7 +57,7 @@ function BackpackSvg({
   percent: number;
 }) {
   const pocketFor = (groupId: string) =>
-    GROUP_COLORS[groupId] && activeGroupId === groupId ? GROUP_COLORS[groupId] : "#E6DDD0";
+    GROUP_COLORS[groupId] && activeGroupId === groupId ? GROUP_COLORS[groupId] : "#C8E3F5";
   const fillFor = (groupId: string) =>
     activeGroupId === groupId ? `${GROUP_COLORS[groupId]}26` : "transparent";
 
@@ -66,13 +66,14 @@ function BackpackSvg({
     "group-craft": 160,
     "group-soft": 228,
   };
+  const LABEL_COLORS: Record<string, string> = {
+    "group-foundation": "#7A4104",
+    "group-craft": "#8C3704",
+    "group-soft": "#1E561F",
+  };
   const labelColorFor = (groupId: string) => {
-    if (activeGroupId !== groupId) return "#57534E";
-    return GROUP_COLORS[groupId] === "#B45309"
-      ? "#92400E"
-      : GROUP_COLORS[groupId] === "#3F6212"
-        ? "#365314"
-        : "#9A3412";
+    if (activeGroupId !== groupId) return "#446B87";
+    return LABEL_COLORS[groupId] ?? "#8C3704";
   };
 
   return (
@@ -83,24 +84,24 @@ function BackpackSvg({
       aria-label={`${blueprint.ui.backpackLabel} 3 ngăn. Đang mở ngăn ${blueprint.skillGroups.find((g) => g.id === activeGroupId)?.title ?? ""}. Đã sẵn sàng ${percent} phần trăm.`}
     >
       {/* Quai xách */}
-      <path d="M128 56 C128 28 192 28 192 56" fill="none" stroke="#1C1917" strokeWidth="3" strokeLinecap="round" />
+      <path d="M128 56 C128 28 192 28 192 56" fill="none" stroke="#143C5E" strokeWidth="3" strokeLinecap="round" />
       {/* Thân balo */}
-      <rect x="58" y="54" width="204" height="190" rx="24" fill="#FAF7F2" stroke="#1C1917" strokeWidth="1.8" />
+      <rect x="58" y="54" width="204" height="190" rx="24" fill="#F4FBFF" stroke="#143C5E" strokeWidth="1.8" />
       {/* Nắp balo */}
-      <path d="M58 96 C58 68 92 54 160 54 C228 54 262 68 262 96 Z" fill="#F3EDE2" stroke="#1C1917" strokeWidth="1.8" />
-      <line x1="58" y1="96" x2="262" y2="96" stroke="#1C1917" strokeWidth="1.8" />
+      <path d="M58 96 C58 68 92 54 160 54 C228 54 262 68 262 96 Z" fill="#DFF2FF" stroke="#143C5E" strokeWidth="1.8" />
+      <line x1="58" y1="96" x2="262" y2="96" stroke="#143C5E" strokeWidth="1.8" />
       {/* Đường chỉ khâu trang trí */}
-      <rect x="67" y="105" width="186" height="130" rx="17" fill="none" stroke="#D8C9AE" strokeWidth="1.2" strokeDasharray="4 4" />
+      <rect x="67" y="105" width="186" height="130" rx="17" fill="none" stroke="#C8E3F5" strokeWidth="1.2" strokeDasharray="4 4" />
       {/* Ngăn trái — Kiến thức nền tảng (cuốn sách) */}
       <path d="M58 96 L126 96 L126 244 L84 244 C69 244 58 233 58 218 Z" fill={fillFor("group-foundation")} stroke={pocketFor("group-foundation")} strokeWidth="2" />
-      <g stroke="#4A4238" strokeWidth="1.7" strokeLinecap="round" fill="none">
+      <g stroke="#446B87" strokeWidth="1.7" strokeLinecap="round" fill="none">
         <rect x="76" y="148" width="34" height="44" rx="4" fill="#FFFFFF" fillOpacity="0.55" />
         <path d="M84 148 L84 192" stroke={GROUP_COLORS["group-foundation"]} strokeWidth="2" />
         <path d="M90 162 L102 162 M90 172 L102 172 M90 182 L99 182" strokeWidth="1.4" />
       </g>
       {/* Ngăn giữa — Chuyên môn (nĩa, muỗng, dao) */}
       <rect x="126" y="96" width="68" height="148" fill={fillFor("group-craft")} stroke={pocketFor("group-craft")} strokeWidth="2" />
-      <g stroke="#4A4238" strokeWidth="1.7" strokeLinecap="round" fill="none">
+      <g stroke="#446B87" strokeWidth="1.7" strokeLinecap="round" fill="none">
         {/* Nĩa */}
         <path d="M140 148 L140 162 M146 148 L146 162 M152 148 L152 162" />
         <path d="M140 162 C140 170 152 170 152 162" />
@@ -114,15 +115,15 @@ function BackpackSvg({
       </g>
       {/* Ngăn phải — Kỹ năng mềm (hai người bạn) */}
       <path d="M262 96 L194 96 L194 244 L236 244 C251 244 262 233 262 218 Z" fill={fillFor("group-soft")} stroke={pocketFor("group-soft")} strokeWidth="2" />
-      <g stroke="#4A4238" strokeWidth="1.7" strokeLinecap="round" fill="none">
+      <g stroke="#446B87" strokeWidth="1.7" strokeLinecap="round" fill="none">
         <circle cx="216" cy="162" r="9" fill="#FFFFFF" fillOpacity="0.55" />
         <path d="M202 196 C206 182 226 182 230 196" />
         <circle cx="240" cy="170" r="7" fill="#FFFFFF" fillOpacity="0.55" />
         <path d="M228 202 C232 190 250 190 254 202" />
       </g>
       {/* Khóa kéo */}
-      <circle cx="160" cy="96" r="5" fill="#C2410C" stroke="#FAF7F2" strokeWidth="1.5" />
-      <path d="M160 101 L160 112" stroke="#C2410C" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="160" cy="96" r="5" fill="#A94405" stroke="#F4FBFF" strokeWidth="1.5" />
+      <path d="M160 101 L160 112" stroke="#A94405" strokeWidth="2" strokeLinecap="round" />
       {/* Nhãn 3 ngăn đặt DƯỚI balo cho hết chồng chữ */}
       {blueprint.skillGroups.map((group) => {
         const cx = groupCenters[group.id] ?? 160;
@@ -145,17 +146,17 @@ function BackpackSvg({
         );
       })}
       {/* Thanh % sẵn sàng */}
-      <rect x="70" y="288" width="180" height="8" rx="4" fill="#E6DDD0" />
-      <rect x="70" y="288" width={Math.max(0, Math.min(180, (180 * percent) / 100))} height="8" rx="4" fill="#C2410C" />
+      <rect x="70" y="288" width="180" height="8" rx="4" fill="#C8E3F5" />
+      <rect x="70" y="288" width={Math.max(0, Math.min(180, (180 * percent) / 100))} height="8" rx="4" fill="#A94405" />
     </svg>
   );
 }
 
-export function Section03SkillsBackpack() {
+export function Section04SkillsBackpack() {
   const { blueprint, state, onSkillLevel, onConfirmSkills } = useJourney();
   const router = useRouter();
   const nextRoute =
-    blueprint.chapters.find((c) => c.id === "chapter-4")?.route ?? "/muc-04-ban-do-tuong-lai";
+    blueprint.chapters.find((c) => c.id === "chapter-5")?.route ?? "/muc-05-hanh-dong";
   const [activeGroupId, setActiveGroupId] = useState(blueprint.skillGroups[0]?.id ?? "");
   const activeGroup = blueprint.skillGroups.find((g) => g.id === activeGroupId) ?? blueprint.skillGroups[0];
   const percent = skillReadinessPercent(blueprint, state.skills);
@@ -188,36 +189,22 @@ export function Section03SkillsBackpack() {
         </p>
       </div>
       <p className="mt-4 border-t border-hairline pt-3 text-[13px] leading-relaxed text-ink-muted">
-        Bỏ một ngăn trống cũng không sao — đầu bếp giỏi là người biết mình còn thiếu gì để mang theo trên đường đi tiếp.
+        Ngăn nào chưa có kỹ năng thì cứ để trống, sau này tập thêm rồi điền vào.
       </p>
     </div>
   );
 
   return (
-    <section id="muc-03" data-perch data-perch-side="right" className="scroll-mt-20 bg-paper" aria-labelledby="muc-03-title">
+    <section id="muc-04" data-perch data-perch-side="right" className="sky-chapter island-theme-mua-thu scroll-mt-20 bg-paper" aria-labelledby="muc-04-title">
+      <IslandChapterBanner
+        no="04"
+        kicker="ĐẢO 04 · TRANG BỊ HÀNH TRANG"
+        title="Đóng gói hành trang của bạn"
+        lead="Mười hai kỹ năng nền của nghề đầu bếp, chia vào ba ngăn. Đánh giá đúng mức của mình: chưa biết, đang tập hay đã làm được."
+        theme="mua-thu"
+        titleId="muc-04-title"
+      />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-[3%] top-5 select-none font-display text-[5.5rem] font-medium leading-none text-ink/[0.05] lg:text-[7.5rem]"
-        >
-          03
-        </span>
-        <header className="max-w-[76ch]">
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
-            03 / Trang bị hành trang
-          </p>
-          <h2
-            id="muc-03-title"
-            className="mt-4 font-display text-[clamp(1.9rem,5vw,3.2rem)] font-medium leading-[1.12] text-ink lg:leading-[1.08]"
-          >
-            <MaskReveal lines={["Đóng gói", "hành trang của bạn"]} accentIndex={1} accentClassName="text-accent italic" inView />
-          </h2>
-          <p className="mt-4 max-w-[62ch] text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
-            Mười hai kỹ năng nền của nghề đầu bếp, xếp trong balo ba ngăn. Hãy trung thực với từng ô:
-            chưa biết là chưa biết, đang tập là đang tập — xếp đúng ngăn mới mang theo được.
-          </p>
-        </header>
-
         {/* Dưới 1024px: balo gọn trên đầu tab */}
         <div className="mt-8 lg:hidden">{backpackSummary}</div>
 
@@ -369,13 +356,12 @@ export function Section03SkillsBackpack() {
                 ))}
               </ol>
               <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-ink-muted">
-                Không cần giỏi cả mười hai kỹ năng cùng lúc. Trưởng thành nghề nghiệp đến từ việc
-                chinh phục từng kỹ năng một, bắt đầu từ hai kỹ năng còn yếu nhất này.
+                Không cần giỏi hết mười hai kỹ năng ngay. Chọn hai kỹ năng còn yếu nhất để luyện trước.
               </p>
               {priorities.length > 0 && priorities.every((p) => p.level === 3) ? (
                 <p className="mt-3 rounded-2xl border border-herb/40 bg-[#EAF0E4] p-4 text-sm leading-relaxed text-ink">
-                  Cả mười hai kỹ năng đều ở mức “Khá tự tin” — tuyệt vời. Lúc này hai ô trên là gợi ý
-                  hướng nâng cao: hãy đào sâu một kỹ năng yêu thích nhất và bắt đầu giúp đỡ bạn bè cùng tập.
+                  Cả mười hai kỹ năng đều ở mức “Khá tự tin”. Hai ô trên là gợi ý nâng cao:
+                  chọn một kỹ năng thích nhất để luyện sâu hơn, rồi giúp bạn mình tập cùng.
                 </p>
               ) : null}
 

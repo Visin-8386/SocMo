@@ -11,25 +11,29 @@ import {
   type PropsWithChildren,
 } from "react";
 import dynamic from "next/dynamic";
+import { AnimatePresence } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import type {
-  CareerBlueprint,
-  JourneyState,
-  KitchenResult,
-  PlanDraft,
-  SkillLevel,
+import {
+  hasStudentName,
+  type CareerBlueprint,
+  type JourneyState,
+  type KitchenResult,
+  type PlanDraft,
+  type SkillLevel,
 } from "@/types/career";
 import { getCareerBlueprint, DEFAULT_CAREER_ID } from "@/data/careers";
 import { parseSavedJourney, useJourneyProgress } from "@/hooks/useJourneyProgress";
 import { countCompletedChapters, getChapterStatuses, type ChapterStatus } from "@/lib/scoring";
 import { safeGetItem, safeSetItem } from "@/lib/storage";
 import { sound } from "@/lib/sound";
-import { PaperGrain } from "@/components/ui/PaperGrain";
 import { Header } from "@/components/layout/Header";
 import { SharedDeviceBanner } from "@/components/layout/SharedDeviceBanner";
 import { NotebookDrawer } from "@/components/layout/NotebookDrawer";
 import { Footer } from "@/components/layout/Footer";
 import { SocCompanion } from "@/components/mascot/SocCompanion";
+import { StudentNamePrompt } from "@/components/journey/StudentNamePrompt";
+import { SkyCloudLayer } from "@/components/journey/sky/SkyCloudLayer";
+import "@/components/journey/sky/sky.css";
 
 // Poster chỉ tải khi học sinh bấm tạo hồ sơ — tách khỏi luồng tải ban đầu.
 const DreamPosterModal = dynamic(
@@ -74,7 +78,7 @@ export function useJourney(): JourneyContextValue {
 const blueprint = getCareerBlueprint(DEFAULT_CAREER_ID);
 
 /** Các tuyến không dùng khung Header/Footer/Sóc Mơ/Sổ tay của hành trình. */
-const BARE_ROUTES = new Set(["/", "/demo-cuon"]);
+const BARE_ROUTES = new Set(["/demo-cuon"]);
 
 /**
  * Khung dùng chung mọi trang: Header tiến độ, banner máy dùng chung, Sổ tay,
@@ -97,6 +101,7 @@ export function JourneyShell({ children }: PropsWithChildren) {
   const [soundOn, setSoundOn] = useState(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
   const [posterOpen, setPosterOpen] = useState(false);
+  const [namePromptOpen, setNamePromptOpen] = useState(false);
   const [bannerVisible, setBannerVisible] = useState(false);
   const [journeyEpoch, setJourneyEpoch] = useState(0);
 
@@ -330,7 +335,20 @@ export function JourneyShell({ children }: PropsWithChildren) {
     [applyStateUpdate],
   );
 
-  const openPoster = useCallback(() => setPosterOpen(true), []);
+  // Trước khi tạo chứng chỉ, bắt học sinh nhập tên thật để in lên hồ sơ.
+  const openPoster = useCallback(() => {
+    if (hasStudentName(state.plan.nameClass)) setPosterOpen(true);
+    else setNamePromptOpen(true);
+  }, [state.plan.nameClass]);
+
+  const handleNameSubmit = useCallback(
+    (name: string) => {
+      handlePlanChange("nameClass", name);
+      setNamePromptOpen(false);
+      setPosterOpen(true);
+    },
+    [handlePlanChange],
+  );
 
   const contextValue = useMemo<JourneyContextValue>(
     () => ({
@@ -389,7 +407,7 @@ export function JourneyShell({ children }: PropsWithChildren) {
 
   return (
     <JourneyContext.Provider value={contextValue}>
-      <div className="min-h-screen bg-paper text-ink">
+      <div className="sky-page-shell min-h-screen bg-paper text-ink">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[300] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-paper"
@@ -397,7 +415,7 @@ export function JourneyShell({ children }: PropsWithChildren) {
           Bỏ qua đến nội dung chính
         </a>
 
-        <PaperGrain />
+        <SkyCloudLayer />
 
         <Header
           blueprint={blueprint}
@@ -411,10 +429,7 @@ export function JourneyShell({ children }: PropsWithChildren) {
         <SharedDeviceBanner
           visible={bannerVisible}
           studentName={
-            state.plan.nameClass.trim() &&
-            state.plan.nameClass.trim() !== "Nhà khám phá Ẩm thực"
-              ? state.plan.nameClass.trim()
-              : undefined
+            hasStudentName(state.plan.nameClass) ? state.plan.nameClass.trim() : undefined
           }
           onStartNewSession={handleBannerNewSession}
           onDismiss={dismissBanner}
@@ -426,7 +441,10 @@ export function JourneyShell({ children }: PropsWithChildren) {
 
         <Footer blueprint={blueprint} />
 
-        <SocCompanion completedCount={completedCount} />
+        {/* Trang đảo nổi đã có Sóc 3D lớn trong Hero: không thêm sóc đồng hành trùng lặp. */}
+        {normalizedPath !== "/" && normalizedPath !== "/hanh-trinh" ? (
+          <SocCompanion completedCount={completedCount} />
+        ) : null}
 
         <NotebookDrawer
           open={notebookOpen}
@@ -438,6 +456,16 @@ export function JourneyShell({ children }: PropsWithChildren) {
           onExportData={handleExportJourney}
           onImportData={handleImportJourney}
         />
+
+        <AnimatePresence>
+          {namePromptOpen ? (
+            <StudentNamePrompt
+              initialName={state.plan.nameClass}
+              onSubmit={handleNameSubmit}
+              onClose={() => setNamePromptOpen(false)}
+            />
+          ) : null}
+        </AnimatePresence>
 
         {posterOpen ? (
           <DreamPosterModal

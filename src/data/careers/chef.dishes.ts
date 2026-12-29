@@ -55,7 +55,7 @@ export const chefDishes: Dish[] = [
       { id: "pho-z-broth-surface", label: "Bề mặt nước dùng", x: 58, y: 44 },
     ],
     coachComment:
-      "Phở sống bằng nhiệt: nước dùng nguội là mất hồn món, bán cho khách sẽ bị trả lại ngay. Bếp thật xử lý bằng cách làm nóng lại nước dùng tới bốc khói trước khi chan, và chỉ chan khi tô đã sẵn sàng — không chan sớm để chờ nguội.",
+      "Nước dùng 58°C là đã nguội, phở sẽ không bốc khói và khách có thể trả lại. Bếp phải đun nóng lại nước dùng tới khi bốc khói rồi mới chan, và chỉ chan khi tô đã sẵn sàng.",
     sources: [WHO_FIVE_KEYS],
   },
   {
@@ -84,7 +84,7 @@ export const chefDishes: Dish[] = [
       { id: "ct-z-bi", label: "Bì thính", x: 56, y: 68 },
     ],
     coachComment:
-      "Đĩa này đạt: sườn chín tới, cơm nóng, chả trứng vàng đều. Bài học ở cửa bếp là biết dừng đúng lúc — không phải đĩa nào cũng phải tìm ra lỗi. Cho ra món sạch sẽ, gọn gàng cũng là một lần kiểm duyệt tốt.",
+      "Đĩa này đạt: sườn chín tới, cơm nóng, chả trứng vàng đều. Không có lỗi thì cho ra món luôn, không cần tìm lỗi cho được.",
     sources: [WHO_FIVE_KEYS],
   },
   {
@@ -122,7 +122,7 @@ export const chefDishes: Dish[] = [
       { id: "bm-z-herb", label: "Rau mùi và dưa leo", x: 80, y: 40 },
     ],
     coachComment:
-      "Thịt chưa chín là lỗi an toàn thực phẩm, không chỉ là lỗi vị giác: vi khuẩn có thể còn sống trong phần thịt hồng. Bếp thật xử lý bằng cách nướng lại phần thịt tới chín đều, cắt kiểm tra một miếng trước khi kẹp bánh — đầu bếp giỏi không bao giờ đoán bằng mắt bên ngoài.",
+      "Thịt còn hồng ở giữa là chưa chín, vi khuẩn có thể vẫn còn. Phải nướng lại tới khi chín đều, cắt một miếng kiểm tra rồi mới kẹp bánh; không nhìn vỏ ngoài để đoán.",
     sources: [WHO_FIVE_KEYS],
   },
   {
@@ -151,7 +151,7 @@ export const chefDishes: Dish[] = [
       { id: "bc-z-herb", label: "Rau sống", x: 82, y: 66 },
     ],
     coachComment:
-      "Suất này đạt trọn vẹn: chả nướng thơm than, nước dùng nóng già, rau sống tươi để riêng. Đây là chuẩn mực để soi các suất khác — khi một đĩa đạt chuẩn trước mắt, bạn sẽ dễ nhận ra đĩa nào lệch chuẩn.",
+      "Suất này đạt: chả thơm than, nước dùng nóng già, rau sống để riêng. Giữ đúng mức này cho những suất sau.",
     sources: [WHO_FIVE_KEYS],
   },
   {
@@ -187,7 +187,7 @@ export const chefDishes: Dish[] = [
       { id: "gc-z-noodle-herb", label: "Bún và rau thơm", x: 46, y: 68 },
     ],
     coachComment:
-      "Dị ứng thực phẩm là ranh giới an toàn tuyệt đối: chỉ một con tôm nhỏ cũng có thể gây nguy hiểm cho khách dị ứng. Bếp thật xử lý bằng cách làm lại cuốn hoàn toàn mới không tôm, dụng cụ sạch riêng — không bao giờ chỉ gỡ con tôm ra rồi phục vụ tiếp.",
+      "Khách dị ứng tôm mà trong cuốn vẫn có tôm là lỗi nghiêm trọng, có thể gây nguy hiểm. Phải làm cuốn mới hoàn toàn không có tôm, dùng dụng cụ sạch riêng; không được gỡ con tôm ra rồi bưng lại.",
     sources: [WHO_FIVE_KEYS],
   },
 ];

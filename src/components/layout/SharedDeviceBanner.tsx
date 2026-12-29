@@ -23,7 +23,7 @@ export function SharedDeviceBanner({
   if (!visible) return null;
 
   return (
-    <div className="relative z-40 border-b border-hairline bg-[#FEF3DC] text-ink">
+    <div className="relative z-40 border-b-2 border-white/80 bg-gradient-to-r from-[#fff4d6] via-[#fff9ea] to-[#e3f4ff] text-ink">
       <div className="mx-auto flex w-full max-w-wide flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-5 lg:px-8">
         <p className="flex min-w-0 flex-1 items-center gap-2 text-[13px] leading-snug sm:text-sm">
           <MonitorSmartphone className="h-4 w-4 shrink-0 text-honey" strokeWidth={1.5} aria-hidden="true" />
@@ -35,7 +35,7 @@ export function SharedDeviceBanner({
           <button
             type="button"
             onClick={onStartNewSession}
-            className="min-h-11 rounded-full bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-paper transition-transform active:scale-[0.98]"
+            className="min-h-11 rounded-full border-2 border-white bg-gradient-to-b from-[#ffc94f] to-[#f58a1f] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3a1c04] shadow-[0_3px_0_#c25d06] transition-transform active:translate-y-0.5"
           >
             Phiên mới
           </button>

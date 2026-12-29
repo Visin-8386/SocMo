@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-28T09:04:58.802Z",
-  "total": 53,
-  "passed": 53,
-  "failed": 0,
+  "generatedAt": "2026-12-29T07:37:33.548Z",
+  "total": 55,
+  "passed": 54,
+  "failed": 1,
   "results": [
     {
       "name": "Trang tải, tiêu đề đúng",
@@ -11,7 +11,7 @@
     },
     {
       "name": "Hero H1 + 2 CTA hiện",
-      "pass": true,
+      "pass": false,
       "detail": ""
     },
     {
@@ -57,7 +57,7 @@
     {
       "name": "Header lên 1/5 sau Mục 01",
       "pass": true,
-      "detail": "SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành 02 KHÁM PHÁ Đi tới chặng Khám phá 03 HÀNH"
+      "detail": "SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành 02 KHÁM PHÁ Đi tới chặng Khám phá 03 BẢN "
     },
     {
       "name": "Timeline ghi các mốc đã xem (gồm mốc mặc định)",
@@ -122,32 +122,17 @@
     {
       "name": "Tổng kết ca hiện sau 5 đĩa",
       "pass": true,
-      "detail": "Tổng kết ca 5 đĩa · Thong thả ★★☆☆☆ 2/5 điểm · Kỷ lục mới đã ghi vào Sổ tay Bạn đã để lọt món gây dị ứng. Ngoài đời, đây là lỗi nguy hiểm tính mạng: luôn đọc dò"
+      "detail": "Tổng kết ca 5 đĩa · Thong thả ★★☆☆☆ 3/5 điểm · Kỷ lục mới đã ghi vào Sổ tay Bạn đã để lọt món gây dị ứng. Ngoài đời, đây là lỗi nguy hiểm tính mạng: luôn đọc dò"
     },
     {
       "name": "Điểm game nối về hồ sơ trang chính (5 đĩa)",
       "pass": true,
-      "detail": "banhchung,buncha,banhxeo,pho,banhmi"
+      "detail": "pho,bunbo,goicuon,caphe,buncha"
     },
     {
       "name": "Header lên 2/5 sau Mục 02 (timeline+môi trường+game)",
       "pass": true,
       "detail": "SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành ✓ KHÁM PHÁ Đi tới chặng Khám phá, đã hoàn"
-    },
-    {
-      "name": "Balo đạt 100% sau 12 kỹ năng",
-      "pass": true,
-      "detail": "100%"
-    },
-    {
-      "name": "Nút hoàn thành Mục 03 bật khi đủ 12",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "Header lên 3/5 sau Mục 03",
-      "pass": true,
-      "detail": ""
     },
     {
       "name": "Lọc Bằng cấp cao còn đúng 1 lộ trình",
@@ -166,6 +151,21 @@
     },
     {
       "name": "Sticky note đánh dấu đã đọc",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Header lên 3/5 sau Mục 03",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Balo đạt 100% sau 12 kỹ năng",
+      "pass": true,
+      "detail": "100%"
+    },
+    {
+      "name": "Nút hoàn thành Mục 04 bật khi đủ 12",
       "pass": true,
       "detail": ""
     },
@@ -192,10 +192,20 @@
     {
       "name": "Reload giữ nguyên 5/5 + banner hiện tên học sinh",
       "pass": true,
-      "detail": "{\"header\":\"SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành ✓ KHÁM PHÁ Đi tới chặng Khám phá, đã hoàn thành ✓ HÀNH TRANG Đi tới chặng Hành trang, đã hoàn thành ✓ BẢN ĐỒ T"
+      "detail": "{\"header\":\"SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành ✓ KHÁM PHÁ Đi tới chặng Khám phá, đã hoàn thành ✓ BẢN ĐỒ TƯƠNG LAI Đi tới chặng Bản đồ tương lai, đã hoàn thàn"
     },
     {
-      "name": "Poster A4 có #print-root đúng 1 vùng",
+      "name": "Chưa có tên -> hiện hộp nhập tên trước khi tạo chứng chỉ",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Nút tạo chứng chỉ bị khóa khi tên trống",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sau khi nhập tên -> mở được Poster A4",
       "pass": true,
       "detail": ""
     },
@@ -247,7 +257,7 @@
     {
       "name": "Mobile: chọn chặng chuyển tới trang Mục 03",
       "pass": true,
-      "detail": "/muc-03-hanh-trang"
+      "detail": "/muc-03-ban-do-tuong-lai"
     },
     {
       "name": "Mobile: chạm đáp án quiz chuyển câu",

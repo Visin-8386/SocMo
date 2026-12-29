@@ -8,29 +8,32 @@
 <title>Trạm Kiểm Duyệt Cửa Bếp — The Pass</title>
 <style>
 :root{
-  --bg:#F3EDE2; --panel:#FAF7F2; --paper:#FAF7F2; --linen:#F3EDE2;
-  --ink:#1C1917; --muted:#57534E; --faint:#6B6156;
-  --line:#E6DDD0; --line-dark:#44403C; --control:#8A7F72;
-  --accent:#C2410C; --accent-deep:#9A3412; --accent-dark:#FB923C;
-  --herb:#3F6212; --herb-deep:#365314; --herb-dark:#A3B875;
-  --honey:#B45309; --honey-deep:#92400E; --honey-dark:#F59E0B;
-  --parchment:#D6CFC5;
-  --serif:'Lora',Georgia,'Times New Roman',serif;
+  /* Sky Islands — đồng bộ với toàn bộ website */
+  --bg:#DFF2FF; --panel:#F4FBFF; --paper:#F4FBFF; --linen:#DFF2FF;
+  --ink:#143C5E; --muted:#446B87; --faint:#446E91;
+  --line:#C8E3F5; --line-dark:#3A668A; --control:#527B9C;
+  --accent:#A94405; --accent-deep:#8C3704; --accent-dark:#FFB84D;
+  --herb:#256B28; --herb-deep:#1E561F; --herb-dark:#8FD07A;
+  --honey:#9A5306; --honey-deep:#7A4104; --honey-dark:#F7B733;
+  --parchment:#C2DCEF;
+  --serif:'Viaoda Libre',Georgia,'Times New Roman',serif;
   --sans:'Be Vietnam Pro',system-ui,'Segoe UI',sans-serif;
-  --mono:'JetBrains Mono','Be Vietnam Pro',ui-monospace,monospace;
+  --mono:'Xanh Mono','Be Vietnam Pro',ui-monospace,monospace;
 }
 *{box-sizing:border-box}
 html{scrollbar-gutter:stable}
 body{
   margin:0;background-color:var(--bg);color:var(--ink);
-  background-image:radial-gradient(circle,rgba(28,25,23,.055) 1px,transparent 1.2px);
+  background-image:
+    radial-gradient(60% 40% at 85% 4%, rgba(255,246,205,.85) 0%, rgba(255,246,205,0) 70%),
+    radial-gradient(circle,rgba(20,92,142,.08) 1px,transparent 1.2px);
   background-size:20px 20px;
   font-family:var(--sans);font-size:16px;line-height:1.55;
   -webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility;
 }
 ::selection{background:var(--accent);color:var(--paper)}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:2px solid var(--accent-deep);outline-offset:2px;box-shadow:0 0 0 5px rgba(251,146,60,.35)}
+button:focus-visible{outline:2px solid var(--accent-deep);outline-offset:2px;box-shadow:0 0 0 5px rgba(255,184,77,.4)}
 button:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 30px}

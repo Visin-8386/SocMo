@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, JetBrains_Mono, Lora } from "next/font/google";
+import { Be_Vietnam_Pro, Viaoda_Libre, Xanh_Mono } from "next/font/google";
 import type { PropsWithChildren } from "react";
 import { OpeningCurtain } from "@/components/ui/OpeningCurtain";
 import { Providers } from "@/components/Providers";
@@ -13,10 +13,13 @@ import "./globals.css";
  */
 const CURTAIN_SCRIPT = `(function(){try{if(window.sessionStorage.getItem('viet-nen-uoc-mo:curtain-seen:v1')==='1'){document.documentElement.classList.add('curtain-seen');}else{window.sessionStorage.setItem('viet-nen-uoc-mo:curtain-seen:v1','1');}}catch(e){}})();`;
 
-const lora = Lora({
+// Bộ ba phông thuần Việt (đều do nhà thiết kế Việt Nam tạo, có đủ dấu tiếng Việt):
+// - Viaoda Libre (Gydient, ViệtAnh Nguyễn) — tiêu đề serif
+// - Be Vietnam Pro (Lâm Bảo, Tony Le, ViệtAnh Nguyễn) — nội dung
+// - Xanh Mono (Yellow Type, Lâm Bảo, Duy Dao) — nhãn nhỏ / số liệu
+const viaodaLibre = Viaoda_Libre({
   subsets: ["vietnamese", "latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+  weight: "400",
   display: "swap",
   variable: "--font-display",
 });
@@ -28,9 +31,10 @@ const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-sans",
 });
 
-const jetBrainsMono = JetBrains_Mono({
+const xanhMono = Xanh_Mono({
   subsets: ["vietnamese", "latin"],
-  weight: ["400", "500"],
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
   variable: "--font-mono",
 });
@@ -88,7 +92,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`${lora.variable} ${beVietnamPro.variable} ${jetBrainsMono.variable}`}
+      className={`${viaodaLibre.variable} ${beVietnamPro.variable} ${xanhMono.variable}`}
     >
       <body className="bg-paper font-sans text-ink antialiased">
         <script dangerouslySetInnerHTML={{ __html: CURTAIN_SCRIPT }} />

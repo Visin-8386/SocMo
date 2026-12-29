@@ -60,21 +60,21 @@ export function buildPosterLines(
   }
   const line2 = line2Parts.length > 0 ? line2Parts.join(" · ") : fallback(chapter(1)?.no ?? "02");
 
-  // Mục 03
-  const percent = skillReadinessPercent(blueprint, state.skills);
-  const priorities = getPrioritySkills(blueprint, state.skills);
-  const line3 =
-    priorities.length > 0
-      ? `Sẵn sàng ${percent}% · Ưu tiên rèn trước: ${priorities.map((p) => p.label).join(", ")}`
-      : fallback(chapter(2)?.no ?? "03");
-
-  // Mục 04
+  // Mục 03 (bản đồ tương lai — đứng trước hành trang)
   const route = blueprint.routes.find((r) => r.id === state.routeId);
   const ladder = blueprint.ladder.find((l) => l.id === state.ladderId);
-  const line4Parts: string[] = [];
-  if (route) line4Parts.push(route.title);
-  if (ladder) line4Parts.push(`Bậc thang hướng tới: ${ladder.title}`);
-  const line4 = line4Parts.length > 0 ? line4Parts.join(" · ") : fallback(chapter(3)?.no ?? "04");
+  const line3Parts: string[] = [];
+  if (route) line3Parts.push(route.title);
+  if (ladder) line3Parts.push(`Bậc thang hướng tới: ${ladder.title}`);
+  const line3 = line3Parts.length > 0 ? line3Parts.join(" · ") : fallback(chapter(2)?.no ?? "03");
+
+  // Mục 04 (hành trang)
+  const percent = skillReadinessPercent(blueprint, state.skills);
+  const priorities = getPrioritySkills(blueprint, state.skills);
+  const line4 =
+    priorities.length > 0
+      ? `Sẵn sàng ${percent}% · Ưu tiên rèn trước: ${priorities.map((p) => p.label).join(", ")}`
+      : fallback(chapter(3)?.no ?? "04");
 
   // Mục 05
   const sevenDone = blueprint.sevenDays.filter((t) => state.sevenDays[t.id]?.done).length;
@@ -85,6 +85,7 @@ export function buildPosterLines(
   if (sevenDone > 0) line5Parts.push(`Thử thách 7 ngày: ${sevenDone}/${blueprint.sevenDays.length} ngày`);
   const line5 = line5Parts.length > 0 ? line5Parts.join(" · ") : fallback(chapter(4)?.no ?? "05");
 
+  // Thứ tự dòng bám đúng thứ tự chặng trong blueprint (03 bản đồ, 04 hành trang).
   const values = [line1, line2, line3, line4, line5];
   return blueprint.chapters.map((c, i) => ({
     no: c.no,

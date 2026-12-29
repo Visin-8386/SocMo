@@ -4,7 +4,7 @@ import { ScrollCinema } from "@/components/demo/ScrollCinema";
 export const metadata: Metadata = {
   title: "Demo · Một chuyến đi qua căn bếp — Việt Nên Ước Mơ",
   description:
-    "Demo hiệu ứng cuộn điện ảnh: cuộn chuột để lướt xuyên một nhà bếp thật — từ quầy bar, dãy bếp nóng tới cánh tủ dán giấy ghi chú. Có bản đọc tĩnh cho mọi thiết bị.",
+    "Demo hiệu ứng cuộn điện ảnh: cuộn chuột để đi qua một nhà bếp thật, từ quầy ra món tới tủ dán giấy ghi hạn. Có bản đọc tĩnh cho mọi thiết bị.",
   robots: { index: false, follow: true },
 };
 

@@ -76,6 +76,8 @@ async function main() {
   if (!exe) { console.error("Không thấy Chrome/Edge hệ thống."); process.exit(2); }
   await mkdir(SHOT_DIR, { recursive: true });
   const { server, url } = await startServer();
+  // Trang chủ "/" là phim cuộn; bản đồ/hành trình với Header & 5 chặng nằm ở /hanh-trinh.
+  const journeyUrl = url + "hanh-trinh";
   const browser = await chromium.launch({ executablePath: exe, headless: true });
 
   try {
@@ -87,9 +89,9 @@ async function main() {
     page.on("response", (r) => { if (r.status() >= 400) consoleErrors.push(`HTTP ${r.status()} ${r.url()}`); });
     page.on("pageerror", (e) => consoleErrors.push(String(e).slice(0, 200)));
 
-    await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+    await page.goto(journeyUrl, { waitUntil: "networkidle", timeout: 60000 });
     await page.waitForTimeout(1500);
-    check("Trang tải, tiêu đề đúng", (await page.title()).includes("Viết nên ước mơ"));
+    check("Trang tải, tiêu đề đúng", /Việt Nên Ước Mơ|Viết nên ước mơ/i.test(await page.title()));
     check("Hero H1 + 2 CTA hiện", await page.getByRole("link", { name: "Bắt đầu hành trình" }).isVisible() && await page.getByRole("link", { name: /Xem bản đồ 5 chặng/ }).isVisible());
     // Bản đồ 5 chặng ở trang chủ: đủ 5 thẻ link tới 5 trang riêng
     const mapCards = await page.locator("#ban-do a[href^='/muc-']").count();
@@ -327,56 +329,57 @@ async function main() {
     const headerAfter2 = await page.locator("header").first().innerText();
     check("Header lên 2/5 sau Mục 02 (timeline+môi trường+game)", /SỔ TAY\s*2\/5/.test(headerAfter2), headerAfter2.replace(/\s+/g, " ").slice(0, 120));
 
-    // Mục 03: 12 kỹ năng + xác nhận (trang riêng)
-    await page.goto(url + "muc-03-hanh-trang", { waitUntil: "networkidle", timeout: 60000 });
+    // Mục 03: bản đồ tương lai (đứng trước hành trang)
+    await page.goto(url + "muc-03-ban-do-tuong-lai", { waitUntil: "networkidle", timeout: 60000 });
     await page.waitForTimeout(1200);
-    await shot(page, "06-backpack");
-    for (const tabName of ["Nền tảng", "Chuyên môn", "Kỹ năng mềm"]) {
-      await page.getByRole("tab", { name: new RegExp(tabName) }).click();
-      await page.waitForTimeout(650);
-      const pills = page.locator("#muc-03 button", { hasText: "Khá tự tin" });
-      const n = await pills.count();
-      for (let i = 0; i < n; i++) { await pills.nth(i).click(); await page.waitForTimeout(110); }
-      await page.waitForTimeout(350);
-    }
-    const readiness = await page.locator("#muc-03").innerText();
-    check("Balo đạt 100% sau 12 kỹ năng", /100%/.test(readiness), readiness.match(/\d+%/)?.[0]);
-    const confirm3 = page.getByRole("button", { name: /Hoàn thành Mục 03/ });
-    check("Nút hoàn thành Mục 03 bật khi đủ 12", await confirm3.isEnabled());
-    await confirm3.click();
-    await page.waitForTimeout(1200);
-    check("Header lên 3/5 sau Mục 03", /SỔ TAY\s*3\/5/.test(await page.locator("header").first().innerText()));
-
-    // Mục 04: lọc + chọn lộ trình + bậc thang + ghi chú
-    await page.locator("#muc-04").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(600);
-    await page.locator("#muc-04 button", { hasText: "Bằng cấp cao" }).first().click();
+    await shot(page, "06-future-map");
+    await page.locator("#muc-03 button", { hasText: "Bằng cấp cao" }).first().click();
     await page.waitForTimeout(800);
-    const visibleRoutes = await page.locator("#muc-04 button", { hasText: "Chọn lối đi này" }).count();
+    const visibleRoutes = await page.locator("#muc-03 button", { hasText: "Chọn lối đi này" }).count();
     check("Lọc Bằng cấp cao còn đúng 1 lộ trình", visibleRoutes === 1, String(visibleRoutes));
-    const chooseBtn = page.locator("#muc-04 button", { hasText: "Chọn lối đi này" }).first();
+    const chooseBtn = page.locator("#muc-03 button", { hasText: "Chọn lối đi này" }).first();
     await chooseBtn.scrollIntoViewIfNeeded();
     await chooseBtn.click();
     await page.waitForTimeout(500);
-    const selectedBadge = await page.locator("#muc-04", { hasText: "Đã chọn" }).isVisible().catch(() => false);
+    const selectedBadge = await page.locator("#muc-03", { hasText: "Đã chọn" }).isVisible().catch(() => false);
     check("Chọn lộ trình hiện nhãn Đã chọn", selectedBadge);
-    const ladderBtn = page.locator("#muc-04 button", { hasText: "Đầu bếp độc lập" }).first();
+    const ladderBtn = page.locator("#muc-03 button", { hasText: "Đầu bếp độc lập" }).first();
     await ladderBtn.click();
     await page.waitForTimeout(600);
-    const ladderDetail = await page.locator("#muc-04").innerText();
+    const ladderDetail = await page.locator("#muc-03").innerText();
     check("Bậc thang hiện chi tiết vai trò", /Đầu bếp phụ trách quầy/.test(ladderDetail));
-    const noteBtn = page.locator("#muc-04 button", { hasText: "Đánh dấu đã đọc" }).first();
+    const noteBtn = page.locator("#muc-03 button", { hasText: "Đánh dấu đã đọc" }).first();
     await noteBtn.click();
     await page.waitForTimeout(400);
     // Sau khi bấm, nhãn nút đổi thành "Đã nghiền ngẫm xong" — kiểm tra theo DOM thay vì locator cũ.
     const notePressed = await page.evaluate(() =>
-      [...document.querySelectorAll("#muc-04 button")].some(
+      [...document.querySelectorAll("#muc-03 button")].some(
         (b) => b.getAttribute("aria-pressed") === "true" && (b.textContent || "").includes("Đã nghiền ngẫm"),
       ),
     );
     check("Sticky note đánh dấu đã đọc", notePressed);
-    check("Header lên 4/5 sau Mục 04", /SỔ TAY\s*4\/5/.test(await page.locator("header").first().innerText()));
+    check("Header lên 3/5 sau Mục 03", /SỔ TAY\s*3\/5/.test(await page.locator("header").first().innerText()));
     await shot(page, "07-future-map");
+
+    // Mục 04: 12 kỹ năng + xác nhận (trang riêng)
+    await page.goto(url + "muc-04-hanh-trang", { waitUntil: "networkidle", timeout: 60000 });
+    await page.waitForTimeout(1200);
+    await shot(page, "07b-backpack");
+    for (const tabName of ["Nền tảng", "Chuyên môn", "Kỹ năng mềm"]) {
+      await page.getByRole("tab", { name: new RegExp(tabName) }).click();
+      await page.waitForTimeout(650);
+      const pills = page.locator("#muc-04 button", { hasText: "Khá tự tin" });
+      const n = await pills.count();
+      for (let i = 0; i < n; i++) { await pills.nth(i).click(); await page.waitForTimeout(110); }
+      await page.waitForTimeout(350);
+    }
+    const readiness = await page.locator("#muc-04").innerText();
+    check("Balo đạt 100% sau 12 kỹ năng", /100%/.test(readiness), readiness.match(/\d+%/)?.[0]);
+    const confirm4 = page.getByRole("button", { name: /Hoàn thành Mục 04/ });
+    check("Nút hoàn thành Mục 04 bật khi đủ 12", await confirm4.isEnabled());
+    await confirm4.click();
+    await page.waitForTimeout(1200);
+    check("Header lên 4/5 sau Mục 04", /SỔ TAY\s*4\/5/.test(await page.locator("header").first().innerText()));
 
     // Mục 05: ngày 02 + ghi chú + đóng dấu + hẹn giờ (trang riêng)
     await page.goto(url + "muc-05-hanh-dong", { waitUntil: "networkidle", timeout: 60000 });
@@ -421,12 +424,20 @@ async function main() {
     }));
     check("Reload giữ nguyên 5/5 + banner hiện tên học sinh", /SỔ TAY\s*5\/5/.test(afterReload.header || "") && afterReload.banner && afterReload.quizStored === 8, JSON.stringify(afterReload).slice(0, 200));
 
-    // Poster: A4 + PNG tải xuống
+    // Poster: bắt nhập tên học sinh rồi mới tạo chứng chỉ; A4 + PNG tải xuống
     await page.locator("#muc-05").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
+    await page.locator("#plan-nameClass").fill("");
     await page.getByRole("button", { name: /TẠO HỒ SƠ ƯỚC MƠ/ }).click();
+    await page.waitForTimeout(500);
+    const nameDialog = page.getByRole("dialog", { name: /Em tên gì/ });
+    check("Chưa có tên -> hiện hộp nhập tên trước khi tạo chứng chỉ", await nameDialog.isVisible());
+    const submitName = page.getByRole("button", { name: /Lưu tên & tạo chứng chỉ/ });
+    check("Nút tạo chứng chỉ bị khóa khi tên trống", await submitName.isDisabled());
+    await page.locator("#certificate-student-name").fill("An · 9A2");
+    await submitName.click();
     await page.waitForTimeout(1400);
-    check("Poster A4 có #print-root đúng 1 vùng", (await page.locator("#print-root").count()) === 1);
+    check("Sau khi nhập tên -> mở được Poster A4", (await page.locator("#print-root").count()) === 1);
     await shot(page, "09-poster-a4");
     await page.getByRole("tab", { name: /9:16/ }).click();
     await page.waitForTimeout(600);
@@ -471,7 +482,7 @@ async function main() {
     const mp = await mob.newPage();
     const mobErrors = [];
     mp.on("pageerror", (e) => mobErrors.push(String(e).slice(0, 160)));
-    await mp.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+    await mp.goto(journeyUrl, { waitUntil: "networkidle", timeout: 60000 });
     await mp.waitForTimeout(1500);
     const menuBtn = mp.locator('button[aria-haspopup="true"]');
     const menuVisible = await menuBtn.isVisible().catch(() => false);
@@ -481,10 +492,10 @@ async function main() {
       await mp.waitForTimeout(600);
       const menuItems = await mp.locator('[role="menuitem"]').count();
       check("Mobile: mở danh sách 5 chặng", menuItems === 5, String(menuItems));
-      await mp.locator('[role="menuitem"]', { hasText: "Hành trang" }).tap();
+      await mp.locator('[role="menuitem"]', { hasText: "Bản đồ tương lai" }).tap();
       await mp.waitForTimeout(1600);
       const pathNow = await mp.evaluate(() => window.location.pathname);
-      check("Mobile: chọn chặng chuyển tới trang Mục 03", pathNow.includes("muc-03-hanh-trang"), pathNow);
+      check("Mobile: chọn chặng chuyển tới trang Mục 03", pathNow.includes("muc-03-ban-do-tuong-lai"), pathNow);
     }
     await mp.goto(url + "muc-01-hieu-minh", { waitUntil: "networkidle", timeout: 60000 });
     await mp.waitForTimeout(1200);
@@ -502,7 +513,7 @@ async function main() {
     /* ============ REDUCED MOTION ============ */
     const rm = await browser.newContext({ viewport: { width: 1024, height: 700 }, reducedMotion: "reduce" });
     const rp = await rm.newPage();
-    await rp.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+    await rp.goto(journeyUrl, { waitUntil: "networkidle", timeout: 60000 });
     await rp.waitForTimeout(1500);
     const curtainDisplay = await rp.evaluate(() => { const el = document.querySelector(".opening-curtain"); return el ? getComputedStyle(el).display : "none"; });
     check("Reduced-motion: màn mở đầu bị tắt ngay", curtainDisplay === "none", curtainDisplay);

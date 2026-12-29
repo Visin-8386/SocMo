@@ -15,8 +15,8 @@ export const chefBlueprint: CareerBlueprint = {
     kicker: "SỐ 01 · HƯỚNG NGHIỆP TƯƠNG TÁC",
     titleLines: ["Viết nên ước mơ —", "Hành trình trở thành", "đầu bếp."],
     titleAccentIndex: 2,
-    lead: "Không cần chờ đến khi tốt nghiệp mới bắt đầu. Hôm nay, bạn sẽ hiểu mình, bước vào một ca bếp thật, trang bị hành trang và vẽ bản đồ đi từ lớp 9 đến con đường của riêng bạn.",
-    imageCaption: "Một ca bếp vào giờ cao điểm — nơi mỗi đĩa ăn là kết quả của hàng chục động tác nhỏ, chính xác.",
+    lead: "Không cần đợi đến khi tốt nghiệp mới bắt đầu. Hôm nay bạn sẽ tìm hiểu mình, xem một ca bếp thật và tìm hướng đi từ lớp 9.",
+    imageCaption: "Giờ cao điểm trong bếp: món ra liên tục, mỗi đĩa đều phải qua nhiều công đoạn trước khi bưng ra.",
     imageCredit: "Minh họa biên tập · Hành trình Viết nên ước mơ",
   },
 
@@ -35,23 +35,23 @@ export const chefBlueprint: CareerBlueprint = {
       label: "Khám phá",
       anchor: "muc-02",
       route: "/muc-02-kham-pha",
-      description: "Bước vào một ca bếp thật: timeline một ngày, truyện tranh lật trang “Hộp mẫu biến mất”, bốn môi trường, phim ảnh với thực tế — và game Trạm Kiểm Duyệt Cửa Bếp (chơi để hoàn thành chặng).",
-    },
-    {
-      id: "chapter-3",
-      no: "03",
-      label: "Hành trang",
-      anchor: "muc-03",
-      route: "/muc-03-hanh-trang",
-      description: "Đánh giá mười hai kỹ năng nền của nghề trong balo ba ngăn, chọn hai kỹ năng rèn trước.",
+      description: "Xem một ca bếp thật qua timeline một ngày, truyện tranh “Hộp mẫu biến mất”, bốn môi trường làm việc, phim ảnh với thực tế, rồi chơi Trạm Kiểm Duyệt Cửa Bếp để hoàn thành chặng.",
     },
     {
       id: "chapter-4",
-      no: "04",
+      no: "03",
       label: "Bản đồ tương lai",
-      anchor: "muc-04",
-      route: "/muc-04-ban-do-tuong-lai",
+      anchor: "muc-03",
+      route: "/muc-03-ban-do-tuong-lai",
       description: "Chọn một trong ba lộ trình sau THCS, năm bậc thang sự nghiệp và cách nói chuyện với bố mẹ.",
+    },
+    {
+      id: "chapter-3",
+      no: "04",
+      label: "Hành trang",
+      anchor: "muc-04",
+      route: "/muc-04-hanh-trang",
+      description: "Đánh giá mười hai kỹ năng nền của nghề trong balo ba ngăn, chọn hai kỹ năng rèn trước.",
     },
     {
       id: "chapter-5",
@@ -75,7 +75,7 @@ export const chefBlueprint: CareerBlueprint = {
     passStamp: "CHO RA MÓN",
     returnStamp: "TRẢ LẠI BẾP",
     backpackLabel: "Balo đầu bếp",
-    skillsCompleteCta: "Hoàn thành Mục 03 & ghi vào hồ sơ",
+    skillsCompleteCta: "Hoàn thành Mục 04 & ghi vào hồ sơ",
     posterCta: "TẠO HỒ SƠ ƯỚC MƠ CỦA TÔI",
     quizDisclaimer:
       "Đây là gợi ý để khám phá bản thân, không phải bài đánh giá tâm lý hay kết luận về nghề của bạn.",
@@ -93,22 +93,22 @@ export const chefBlueprint: CareerBlueprint = {
     {
       id: "creator",
       title: "Bếp trưởng sáng tạo",
-      tagline: "Thích biến món quen thành trải nghiệm mới.",
+      tagline: "Thích nấu món quen theo cách mới.",
       description:
-        "Bạn nghĩ đầu tiên về vẻ ngoài và câu chuyện của món ăn. Một đĩa cơm quen thuộc qua tay bạn sẽ có thêm màu sắc, họa tiết và một tên gọi khiến người ta muốn chụp ảnh trước khi ăn.",
+        "Bạn để ý cách bày đĩa trước khi nếm. Món cơm quen cũng được bạn thêm màu sắc, sắp xếp lại cho đẹp và đặt tên mới.",
       icon: "sparkles",
-      brightSpot: "Ý tưởng trình bày món và khả năng kể câu chuyện bằng hình ảnh.",
-      toGrow: "Cần luyện thêm tính nhất quán: món đẹp một lần dễ, đẹp đều mỗi ngày mới khó.",
+      brightSpot: "Có ý tưởng bày món đẹp, hợp mắt.",
+      toGrow: "Cần luyện thêm để món lúc nào cũng bày gọn đẹp như nhau.",
       vector: { creativity: 3, taste: 1, pressure: 0.5, patience: 0.5, organization: 0 },
     },
     {
       id: "artisan",
       title: "Nghệ nhân hương vị",
-      tagline: "Hạnh phúc nằm trong một thìa nước dùng vừa miệng.",
+      tagline: "Nếm một lần là biết vị đã vừa chưa.",
       description:
-        "Bạn nhạy với mùi và vị hơn người thường. Chỉ cần nếm một lần, bạn biết món thiếu chua, thừa mặn hay cần thêm chút cay. Đây là tố chất của người làm món truyền thống và nghiên cứu công thức.",
+        "Bạn nhạy mùi và vị. Nếm một lần là biết món thiếu chua, thừa mặn hay cần thêm chút cay. Hợp với công việc giữ công thức truyền thống hoặc thử công thức mới.",
       icon: "chef",
-      brightSpot: "Cảm vị tinh tế và sự kiên nhẫn với từng công đoạn nhỏ.",
+      brightSpot: "Nếm vị chính xác, chịu khó chỉnh từng chút một.",
       toGrow: "Cần luyện thêm cách đo lường bằng số (gram, phút, độ) để vị ngon lặp lại được.",
       vector: { taste: 3, patience: 1, creativity: 0.5, organization: 0, pressure: 0 },
     },
@@ -117,21 +117,21 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Chỉ huy vận hành",
       tagline: "Bình tĩnh điều phối cả một ca bếp bận rộn.",
       description:
-        "Bạn nhìn thấy bức tranh toàn cảnh: món nào ra trước, ai làm việc gì, bàn nào đang chờ. Trong giờ cao điểm, người chỉ huy giữ cho mọi thứ chạy đúng nhịp mà vẫn thân thiện với đồng đội.",
+        "Bạn dễ nắm hết việc đang chạy: món nào ra trước, ai làm phần nào, bàn nào đang chờ. Giờ đông khách bạn vẫn chia việc rõ ràng và nói chuyện bình thường với đồng đội.",
       icon: "compass",
-      brightSpot: "Tổ chức công việc và giao tiếp rõ ràng dưới áp lực.",
-      toGrow: "Cần luyện thêm sự kiên nhẫn với người mới, để kỷ luật không thành cằn nhằn.",
+      brightSpot: "Chia việc gọn, nói rõ khi bận.",
+      toGrow: "Cần kiên nhẫn hơn với người mới, đừng chỉ muốn họ làm nhanh như mình.",
       vector: { organization: 3, pressure: 3, patience: 1, creativity: 0, taste: 0.5 },
     },
     {
       id: "keeper",
       title: "Người gìn giữ lửa ấm",
-      tagline: "Nấu ăn là cách bạn chăm sóc những người mình thương.",
+      tagline: "Thích nấu cho người thân ăn.",
       description:
-        "Bạn đến với nghề bếp bằng tình cảm: bữa cơm nhà ngon, nồi canh của bà, ổ bánh mì buổi sáng. Sức mạnh của bạn là sự bền bỉ và cảm giác ấm áp mà người ăn nhận được qua từng món.",
+        "Bạn thích nấu cho người thân: bữa cơm nhà, nồi canh của bà, ổ bánh mì buổi sáng. Bạn chịu khó và hay để ý khẩu vị của từng người.",
       icon: "heart",
-      brightSpot: "Sự tận tâm, chu đáo và khả năng tạo cảm giác được quan tâm.",
-      toGrow: "Cần luyện thêm kiến thức nền (vệ sinh, định lượng) để tình cảm đi cùng chuyên môn.",
+      brightSpot: "Chịu khó, để ý khẩu vị và cách ăn của từng người.",
+      toGrow: "Cần học thêm vệ sinh an toàn và định lượng để nấu ngon mà vẫn an toàn.",
       vector: { patience: 3, taste: 0.5, creativity: 1, organization: 1, pressure: 1 },
     },
   ],
@@ -140,7 +140,7 @@ export const chefBlueprint: CareerBlueprint = {
     {
       id: "q1",
       question: "Cuối tuần rảnh một buổi chiều, bạn chọn làm gì?",
-      context: "Chọn câu trả lời giống bạn nhất — không có đáp án sai.",
+      context: "Chọn câu giống bạn nhất. Không có đáp án sai.",
       options: [
         {
           id: "q1-a",
@@ -168,11 +168,11 @@ export const chefBlueprint: CareerBlueprint = {
     {
       id: "q2",
       question: "Món ăn nào khiến bạn nhớ nhất mỗi khi ngửi thấy mùi?",
-      context: "Mùi hương thường đánh thức ký ức của vị giác.",
+      context: "Chọn món mà chỉ cần ngửi mùi là bạn nhớ ra ngay.",
       options: [
         {
           id: "q2-a",
-          label: "Phở bò — mùi quế, hồi và nước dùng trong veo",
+          label: "Phở bò: mùi quế, hồi và nước dùng trong",
           hint: "Một món, nhiều lớp hương",
           scores: { taste: 3, patience: 2 },
           archetypeId: "artisan",
@@ -186,7 +186,7 @@ export const chefBlueprint: CareerBlueprint = {
         },
         {
           id: "q2-c",
-          label: "Bánh mì thịt nướng — vỏ giòn, nhân đầy đặn",
+          label: "Bánh mì thịt nướng: vỏ giòn, nhân đầy",
           hint: "Ăn vội buổi sáng trước khi tới lớp",
           scores: { patience: 2, creativity: 1, organization: 1 },
           archetypeId: "keeper",
@@ -359,8 +359,8 @@ export const chefBlueprint: CareerBlueprint = {
 
   strengths: [
     { id: "s-cook-home", label: "Hay nấu ăn ở nhà", description: "Đã từng vào bếp giúp việc nấu nướng, dù chỉ là việc nhỏ." },
-    { id: "s-steady-hands", label: "Khéo tay, tỉ mỉ", description: "Cắt rau, gói bánh, trang trí — làm chậm mà chắc." },
-    { id: "s-good-taste", label: "Nhớ vị tốt", description: "Ăn một món nhớ được vị của nó rất lâu, phân biệt được ngon – dở." },
+    { id: "s-steady-hands", label: "Khéo tay, tỉ mỉ", description: "Từng cắt rau, gói bánh, trang trí ở nhà." },
+    { id: "s-good-taste", label: "Nhớ vị tốt", description: "Ăn xong nhớ vị lâu, nếm ra món nào ngon, món nào còn lệch vị." },
     { id: "s-tidy", label: "Tổ chức ngăn nắp", description: "Bàn học, góc bếp gọn gàng; đồ đạc luôn có chỗ riêng." },
     { id: "s-calm", label: "Bình tĩnh khi gấp", description: "Càng có nhiều việc cùng lúc càng không rối, biết việc nào làm trước." },
     { id: "s-persistent", label: "Chịu học, kiên trì", description: "Học một kỹ năng mới đến nơi đến chốn, không bỏ ngang." },
@@ -373,7 +373,7 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Sơ chế & nhận hàng",
       summary: "Nhận rau thịt từ chợ đầu mối, kiểm tra độ tươi, cân đủ số lượng.",
       detail:
-        "Ca bếp bắt đầu trước khi khách đến rất lâu. Đầu bếp nhận nguyên liệu, kiểm tra từng loại: rau có dập không, thịt có đúng phần đã đặt không, sữa trứng còn hạn sử dụng không. Sau đó sơ chế theo kế hoạch của ngày — rửa, cắt, ướp — và cất trữ đúng ngăn nhiệt độ. Một ca bếp chạy êm thường bắt đầu từ khâu nhận hàng cẩn thận này.",
+        "Bếp mở cửa trước khi khách tới khá lâu. Đầu bếp nhận hàng, rồi kiểm tra từng loại: rau có dập không, thịt có đúng phần đã đặt không, sữa trứng còn hạn không. Sau đó rửa, cắt, ướp theo kế hoạch trong ngày và cất đúng ngăn nhiệt độ.",
       tags: ["Nhận hàng", "Kiểm tra chất lượng", "Sơ chế"],
     },
     {
@@ -382,7 +382,7 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Cao điểm trưa",
       summary: "Hàng chục đơn món cùng lúc, mỗi món chỉ có vài phút để ra lò.",
       detail:
-        "Từ 11 giờ đến 13 giờ là lúc đông nhất. Phiếu gọi món đổ về liên tục, mỗi bàn một nhịp riêng. Bếp trưởng đọc phiếu, chia việc cho từng vị trí: người lo món xào, người lo món nấu, người lo món lạnh. Sai một chi tiết nhỏ — quên ít hành, món ra chậm — cả dây chuyền đều cảm nhận được. Đây là lúc kỹ năng quản lý thời gian quan trọng nhất.",
+        "11 giờ đến 13 giờ là lúc đông nhất. Phiếu gọi món về liên tục. Bếp trưởng đọc phiếu và chia việc: người lo món xào, người lo món nấu, người lo món lạnh. Quên ít hành hay làm chậm một món là bàn khác cũng phải chờ, nên ai cũng phải biết món nào ra trước.",
       tags: ["Đọc phiếu món", "Phối hợp đội", "Tốc độ"],
     },
     {
@@ -391,7 +391,7 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Nghỉ giữa ca & kiểm kho",
       summary: "Ăn ca, dọn dẹp quầy, kiểm tra tồn kho cho ca tối.",
       detail:
-        "Sau giờ trưa, bếp chậm lại. Đội bếp ăn ca cùng nhau, vệ sinh toàn bộ quầy, giặt khăn, kiểm tra tủ lạnh và lên danh sách nguyên liệu cần bổ sung cho ca tối. Đây cũng là lúc đầu bếp học cách bảo quản thực phẩm an toàn: chín sống riêng, nhiệt độ tủ lạnh dưới 5°C, nguyên liệu cũ dùng trước nguyên liệu mới.",
+        "Sau giờ trưa, bếp chậm lại. Đội bếp ăn ca cùng nhau, vệ sinh quầy, giặt khăn, kiểm tra tủ lạnh và lên danh sách nguyên liệu cần bổ sung cho ca tối. Nhớ kiểm tra bảo quản: chín sống riêng, tủ lạnh dưới 5°C, nguyên liệu cũ dùng trước.",
       tags: ["Vệ sinh quầy", "Kiểm kho", "An toàn thực phẩm"],
     },
     {
@@ -400,7 +400,7 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Cao điểm tối",
       summary: "Ca tối thường đông và đa dạng hơn: gia đình, sinh nhật, hẹn hò.",
       detail:
-        "Ca tối có nhịp khác ca trưa: khách đến theo bàn, nhiều món đặc biệt theo yêu cầu riêng, có bàn cần trang trí sinh nhật. Đầu bếp vừa nấu vừa kiểm tra chất lượng từng đĩa trước khi ra món — đây là công đoạn gọi là \"soi cửa bếp\" (the pass): nhìn màu sắc, độ nóng, vệ sinh miệng đĩa. Một chiếc đĩa bị lỗi được trả lại bếp ngay, không tiếc công.",
+        "Ca tối khác ca trưa: khách đến theo bàn, có món đặt riêng, có bàn cần trang trí sinh nhật. Trước khi đưa đĩa ra, đầu bếp soi lại màu sắc, độ nóng và miệng đĩa. Công đoạn này gọi là \"soi cửa bếp\" (the pass). Đĩa nào lỗi thì trả lại bếp làm lại ngay.",
       tags: ["Kiểm tra thành phẩm", "Món đặc biệt", "Phục vụ bàn"],
     },
     {
@@ -409,7 +409,7 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Tổng vệ sinh & chốt bếp",
       summary: "Rửa chén nồi, khóa ga, chốt sổ nguyên liệu và ghi lại sự cố trong ca.",
       detail:
-        "Khi khách cuối cùng ra về, bếp mới thực sự xong việc. Toàn bộ dụng cụ được rửa và cất đúng chỗ, sàn được quét lau, ga được khóa, tủ lạnh được kiểm tra nhiệt độ lần cuối. Bếp trưởng ghi sổ: hôm nay món nào bán chạy, nguyên liệu nào sắp hết, có sự cố gì cần rút kinh nghiệm. Bếp sạch cuối ca là dấu hiệu của một đội bếp chuyên nghiệp.",
+        "Khi khách cuối cùng ra về, bếp mới xong việc. Dụng cụ được rửa và cất đúng chỗ, sàn được quét lau, ga được khóa, tủ lạnh được kiểm tra nhiệt độ lần cuối. Bếp trưởng ghi sổ: hôm nay món nào bán chạy, nguyên liệu nào sắp hết, có sự cố gì cần rút kinh nghiệm.",
       tags: ["Vệ sinh cuối ca", "Khóa bếp", "Ghi sổ"],
     },
   ],
@@ -420,16 +420,16 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Nhà hàng 5 sao",
       subtitle: "Kỷ luật cao, học hỏi nhanh",
       imageCaption: "Quầy bếp mở với hệ thống đèn soi đĩa của nhà hàng cao cấp.",
-      frontText: "Mỗi món ăn là một tác phẩm nhỏ: nguyên liệu chọn lọc, trình bày cầu kỳ, phục vụ chuẩn mực. Đây là nơi bạn học được tiêu chuẩn cao nhất của nghề.",
+      frontText: "Nguyên liệu được chọn kỹ, món bày cầu kỳ, mỗi khâu đều có quy định riêng. Làm ở đây bạn học được cách giữ chuẩn ở từng đĩa.",
       pros: ["Quy trình bài bản, học được từ đầu bếp giỏi", "Cơ hội làm việc ở nhiều quốc gia", "Thu nhập và lộ trình thăng tiến rõ ràng"],
       cons: ["Áp lực giờ cao điểm rất lớn", "Quy định khắt khe về đồng phục, tác phong", "Những ngày lễ Tết gần như không được nghỉ"],
     },
     {
       id: "env-bakery",
       title: "Tiệm bánh",
-      subtitle: "Ngọt ngào nhưng đúng miligam",
+      subtitle: "Cân từng gam, canh từng độ",
       imageCaption: "Quầy bánh với lò nướng và khay bánh vừa ra lò.",
-      frontText: "Làm bánh là sự kết hợp giữa nấu ăn và khoa học: cân từng gam bột, canh từng độ lò. Sản phẩm làm ra thơm ngon, nhưng không có chỗ cho sự tùy tiện.",
+      frontText: "Làm bánh cần cân từng gam bột, canh từng độ lò. Bánh thơm hay hỏng thường nằm ở mấy con số này.",
       pros: ["Sản phẩm đẹp, dễ chụp ảnh và chia sẻ", "Kỹ năng cân đo chính xác áp dụng được nhiều ngành", "Một số tiệm bánh có giờ làm linh hoạt hơn"],
       cons: ["Nhiều tiệm bắt đầu từ 4–5 giờ sáng", "Lỗi nhỏ về nhiệt độ hay tỉ lệ là hỏng cả mẻ", "Đứng lâu, môi trường nóng gần lò"],
     },
@@ -438,8 +438,8 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Bếp trường học",
       subtitle: "Nấu cho hàng trăm bạn nhỏ mỗi ngày",
       imageCaption: "Bếp ăn trường học với khay cơm được chia phần sẵn sàng.",
-      frontText: "Khách hàng là học sinh: cần ngon, đủ chất và tuyệt đối an toàn. Công việc lặp lại theo thực đơn tuần, đòi hỏi tính kiên nhẫn và trách nhiệm cao.",
-      pros: ["Giờ giấc ổn định theo lịch trường", "Môi trường quen thuộc với lứa tuổi học sinh", "Ý nghĩa nhân văn: nuôi dưỡng trẻ em mỗi ngày"],
+      frontText: "Nấu cho học sinh nên phải ngon, đủ chất và an toàn. Thực đơn lặp theo tuần, đòi hỏi chịu khó và cẩn thận mỗi ngày.",
+      pros: ["Giờ giấc ổn định theo lịch trường", "Môi trường quen thuộc với lứa tuổi học sinh", "Nấu cho trẻ em mỗi ngày"],
       cons: ["Số lượng suất ăn lớn, ít không gian sáng tạo món mới", "Tiêu chuẩn an toàn thực phẩm rất nghiêm", "Lương thường thấp hơn nhà hàng thương mại"],
     },
     {
@@ -447,7 +447,7 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Quán ăn nhỏ",
       subtitle: "Gần gũi, đa năng, học nghề nhanh",
       imageCaption: "Quầy quán ăn gia đình với nồi phở bốc khói nghi ngút.",
-      frontText: "Từ chủ quán đến phụ bếp đều làm mọi việc: sơ chế, nấu, bưng bê, tính tiền. Bạn học được toàn bộ nghề trong thời gian ngắn, nhưng cũng vất vả không kém.",
+      frontText: "Chủ quán đến phụ bếp đều làm đủ việc: sơ chế, nấu, bưng bê, tính tiền. Nhờ vậy lên nghề nhanh, nhưng việc cũng dồn hơn.",
       pros: ["Học được nhiều kỹ năng trong thời gian ngắn", "Dễ xin việc thực tập khi còn đi học", "Có thể mở quán riêng trong tương lai"],
       cons: ["Giờ làm dài, ít ngày nghỉ", "Trang thiết bị có thể chưa hiện đại", "Phải kiêm nhiều việc cùng lúc"],
     },
@@ -472,7 +472,7 @@ export const chefBlueprint: CareerBlueprint = {
     {
       id: "m4",
       claim: "Đứng bếp cả ngày thì khỏe, không cần rèn thể lực.",
-      reality: "Đầu bếp đứng 8–10 tiếng, bê nồi nặng, chịu nóng và lạnh luân phiên. Thể lực bền bỉ và tư thế lao động đúng là một phần của nghề, cần rèn luyện như vận động viên.",
+      reality: "Đầu bếp đứng 8–10 tiếng, bê nồi nặng, lúc thì gần bếp nóng, lúc vào tủ lạnh. Không rèn thể lực và tư thế đúng thì dễ mỏi, đau lưng.",
     },
     {
       id: "m5",
@@ -482,21 +482,21 @@ export const chefBlueprint: CareerBlueprint = {
     {
       id: "m6",
       claim: "Học nghề bếp thì chỉ quanh quẩn trong bếp.",
-      reality: "Từ bếp có nhiều hướng đi: quản lý nhà hàng, nghiên cứu công thức cho chuỗi cửa hàng, dạy nghề, sáng tạo nội dung ẩm thực, kinh doanh thực phẩm. Bếp là điểm bắt đầu, không phải điểm dừng duy nhất.",
+      reality: "Từ bếp có nhiều hướng đi: quản lý nhà hàng, nghiên cứu công thức cho chuỗi cửa hàng, dạy nghề, làm nội dung ẩm thực, kinh doanh thực phẩm.",
     },
   ],
 
   opportunities: [
-    "Nghề luôn cần người: con người cần ăn uống mỗi ngày, nhà hàng, trường học, bệnh viện và bếp ăn cơ quan đều cần đầu bếp có tay nghề.",
-    "Nhiều hướng đi từ một nghề gốc: bếp trưởng, thợ bánh, nghiên cứu công thức cho chuỗi cửa hàng, đào tạo nghề, quản lý nhà hàng hay sáng tạo nội dung ẩm thực.",
-    "Học theo hướng thực hành: kỹ năng bếp tiến bộ rõ rệt qua từng ca làm thật, người học được nhìn thấy kết quả ngay trong món ăn.",
+    "Mỗi ngày đều có người cần ăn: nhà hàng, trường học, bệnh viện và bếp cơ quan đều tuyển đầu bếp có tay nghề.",
+    "Từ một nghề gốc có nhiều hướng đi: bếp trưởng, thợ bánh, nghiên cứu công thức cho chuỗi cửa hàng, đào tạo nghề, quản lý nhà hàng hay làm nội dung ẩm thực.",
+    "Học bằng làm thật: qua từng ca bếp, tay nghề tiến lên và thấy ngay trong món mình nấu.",
     "Cơ hội mở rộng ra quốc tế: bằng cấp và kinh nghiệm bếp được nhiều chuỗi nhà hàng nước ngoài công nhận khi có tiếng Anh và tay nghề vững.",
   ],
 
   challenges: [
     "Đứng lâu, chịu nóng gần bếp và làm việc theo ca tối; những ngày lễ Tết, khi người khác nghỉ thì bếp lại đông khách nhất.",
     "Áp lực tốc độ trong giờ cao điểm: nhiều món cùng lúc, chỉ một phút chậm là cả bàn khách chờ đợi.",
-    "Kỷ luật vệ sinh và an toàn thực phẩm rất nghiêm: sai sót nhỏ về nhiệt độ hay tách sống – chín đều có hậu quả thật.",
+    "Kỷ luật vệ sinh và an toàn thực phẩm rất nghiêm: sai sót nhỏ về nhiệt độ hay để lẫn đồ sống và đồ chín đều có hậu quả thật.",
     "Thu nhập khởi điểm thường chưa cao và cạnh tranh việc làm ở phân khúc nhà hàng cao cấp khá lớn, đòi hỏi kiên trì tích lũy tay nghề.",
   ],
 
@@ -505,19 +505,19 @@ export const chefBlueprint: CareerBlueprint = {
       id: "group-foundation",
       title: "Kiến thức nền tảng",
       shortTitle: "Nền tảng",
-      description: "Những kiến thức học ở trường phổ thông, dùng trực tiếp trong bếp nếu biết cách nối chúng với nhau.",
+      description: "Kiến thức ở trường phổ thông, dùng được ngay trong bếp.",
     },
     {
       id: "group-craft",
       title: "Kỹ năng chuyên môn",
       shortTitle: "Chuyên môn",
-      description: "Tay nghề cốt lõi quyết định món ăn ra lò có ngon, an toàn và đúng chuẩn hay không.",
+      description: "Các kỹ năng để nấu món ngon, an toàn, đúng chuẩn.",
     },
     {
       id: "group-soft",
       title: "Kỹ năng mềm",
       shortTitle: "Kỹ năng mềm",
-      description: "Cách làm việc với người và với chính mình trong môi trường áp lực cao của ca bếp.",
+      description: "Cách làm việc với đồng đội và giữ mình bình tĩnh khi bếp bận.",
     },
   ],
 
@@ -525,14 +525,14 @@ export const chefBlueprint: CareerBlueprint = {
     { id: "sk-math-ratio", groupId: "group-foundation", label: "Toán tỉ lệ & định lượng", description: "Nhân công thức từ 2 người ăn lên 20 người ăn mà vị không đổi." },
     { id: "sk-food-science", groupId: "group-foundation", label: "Khoa học thực phẩm cơ bản", description: "Hiểu vì sao thịt chín ở nhiệt độ nào, rau vì sao đổi màu khi nấu quá tay." },
     { id: "sk-english-terms", groupId: "group-foundation", label: "Tiếng Anh thuật ngữ bếp", description: "Đọc được thực đơn, công thức và tên dụng cụ bằng tiếng Anh." },
-    { id: "sk-food-safety", groupId: "group-foundation", label: "An toàn vệ sinh thực phẩm", description: "Biết nguyên tắc chín – sống riêng, bảo quản lạnh và vệ sinh tay, quầy.", priority: 1 },
-    { id: "sk-knife", groupId: "group-craft", label: "Cầm dao & sơ chế an toàn", description: "Cắt thái nhanh, đều tay mà không đứt tay, đúng tư thế gập ngón.", priority: 2 },
+    { id: "sk-food-safety", groupId: "group-foundation", label: "An toàn vệ sinh thực phẩm", description: "Chia đồ chín và sống riêng, bảo quản lạnh, rửa tay và lau quầy.", priority: 1 },
+    { id: "sk-knife", groupId: "group-craft", label: "Cầm dao & sơ chế an toàn", description: "Cắt nhanh, đều và an toàn, biết gập ngón khi cầm dao.", priority: 2 },
     { id: "sk-fire-control", groupId: "group-craft", label: "Kiểm soát lửa & nhiệt độ", description: "Đọc được độ nóng của chảo, chỉnh lửa cho chín đều trong mà không cháy ngoài." },
-    { id: "sk-seasoning", groupId: "group-craft", label: "Nêm nếm & cân bằng vị", description: "Nếm và điều chỉnh mặn – chua – ngọt – cay theo trình tự hợp lý." },
+    { id: "sk-seasoning", groupId: "group-craft", label: "Nêm nếm & cân bằng vị", description: "Nếm rồi chỉnh mặn, chua, ngọt, cay cho vừa." },
     { id: "sk-mise-en-place", groupId: "group-craft", label: "Sắp xếp quầy mise en place", description: "Mọi nguyên liệu sẵn sàng trong tầm tay trước giờ cao điểm.", priority: 3 },
     { id: "sk-time-rush", groupId: "group-soft", label: "Quản lý thời gian ca cao điểm", description: "Biết món nào làm trước, món nào chờ, để mọi món ra cùng lúc còn nóng.", priority: 4 },
     { id: "sk-calm-pressure", groupId: "group-soft", label: "Giữ bình tĩnh dưới áp lực", description: "Phiếu món dồn dập vẫn làm đúng quy trình, không làm ẩu cho nhanh." },
-    { id: "sk-team-communicate", groupId: "group-soft", label: "Phối hợp & giao tiếp nhóm", description: "Báo cáo rõ ràng: \"Bàn 7, phở tái, ít hành\" — ngắn, đúng, không gây hiểu lầm." },
+    { id: "sk-team-communicate", groupId: "group-soft", label: "Phối hợp & giao tiếp nhóm", description: "Nói ngắn gọn, rõ ràng: \"Bàn 7, phở tái, ít hành\"." },
     { id: "sk-discipline", groupId: "group-soft", label: "Kỷ luật sạch sẽ & đúng giờ", description: "Đến sớm trước ca, quầy sạch cuối ca, đồng phục chỉnh tề mỗi ngày." },
   ],
 
@@ -546,7 +546,7 @@ export const chefBlueprint: CareerBlueprint = {
   routes: [
     {
       id: "route-vocational-secondary",
-      title: "Trung học nghề — vừa học văn hóa, vừa học nghề",
+      title: "Trung học nghề: vừa học văn hóa, vừa học nghề",
       filter: "early-work",
       duration: "3 năm, cùng cấp học với THPT",
       costLabel: "Cần trao đổi cụ thể với trường tại địa phương",
@@ -583,11 +583,11 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Sơ cấp nghề / Học nghề tại nơi làm việc",
       filter: "balanced",
       duration: "3 – 12 tháng khóa sơ cấp, tùy cơ sở",
-      costLabel: "Cân bằng — một số nơi vừa học vừa làm",
+      costLabel: "Cân bằng: một số nơi vừa học vừa làm",
       description:
         "Học các khóa sơ cấp ngắn hạn về bếp Việt, bếp Âu, bánh hoặc pha chế, kết hợp học nghề và tập nghề tại quán ăn, nhà hàng. Theo Bộ luật Lao động 2019, người học nghề, tập nghề để làm việc cho người sử dụng lao động phải từ đủ 14 tuổi; người dưới 18 tuổi bị giới hạn công việc được làm và giờ làm việc, đồng thời được khuyến khích tiếp tục học văn hóa.",
       pros: ["Thời gian ngắn, thử được nghề thật trước khi quyết định đường dài", "Vừa học vừa làm, giảm áp lực tài chính cho gia đình", "Dễ chuyển sang lộ trình khác khi đã có nền"],
-      watchOut: "Chứng chỉ sơ cấp có giá trị nhất định khi bắt đầu; hãy coi đây là bước thử và tích lũy, đồng thời vẫn duy trì việc học văn hóa.",
+      watchOut: "Chứng chỉ sơ cấp giúp bắt đầu làm sớm, nhưng vẫn nên tiếp tục học văn hóa.",
       sources: [
         {
           statement: "Người học nghề, tập nghề để làm việc cho người sử dụng lao động phải từ đủ 14 tuổi (Điều 61 Bộ luật Lao động 2019); người dưới 18 tuổi bị giới hạn công việc và giờ làm việc.",
@@ -613,7 +613,7 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Phụ bếp / Học việc",
       years: "1 – 3 năm đầu",
       role: "Phụ bếp",
-      description: "Làm quen với nhịp ca bếp thật: sơ chế, rửa rau, chuẩn bị nguyên liệu theo mise en place. Đây là giai đoạn học kỷ luật quầy, nhịp độ và cách nhận việc từ bếp trưởng. Việc làm phụ bếp/học việc chỉ bắt đầu khi đủ tuổi và đáp ứng các điều kiện lao động theo luật.",
+      description: "Làm quen với ca bếp thật: sơ chế, rửa rau, chuẩn bị nguyên liệu theo mise en place, nhận việc từ bếp trưởng. Phải đủ tuổi và đúng điều kiện lao động mới bắt đầu làm phụ bếp hoặc học việc.",
     },
     {
       id: "ladder-3",
@@ -629,7 +629,7 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Tổ trưởng / Bếp phó",
       years: "5 – 8 năm kinh nghiệm",
       role: "Tổ trưởng ca / Bếp phó",
-      description: "Chia việc cho đội, kiểm tra chất lượng thành phẩm ở cửa bếp, đào tạo người mới. Người ở nấc này vừa giỏi tay nghề, vừa giỏi điều phối con người.",
+      description: "Chia việc cho đội, soi món ở cửa bếp, hướng dẫn người mới. Ngoài tay nghề, còn phải biết sắp xếp công việc cho cả nhóm.",
     },
     {
       id: "ladder-5",
@@ -637,7 +637,7 @@ export const chefBlueprint: CareerBlueprint = {
       title: "Bếp trưởng",
       years: "8+ năm kinh nghiệm",
       role: "Bếp trưởng điều hành",
-      description: "Chịu trách nhiệm toàn bộ bếp: thực đơn, chi phí, tuyển dụng và đào tạo đội ngũ, tiêu chuẩn an toàn thực phẩm. Bếp trưởng giỏi là người biến một đội bếp thành một tập thể nhịp nhàng.",
+      description: "Chịu trách nhiệm toàn bộ bếp: thực đơn, chi phí, tuyển dụng, đào tạo và an toàn thực phẩm.",
     },
   ],
 
@@ -646,13 +646,13 @@ export const chefBlueprint: CareerBlueprint = {
       id: "note-1",
       title: "Chuẩn bị thông tin thật",
       tone: "honey",
-      body: "Trước khi nói chuyện, hãy tìm hiểu ba thông tin thật về nghề: một ngày làm việc của đầu bếp, các lộ trình học sau THCS, và mức lương khởi điểm. Bố mẹ tin những điều có thật, không tin những lời hứa suông.",
+      body: "Trước khi nói chuyện, hãy tìm hiểu ba việc thật: một ngày làm của đầu bếp, lộ trình học sau THCS và lương khởi điểm. Nói có số liệu thì bố mẹ dễ tin hơn.",
     },
     {
       id: "note-2",
       title: "Chứng minh bằng hành động",
       tone: "herb",
-      body: "Đừng chỉ nói \"con ước mơ làm đầu bếp\". Hãy nấu một bữa cơm cho cả nhà, dọn quầy sạch sẽ, và duy trì việc này vài tuần. Hành động đều đặn thuyết phục hơn mọi lời nói.",
+      body: "Đừng chỉ nói \"con ước mơ làm đầu bếp\". Hãy nấu một bữa cơm cho cả nhà, dọn quầy sạch, làm đều vài tuần rồi kể lại cho bố mẹ.",
     },
     {
       id: "note-3",
@@ -667,14 +667,14 @@ export const chefBlueprint: CareerBlueprint = {
       id: "d1",
       day: 1,
       title: "Quan sát một bữa cơm nhà",
-      body: "Ngồi xem người nấu trong gia đình làm một món, ghi lại thứ tự các bước: nguyên liệu chuẩn bị trước, món nào nấu trước, nêm nếm lúc nào. Không cần đụng tay hôm nay — chỉ quan sát và ghi chép như một đầu bếp thực thụ ghi sổ ca.",
+      body: "Ngồi xem người nấu trong gia đình làm một món, ghi lại thứ tự các bước: nguyên liệu chuẩn bị trước, món nào nấu trước, nêm nếm lúc nào. Hôm nay chưa cần nấu, chỉ xem và ghi lại.",
       minutes: 15,
     },
     {
       id: "d2",
       day: 2,
       title: "Rửa và sơ chế rau cùng người lớn",
-      body: "Cùng người lớn rửa rau, nhặt lá hỏng, ngâm nước muối loãng theo hướng dẫn. Học cách nhận biết rau tươi qua màu lá, độ giòn và mùi. Rửa tay sạch trước khi bắt đầu — quy tắc đầu tiên của mọi ca bếp.",
+      body: "Cùng người lớn rửa rau, nhặt lá hỏng, ngâm nước muối loãng theo hướng dẫn. Học cách nhận biết rau tươi qua màu lá, độ giòn và mùi. Rửa tay sạch trước khi bắt đầu.",
       minutes: 20,
       warning: "Dao cắt để người lớn phụ trách. Bạn chỉ dùng dao nhỏ khi có người lớn bên cạnh và đã được hướng dẫn cầm dao đúng cách.",
     },
@@ -689,14 +689,14 @@ export const chefBlueprint: CareerBlueprint = {
       id: "d4",
       day: 4,
       title: "Học toán định lượng qua công thức",
-      body: "Chọn một công thức cho 2 người ăn, tự tính sang 4 người và 6 người bằng phép nhân tỉ lệ. Ghi lại cách tính. Đây chính là bài toán tỉ lệ trong chương trình lớp 9, chỉ khác là được ăn kết quả.",
+      body: "Chọn một công thức cho 2 người ăn, tự tính sang 4 người và 6 người bằng phép nhân tỉ lệ. Ghi lại cách tính. Bài toán này giống phần tỉ lệ ở lớp 9, chỉ khác là tính xong có món để ăn.",
       minutes: 20,
     },
     {
       id: "d5",
       day: 5,
       title: "Dọn một quầy bếp nhỏ đúng chuẩn",
-      body: "Sắp xếp lại một góc quầy bếp hoặc bàn ăn theo nguyên tắc mise en place: nguyên liệu nhóm này để cạnh nhau, dụng cụ dùng trước đặt gần tay nhất. Chụp lại trước – sau nếu muốn, rồi tự đánh giá chỗ nào còn bất tiện.",
+      body: "Sắp xếp lại một góc quầy bếp hoặc bàn ăn theo nguyên tắc mise en place: nguyên liệu nhóm này để cạnh nhau, dụng cụ dùng trước đặt gần tay nhất. Chụp lại trước và sau nếu muốn, rồi tự đánh giá chỗ nào còn bất tiện.",
       minutes: 20,
     },
     {
@@ -711,7 +711,7 @@ export const chefBlueprint: CareerBlueprint = {
       id: "d7",
       day: 7,
       title: "Tổng kết tuần tập sự & trình bày với gia đình",
-      body: "Ngồi lại xem ghi chép 6 ngày: món nào làm tốt, kỹ thuật nào còn vụng. Chọn một món tâm đắc nhất để trình bày lại với gia đình trong bữa cơm chung. Đây là bước đầu tiên của \"bí kíp nói chuyện với bố mẹ\": chứng minh bằng hành động thật.",
+      body: "Xem lại ghi chép 6 ngày: món nào làm tốt, chỗ nào còn vụng. Chọn một món ưng ý nhất nấu lại cho cả nhà ăn, rồi kể cho bố mẹ nghe những gì mình đã làm được tuần này.",
       minutes: 30,
     },
   ],

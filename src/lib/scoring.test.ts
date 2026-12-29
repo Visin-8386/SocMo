@@ -143,7 +143,7 @@ describe("getChapterStatuses — định nghĩa hoàn thành X/5", () => {
     expect(full.find((c) => c.id === "chapter-2")?.done).toBe(true);
   });
 
-  it("Mục 03 cần đủ 12/12 kỹ năng VÀ đã bấm xác nhận", () => {
+  it("Mục 04 cần đủ 12/12 kỹ năng VÀ đã bấm xác nhận", () => {
     const base = createEmptyJourneyState();
     const skills: Record<string, SkillLevel> = {};
     for (const skill of chefBlueprint.skills) skills[skill.id] = 3;

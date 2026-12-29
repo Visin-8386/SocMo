@@ -285,7 +285,7 @@ export interface JourneyState {
   favoriteEnvironments: string[];
   kitchen: Record<string, KitchenResult>;
   skills: Record<string, SkillLevel>;
-  /** Đã bấm nút "Hoàn thành Mục 03" hay chưa (điều kiện hoàn thành Mục 03). */
+  /** Đã bấm nút "Hoàn thành Mục 04" hay chưa (điều kiện hoàn thành Mục 04). */
   skillsConfirmed: boolean;
   routeId: string | null;
   ladderId: string | null;
@@ -295,6 +295,12 @@ export interface JourneyState {
 }
 
 export const DEFAULT_PLAN_NAME = "Nhà khám phá Ẩm thực";
+
+/** Tên học sinh được coi là đã nhập thật (không phải tên mặc định của hồ sơ trống). */
+export function hasStudentName(nameClass: string): boolean {
+  const name = nameClass.trim();
+  return name.length > 0 && name !== DEFAULT_PLAN_NAME;
+}
 
 export function createEmptyJourneyState(): JourneyState {
   return {
@@ -311,7 +317,7 @@ export function createEmptyJourneyState(): JourneyState {
     notesRead: [],
     sevenDays: {},
     plan: {
-      nameClass: DEFAULT_PLAN_NAME,
+      nameClass: "",
       goal3Months: "",
       smallStep: "",
       shareWith: "",

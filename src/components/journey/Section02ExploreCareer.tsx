@@ -17,7 +17,7 @@ import {
 import type { EnvironmentCard } from "@/types/career";
 import { useJourney } from "@/components/layout/JourneyShell";
 import { EditorialImageSlot } from "@/components/ui/EditorialImageSlot";
-import { MaskReveal } from "@/components/ui/MaskReveal";
+import { IslandChapterBanner } from "./sky/IslandChapterBanner";
 import { useMediaFlags } from "@/hooks/useMediaFlags";
 import { sound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
@@ -230,33 +230,18 @@ export function Section02ExploreCareer() {
     : 0;
 
   return (
-    <section id="muc-02" data-perch data-perch-side="right" className="scroll-mt-20" aria-labelledby="muc-02-title">
-      {/* ---------- 2.1 Timeline espresso ---------- */}
+    <section id="muc-02" data-perch data-perch-side="right" className="sky-chapter island-theme-quan-an scroll-mt-20" aria-labelledby="muc-02-title">
+      <IslandChapterBanner
+        no="02"
+        kicker={`ĐẢO 02 · KHÁM PHÁ NGHỀ ${blueprint.careerName.toUpperCase()}`}
+        title="Một ngày trong bếp thật"
+        lead="Năm mốc giờ dưới đây là một ca làm việc thường gặp. Giờ giấc ở mỗi bếp khác nhau (quán nhỏ, nhà hàng, trường học), nhưng thứ tự công việc đại loại thế này."
+        theme="quan-an"
+        titleId="muc-02-title"
+      />
+      {/* ---------- 2.1 Timeline ---------- */}
       <div className="relative z-[2] bg-espresso text-paper">
         <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-[3%] top-5 select-none font-display text-[5.5rem] font-medium leading-none text-paper/[0.07] lg:text-[7.5rem]"
-          >
-            02
-          </span>
-          <header className="max-w-[76ch]">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-dark">
-              02 / Khám phá nghề {blueprint.careerName.toLowerCase()}
-            </p>
-            <h2
-              id="muc-02-title"
-              className="mt-4 font-display text-[clamp(1.9rem,5vw,3.2rem)] font-medium leading-[1.12] lg:leading-[1.08]"
-            >
-              <MaskReveal lines={["Một ngày", "trong bếp thật"]} accentIndex={1} accentClassName="text-accent-dark italic" inView />
-            </h2>
-            <p className="mt-4 max-w-[62ch] text-[15.5px] leading-[1.65] text-parchment sm:text-base">
-              Năm mốc giờ minh họa một ca làm việc điển hình. Giờ giấc thực tế khác nhau
-              theo từng bếp — quán nhỏ, nhà hàng hay trường học đều có nhịp riêng — nhưng
-              cấu trúc một ngày thường đi theo dòng chảy này.
-            </p>
-          </header>
-
           {/* Teaser mini-game: đưa Trạm Kiểm Duyệt ra đầu Mục 02 để người học thấy ngay có game */}
           <div className="mt-8 flex flex-col gap-5 rounded-3xl border border-accent-dark/60 bg-espresso-soft p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-4">
@@ -494,9 +479,9 @@ export function Section02ExploreCareer() {
               Hộp mẫu <span className="italic text-accent">biến mất</span>
             </h3>
             <p className="mt-3 text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
-              Một chuyện cười ngắn nối mốc 22:00 chốt bếp với 06:30 sáng hôm sau: ba hộp mẫu lưu
-              thức ăn phải giữ đủ 24 giờ — và một chiếc hộp chẳng cánh mà bay. Chạm để lật trang,
-              đọc xong em sẽ nhớ vì sao mẫu lưu phải nằm trong tủ mát 2–8°C.
+              Đêm đó, 22 giờ tan ca, Sóc Dẻ dặn ba hộp mẫu lưu phải để đủ 24 tiếng. Sáng hôm sau,
+              chỉ còn lại hai hộp. Bếp trưởng ngồi tỉnh bơ bảo “vẫn đang lưu” — em có tin không?
+              Mở truyện để tự tìm câu trả lời.
             </p>
           </header>
           <FlipbookComic />
@@ -688,7 +673,7 @@ export function Section02ExploreCareer() {
               ) : (
                 <>
                   <Gamepad2 className="h-4 w-4 text-accent-deep" strokeWidth={1.5} aria-hidden="true" />
-                  Chưa chơi — cần 1 ca để hoàn thành chặng 02
+                  Chưa chơi: cần 1 ca để hoàn thành chặng 02
                 </>
               )}
             </p>

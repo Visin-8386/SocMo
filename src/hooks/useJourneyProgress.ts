@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { JourneyState } from "@/types/career";
-import { createEmptyJourneyState } from "@/types/career";
+import { createEmptyJourneyState, hasStudentName } from "@/types/career";
 import { safeGetItem, safeRemoveItem, safeSetItem } from "@/lib/storage";
 
 export function journeyStorageKey(careerId: string): string {
@@ -29,7 +29,7 @@ export function hasMeaningfulProgress(state: JourneyState): boolean {
     plan.goal3Months.trim().length > 0 ||
     plan.smallStep.trim().length > 0 ||
     plan.shareWith.trim().length > 0 ||
-    (plan.nameClass.trim().length > 0 && plan.nameClass.trim() !== "Nhà khám phá Ẩm thực")
+    hasStudentName(plan.nameClass)
   );
 }
 

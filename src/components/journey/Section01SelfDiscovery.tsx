@@ -18,7 +18,7 @@ import { useRouter } from "next/navigation";
 import { useJourney } from "@/components/layout/JourneyShell";
 import { computeArchetype, computeRadarScores, isQuizComplete } from "@/lib/scoring";
 import { RadarChartSvg } from "./RadarChartSvg";
-import { MaskReveal } from "@/components/ui/MaskReveal";
+import { IslandChapterBanner } from "./sky/IslandChapterBanner";
 import { MascotSocMo } from "@/components/ui/MascotSocMo";
 import { sound } from "@/lib/sound";
 import { scrollToAnchor, cn } from "@/lib/utils";
@@ -108,31 +108,16 @@ export function Section01SelfDiscovery() {
   const ArchetypeIcon = archetype ? ARCHETYPE_ICONS[archetype.icon] : ChefHat;
 
   return (
-    <section id="muc-01" data-perch data-perch-side="right" className="scroll-mt-20 bg-linen" aria-labelledby="muc-01-title">
+    <section id="muc-01" data-perch data-perch-side="right" className="sky-chapter island-theme-anh-dao scroll-mt-20 bg-linen" aria-labelledby="muc-01-title">
+      <IslandChapterBanner
+        no="01"
+        kicker="ĐẢO 01 · HIỂU MÌNH"
+        title={`Bạn thuộc “hệ” ${blueprint.careerName.toLowerCase()} nào?`}
+        lead="Tám câu hỏi ngắn, chọn theo cảm giác đầu tiên. Xong rồi bạn sẽ thấy mình hợp với nhóm đầu bếp nào, kèm biểu đồ radar 5 tố chất."
+        theme="anh-dao"
+        titleId="muc-01-title"
+      />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-[3%] top-5 select-none font-display text-[5.5rem] font-medium leading-none text-ink/[0.05] lg:text-[7.5rem]"
-        >
-          01
-        </span>
-        {/* Đầu mục */}
-        <header className="max-w-[76ch]">
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
-            01 / Hiểu mình — Chọn nghề
-          </p>
-          <h2
-            id="muc-01-title"
-            className="mt-4 font-display text-[clamp(1.9rem,5vw,3.2rem)] font-medium leading-[1.12] text-ink lg:leading-[1.08]"
-          >
-            <MaskReveal lines={["Bạn thuộc “hệ”", `${blueprint.careerName.toLowerCase()} nào?`]} accentIndex={1} accentClassName="text-accent italic" inView />
-          </h2>
-          <p className="mt-4 max-w-[62ch] text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
-            Tám câu hỏi ngắn, chọn bằng trực giác đầu tiên. Kết quả cho bạn một hình mẫu
-            tính cách nghề nghiệp và bản đồ radar 5 tố chất — điểm khởi đầu để hiểu mình trước khi chọn đường.
-          </p>
-        </header>
-
         {/* Khung quiz / kết quả */}
         <div data-perch data-perch-side="left" className="mt-10">
           <AnimatePresence mode="wait">
@@ -218,7 +203,7 @@ export function Section01SelfDiscovery() {
                             className={cn(
                               "flex min-h-[64px] w-full items-center gap-3.5 rounded-2xl border bg-paper p-4 text-left transition-all active:scale-[0.99] sm:p-5",
                               isChosen
-                                ? "border-accent bg-[#FFF7ED] shadow-[0_0_0_1px_#C2410C]"
+                                ? "border-accent bg-[#FFF7ED] shadow-[0_0_0_1px_#A94405]"
                                 : "border-hairline [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent",
                             )}
                           >
@@ -337,7 +322,7 @@ export function Section01SelfDiscovery() {
                     ))}
                   </ul>
                   <p className="mt-4 text-[13px] leading-relaxed text-ink-muted">
-                    Radar không xếp loại bạn tốt hay kém. Đây là bức ảnh chụp hiện tại — nghề bếp là nơi các tố chất lớn dần theo năm tháng luyện tập.
+                    Biểu đồ này không xếp bạn giỏi hay kém, chỉ ghi lại mức hiện tại. Các tố chất sẽ tăng dần khi bạn tập luyện.
                   </p>
                 </article>
               </motion.div>
@@ -354,7 +339,7 @@ export function Section01SelfDiscovery() {
                 Những gì bạn đã có sẵn
               </h3>
               <p className="mt-2 text-[15px] leading-[1.65] text-ink-muted">
-                Chạm để chọn ít nhất 3 điểm mạnh đúng với mình nhất. Không sao nếu hôm nay bạn chưa có nhiều — danh sách này là để trung thực, không phải để tự ti.
+                Chọn ít nhất 3 điểm mạnh có thật ở bạn. Chưa có nhiều cũng không sao, cứ chọn đúng những gì mình từng làm được.
               </p>
             </div>
             <p
@@ -425,9 +410,9 @@ export function Section01SelfDiscovery() {
             </button>
             <p className="text-center text-[13px] text-ink-muted sm:text-right" aria-live="polite">
               {!quizComplete
-                ? "Hãy làm xong trắc nghiệm 8 câu ở trên trước — đó là điều kiện của Mục 01."
+                ? "Làm xong 8 câu trắc nghiệm ở trên trước đã."
                 : selectedStrengths >= 3
-                  ? "Tuyệt vời — sang Mục 02 để bước vào một ca bếp thật."
+                  ? "Xong rồi, sang Mục 02 để xem một ca bếp thật."
                   : `Còn thiếu ${3 - selectedStrengths} điểm mạnh nữa để hoàn thành Mục 01.`}
             </p>
           </div>

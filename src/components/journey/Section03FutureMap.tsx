@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { BadgeCheck, Check, Info } from "lucide-react";
 import type { RouteFilterId, StickyNote } from "@/types/career";
-import { MaskReveal } from "@/components/ui/MaskReveal";
+import { IslandChapterBanner } from "./sky/IslandChapterBanner";
 import { useJourney } from "@/components/layout/JourneyShell";
 import { sound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,7 @@ const NOTE_TAPE_TONES: Record<StickyNote["tone"], string> = {
   accent: "bg-accent/20",
 };
 
-export function Section04FutureMap() {
+export function Section03FutureMap() {
   const { blueprint, state, onSelectRoute, onSelectLadder, onToggleNote } = useJourney();
   const [filter, setFilter] = useState<RouteFilterId>("all");
   const ladderRef = useRef<HTMLDivElement | null>(null);
@@ -43,33 +43,19 @@ export function Section04FutureMap() {
     blueprint.ladder.find((step) => step.id === state.ladderId) ?? blueprint.ladder[0];
 
   return (
-    <section id="muc-04" data-perch data-perch-side="right" className="dot-grid scroll-mt-20 bg-linen text-ink" aria-labelledby="muc-04-title">
+    <section id="muc-03" data-perch data-perch-side="right" className="sky-chapter island-theme-sa-mac dot-grid scroll-mt-20 bg-linen text-ink" aria-labelledby="muc-03-title">
+      <IslandChapterBanner
+        no="03"
+        kicker="ĐẢO 03 · BẢN ĐỒ TƯƠNG LAI"
+        title="Vẽ bản đồ đi từ lớp 9"
+        lead="Ba lối đi thật sau THCS, năm bậc thang sự nghiệp và cách mở lời với bố mẹ. Mỗi người có điều kiện và sở thích khác nhau, nên không có một lối đi chung cho tất cả."
+        theme="sa-mac"
+        titleId="muc-03-title"
+      />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-[3%] top-5 select-none font-display text-[5.5rem] font-medium leading-none text-ink/[0.05] lg:text-[7.5rem]"
-        >
-          04
-        </span>
-        <header className="max-w-[76ch]">
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
-            04 / Vẽ bản đồ tương lai
-          </p>
-          <h2
-            id="muc-04-title"
-            className="mt-4 font-display text-[clamp(1.9rem,5vw,3.2rem)] font-medium leading-[1.12] lg:leading-[1.08]"
-          >
-            <MaskReveal lines={["Vẽ bản đồ", "đi từ lớp 9"]} accentIndex={1} accentClassName="text-accent italic" inView />
-          </h2>
-          <p className="mt-4 max-w-[62ch] text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
-            Ba lối đi thật sau THCS, năm bậc thang sự nghiệp và cách mở lời với bố mẹ.
-            Không có lối nào đúng cho tất cả — chỉ có lối hợp với hoàn cảnh và quyết tâm của riêng em.
-          </p>
-        </header>
-
-        {/* 4.1 Lộ trình */}
+        {/* 3.1 Lộ trình */}
         <h3 className="mt-12 font-display text-2xl font-medium">
-          4.1 <span className="italic text-accent">Ba lối đi</span> sau THCS
+          3.1 <span className="italic text-accent">Ba lối đi</span> sau THCS
         </h3>
 
         <div
@@ -204,9 +190,9 @@ export function Section04FutureMap() {
           </AnimatePresence>
         </div>
 
-        {/* 4.2 Bậc thang sự nghiệp */}
+        {/* 3.2 Bậc thang sự nghiệp */}
         <h3 className="mt-16 font-display text-2xl font-medium">
-          4.2 <span className="italic text-accent">Năm bậc thang</span> sự nghiệp
+          3.2 <span className="italic text-accent">Năm bậc thang</span> sự nghiệp
         </h3>
         <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink-muted">
           Chạm từng bậc để xem vai trò và khoảng thời gian ước tính. Đây là khung tham khảo
@@ -326,9 +312,9 @@ export function Section04FutureMap() {
           </AnimatePresence>
         </div>
 
-        {/* 4.3 Sticky notes */}
+        {/* 3.3 Sticky notes */}
         <h3 className="mt-16 font-display text-2xl font-medium">
-          4.3 Bí kíp nói chuyện với bố mẹ
+          3.3 Bí kíp nói chuyện với bố mẹ
         </h3>
         <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink-muted">
           Ba mẩu giấy nhớ dán trên tủ lạnh nhà mình. Đánh dấu đã đọc khi em đã nghiền ngẫm xong từng mẩu.

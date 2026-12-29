@@ -236,7 +236,6 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
           ref={iframeRef}
           title="Trạm Kiểm Duyệt Cửa Bếp — trò chơi soi lỗi món ăn trong Mục 02"
           src={THEPASS_URL}
-          sandbox="allow-scripts allow-same-origin"
           allow="fullscreen"
           loading="lazy"
           referrerPolicy="no-referrer"
