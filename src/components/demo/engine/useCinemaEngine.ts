@@ -82,6 +82,8 @@ interface Runtime {
   frameVel: number;
   drawnFrame: number;
   drawnKey: number;
+  /** Khung logic đang thực sự hiển thị trên canvas (kể cả fallback), dùng phát hiện nhảy khung lớn. */
+  shownFrame: number;
   raf: number;
   running: boolean;
   lastTs: number;
@@ -338,6 +340,7 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       frameVel: 0,
       drawnFrame: -1,
       drawnKey: -1,
+      shownFrame: -1,
       raf: 0,
       running: false,
       lastTs: 0,
@@ -411,7 +414,97 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
     const sourceCount = Math.ceil(FRAME_COUNT / sourceStep);
     const lastSource = sourceCount - 1;
 
-    const draw = () => {
+    interface Visual {
+      lo: CanvasImageSource;
+      hi?: CanvasImageSource;
+      frac?: number;
+      key: number;
+      /** Khung logic ghi ra data-frame (nhãn tiến độ). */
+      label: number;
+      /** Khung logic thực sự của ảnh nền (dùng cho fallback/khóa vẽ). */
+      drawnFrame: number;
+    }
+
+    // Chuyển cảnh mềm khi khung nhảy xa (mạng chậm / khung đích chưa về kịp): thay vì
+    // cắt cứng từ khung cũ sang khung mới (thấy rõ "giật" vài cái sau khi ngừng cuộn),
+    // chụp canvas hiện tại rồi hòa dần sang khung mới trong ~90–260 ms. Canvas phụ tạo
+    // lười, chỉ dùng khi thực sự có cú nhảy > 2 khung.
+    let fadeFrom: HTMLCanvasElement | null = null;
+    let fadeTo: HTMLCanvasElement | null = null;
+    let fadeFromCtx: CanvasRenderingContext2D | null = null;
+    let fadeToCtx: CanvasRenderingContext2D | null = null;
+    const ensureFadeCanvases = () => {
+      if (fadeFrom && fadeTo) return;
+      fadeFrom = document.createElement("canvas");
+      fadeFrom.width = dims.width;
+      fadeFrom.height = dims.height;
+      fadeTo = document.createElement("canvas");
+      fadeTo.width = dims.width;
+      fadeTo.height = dims.height;
+      try {
+        fadeFromCtx = fadeFrom.getContext("2d", { alpha: false });
+      } catch {
+        fadeFromCtx = null;
+      }
+      try {
+        fadeToCtx = fadeTo.getContext("2d", { alpha: false });
+      } catch {
+        fadeToCtx = null;
+      }
+    };
+    const fade = { active: false, t0: 0, dur: 0, key: -1, label: 0, drawnFrame: 0 };
+    const FADE_JUMP = 2;
+
+    const startFade = (v: Visual, ts: number): boolean => {
+      ensureFadeCanvases();
+      if (!fadeFromCtx || !fadeToCtx) return false;
+      try {
+        fadeFromCtx.globalAlpha = 1;
+        fadeFromCtx.drawImage(canvas, 0, 0, dims.width, dims.height);
+        fadeToCtx.globalAlpha = 1;
+        fadeToCtx.drawImage(v.lo, 0, 0, dims.width, dims.height);
+        if (v.hi) {
+          fadeToCtx.globalAlpha = Math.max(0, Math.min(1, v.frac ?? 0));
+          fadeToCtx.drawImage(v.hi, 0, 0, dims.width, dims.height);
+          fadeToCtx.globalAlpha = 1;
+        }
+      } catch {
+        fadeFromCtx.globalAlpha = 1;
+        fadeToCtx.globalAlpha = 1;
+        return false;
+      }
+      const base = fade.active ? fade.label : rt.shownFrame;
+      const jump = Math.max(1, Math.abs(v.label - base));
+      fade.active = true;
+      fade.t0 = ts;
+      fade.dur = Math.min(260, 90 + jump * 8);
+      fade.key = v.key;
+      fade.label = v.label;
+      fade.drawnFrame = v.drawnFrame;
+      return true;
+    };
+
+    const advanceFade = (ts: number): void => {
+      if (!fade.active || !fadeFrom || !fadeTo) return;
+      const p = fade.dur > 0 ? Math.min(1, Math.max(0, (ts - fade.t0) / fade.dur)) : 1;
+      if (p >= 1) {
+        if (!renderer.draw(fadeTo, 1)) return;
+        rt.drawnKey = fade.key;
+        rt.drawnFrame = fade.drawnFrame;
+        rt.shownFrame = fade.label;
+        canvas.dataset.frame = String(fade.label);
+        canvas.dataset.ready = "true";
+        fade.active = false;
+        return;
+      }
+      const eased = p * p * (3 - 2 * p);
+      if (!renderer.draw(fadeFrom, 1)) return;
+      renderer.draw(fadeTo, eased);
+      canvas.dataset.frame = String(fade.label);
+      canvas.dataset.ready = "true";
+    };
+
+    const draw = (ts: number) => {
       const fFloatLogical = progressToFrameFloat(rt.cur, FRAME_COUNT, CINEMA_SEGMENTS);
       const nearest = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(fFloatLogical)));
       const sf = lastSource > 0 ? (fFloatLogical * lastSource) / (FRAME_COUNT - 1) : 0;
@@ -424,7 +517,10 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       const predictedP = clamp01(rt.target + rt.targetVel * CINEMA_TUNING.lookaheadSec);
       store.setFocus(progressToFrame(predictedP, FRAME_COUNT, CINEMA_SEGMENTS));
       const resLo = store.resolve(lo);
-      if (!resLo) return;
+      if (!resLo) {
+        advanceFade(ts);
+        return;
+      }
 
       // Hòa khung phân số ở MỌI tốc độ (không còn cắt theo frameVel): mỗi nhịp vsync vẽ
       // chồng khung lo với khung kế tiếp theo alpha = frac, nên vị trí ảnh biến thiên liên tục
@@ -439,38 +535,55 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
         if (r && r.exact && r.frame === hiFrame) resHi = r;
       }
 
+      let visual: Visual;
       if (resHi && resHi.source !== resLo.source) {
-        const blendKey = lo * 10000 + Math.round(frac * 1000);
-        if (blendKey === rt.drawnKey) return;
-        if (!renderer.draw(resLo.source, 1)) return;
-        const hiOk = renderer.draw(resHi.source, frac);
-        rt.drawnKey = hiOk ? blendKey : lo * 10000;
-        rt.drawnFrame = lo;
-        canvas.dataset.frame = String(hiOk ? nearest : lo);
-        canvas.dataset.ready = "true";
+        visual = {
+          lo: resLo.source,
+          hi: resHi.source,
+          frac,
+          key: lo * 10000 + Math.round(frac * 1000),
+          label: nearest,
+          drawnFrame: lo,
+        };
+      } else if (exactLo) {
+        visual = { lo: resLo.source, key: lo * 10000, label: nearest, drawnFrame: lo };
+      } else {
+        // Fallback (chưa có đúng khung): vẽ khung gần nhất có thể, như trước.
+        if (!fade.active && resLo.frame === rt.drawnFrame && rt.drawnKey === resLo.frame * 10000) return;
+        visual = {
+          lo: resLo.source,
+          key: resLo.frame * 10000,
+          label: resLo.frame,
+          drawnFrame: resLo.frame,
+        };
+      }
+
+      if (fade.active && fadeFrom && fadeTo) {
+        // Có khung mới gần đích hơn hẳn giữa lúc đang hòa → chụp lại phần đang hiển thị
+        // và hòa tiếp tới khung mới, không cắt ngang.
+        if (Math.abs(visual.label - fade.label) > FADE_JUMP) startFade(visual, ts);
+        advanceFade(ts);
         return;
       }
 
-      if (exactLo) {
-        const singleKey = lo * 10000;
-        if (singleKey === rt.drawnKey) {
-          if (canvas.dataset.frame !== String(nearest)) canvas.dataset.frame = String(nearest);
-          return;
-        }
-        if (!renderer.draw(resLo.source, 1)) return;
-        rt.drawnKey = singleKey;
-        rt.drawnFrame = lo;
-        canvas.dataset.frame = String(nearest);
-        canvas.dataset.ready = "true";
+      if (rt.shownFrame >= 0 && Math.abs(visual.label - rt.shownFrame) > FADE_JUMP && startFade(visual, ts)) {
+        advanceFade(ts);
         return;
       }
 
-      // Fallback (chưa có đúng khung): vẽ khung gần nhất có thể, như trước.
-      if (resLo.frame === rt.drawnFrame && rt.drawnKey === resLo.frame * 10000) return;
-      if (!renderer.draw(resLo.source, 1)) return;
-      rt.drawnFrame = resLo.frame;
-      rt.drawnKey = resLo.frame * 10000;
-      canvas.dataset.frame = String(resLo.frame);
+      if (!renderer.draw(visual.lo, 1)) return;
+      if (visual.hi) {
+        const hiOk = renderer.draw(visual.hi, visual.frac ?? 0);
+        rt.drawnKey = hiOk ? visual.key : visual.drawnFrame * 10000;
+        rt.drawnFrame = visual.drawnFrame;
+        rt.shownFrame = hiOk ? visual.label : visual.drawnFrame;
+        canvas.dataset.frame = String(hiOk ? visual.label : visual.drawnFrame);
+      } else {
+        rt.drawnKey = visual.key;
+        rt.drawnFrame = visual.drawnFrame;
+        rt.shownFrame = visual.label;
+        canvas.dataset.frame = String(visual.label);
+      }
       canvas.dataset.ready = "true";
     };
 
@@ -541,8 +654,8 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
         rt.frameVel = 0;
       }
       apply(rt.cur);
-      draw();
-      if (rt.cur === rt.target && rt.vel === 0) {
+      draw(ts);
+      if (rt.cur === rt.target && rt.vel === 0 && !fade.active) {
         rt.running = false;
         return;
       }

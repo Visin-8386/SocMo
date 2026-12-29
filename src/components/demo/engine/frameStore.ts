@@ -438,6 +438,33 @@ export class CinemaFrameStore {
       if (d <= this.decodeAhead) this.tryDecode(frame + this.direction * d);
       if (d <= this.decodeBehind) this.tryDecode(frame - this.direction * d);
     }
+    // Mạng chậm: blob đã tải có thể tụt ra ngoài cửa sổ giải mã (ví dụ cuộn nhanh hơn
+    // tốc độ tải), khiến LRU toàn khung cũ và hình đứng rồi nhảy cóc khi khung mới về.
+    // Khi cửa sổ quanh vị trí hiện tại trống hoàn toàn, giải mã nốt khung đã tải gần nhất
+    // (mỗi lúc một khung) để hình bám sát vị trí cuộn nhất có thể.
+    if (this.creating.size > 0) return;
+    const lo = Math.max(0, frame - this.decodeBehind);
+    const hi = Math.min(this.total - 1, frame + this.decodeAhead);
+    for (let f = lo; f <= hi; f += 1) {
+      if (this.lru.has(f) || this.state[f] === STATE_LOADED || this.creating.has(f)) return;
+    }
+    let lruDist = Number.POSITIVE_INFINITY;
+    for (const key of this.lru.keys()) {
+      const dist = Math.abs(key - frame);
+      if (dist < lruDist) lruDist = dist;
+    }
+    let best = -1;
+    let bestDist = lruDist;
+    for (let f = 0; f < this.total; f += 1) {
+      if (this.state[f] !== STATE_LOADED || !this.blobs[f]) continue;
+      if (this.lru.has(f) || this.creating.has(f) || this.bitmapFailed.has(f)) continue;
+      const dist = Math.abs(f - frame);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = f;
+      }
+    }
+    if (best >= 0) this.tryDecode(best);
   }
 
   private tryDecode(frame: number): void {
