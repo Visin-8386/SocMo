@@ -9,6 +9,7 @@ interface IslandChapterBannerProps {
   title: string;
   lead: string;
   theme?: IslandTheme;
+  islandName?: string;
   titleId?: string;
 }
 
@@ -19,6 +20,7 @@ export function IslandChapterBanner({
   title,
   lead,
   theme,
+  islandName,
   titleId,
 }: IslandChapterBannerProps) {
   return (
@@ -30,6 +32,7 @@ export function IslandChapterBanner({
           <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
             <span className="island-banner-no">{no}</span>
             <span className="island-banner-kicker">{kicker}</span>
+            {islandName ? <span className="island-banner-name">🏝 {islandName}</span> : null}
           </div>
           <h1 id={titleId} className="island-banner-title">{title}</h1>
           <p className="island-banner-lead">{lead}</p>

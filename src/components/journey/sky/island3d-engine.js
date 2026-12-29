@@ -937,7 +937,7 @@ export function createIslandEngine() {
   controls.enableZoom = options.enableZoom !== false;
   controls.minDistance = 14;
   controls.maxDistance = 130;
-  controls.autoRotateSpeed = 0.55;
+  controls.autoRotateSpeed = options.spin ?? 0.55;
   controls.autoRotate = !reduced;
   controls.enableRotate = !coarse;
   canvas.style.touchAction = coarse ? "pan-y" : "none";
@@ -968,7 +968,8 @@ export function createIslandEngine() {
     const h = canvas.clientHeight || 450;
     const a = w / h;
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const d = Math.max(11.8 / t, (a < 0.8 ? 10.4 : 14.6) / (t * a)) + 4;
+    const zoom = options.zoom ?? 1;
+    const d = (Math.max(11.8 / t, (a < 0.8 ? 10.4 : 14.6) / (t * a)) + 4) * zoom;
     camera.position.set(0.16, 0.36, 0.92).normalize().multiplyScalar(d);
     controls.target.set(0, -0.9, 0);
     controls.update();

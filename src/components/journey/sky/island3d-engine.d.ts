@@ -5,6 +5,10 @@ export interface MountIslandOptions {
   enableZoom?: boolean;
   coarsePointer?: boolean;
   seed?: number;
+  /** Hệ số khoảng cách camera (< 1 = đảo to hơn, lấp đầy khung hơn). */
+  zoom?: number;
+  /** Tốc độ tự xoay (mặc định 0.55). */
+  spin?: number;
 }
 
 export interface IslandEngine {

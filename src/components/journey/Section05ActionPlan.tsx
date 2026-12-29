@@ -149,6 +149,7 @@ export function Section05ActionPlan() {
         title="Bảy ngày tập sự an toàn"
         lead="Xem xong bản đồ rồi, giờ thử làm vài việc thật. Bảy ngày tập sự nhỏ, an toàn; việc nào dùng dao hoặc lửa đều có người lớn bên cạnh. Làm ngày nào đóng dấu ngày đó."
         theme="keo-ngot"
+        islandName="Vương quốc kẹo ngọt"
         titleId="muc-05-title"
       />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
@@ -159,7 +160,7 @@ export function Section05ActionPlan() {
             <span className="text-ink-faint">/{blueprint.sevenDays.length} ngày</span>
           </p>
           <div
-            className="h-2 min-w-[160px] flex-1 overflow-hidden rounded-full bg-linen"
+            className="h-2 min-w-[160px] flex-1 overflow-hidden rounded-full bg-linen ring-1 ring-inset ring-hairline/80"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={blueprint.sevenDays.length}

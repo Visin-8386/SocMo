@@ -202,6 +202,7 @@ export function Section04SkillsBackpack() {
         title="Đóng gói hành trang của bạn"
         lead="Mười hai kỹ năng nền của nghề đầu bếp, chia vào ba ngăn. Đánh giá đúng mức của mình: chưa biết, đang tập hay đã làm được."
         theme="mua-thu"
+        islandName="Nông trại mùa thu"
         titleId="muc-04-title"
       />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">

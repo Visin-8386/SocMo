@@ -115,6 +115,7 @@ export function Section01SelfDiscovery() {
         title={`Bạn thuộc “hệ” ${blueprint.careerName.toLowerCase()} nào?`}
         lead="Tám câu hỏi ngắn, chọn theo cảm giác đầu tiên. Xong rồi bạn sẽ thấy mình hợp với nhóm đầu bếp nào, kèm biểu đồ radar 5 tố chất."
         theme="anh-dao"
+        islandName="Đền hoa anh đào"
         titleId="muc-01-title"
       />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">

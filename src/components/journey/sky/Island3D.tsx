@@ -9,6 +9,10 @@ interface Island3DProps {
   label?: string;
   className?: string;
   enableZoom?: boolean;
+  /** < 1 để camera lại gần, đảo to và nổi bật hơn. */
+  zoom?: number;
+  /** Tốc độ tự xoay (mặc định 0.55). */
+  spin?: number;
 }
 
 /**
@@ -20,50 +24,65 @@ export function Island3D({
   label,
   className = "",
   enableZoom = false,
+  zoom,
+  spin,
 }: Island3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const key = `${theme}|${enableZoom}|${zoom ?? ""}|${spin ?? ""}`;
+  const [paintedKey, setPaintedKey] = useState<string | null>(null);
+  const [failedKey, setFailedKey] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     let dispose: (() => void) | undefined;
+    let raf1 = 0;
+    let raf2 = 0;
 
     void import("./island3d-engine")
       .then(({ createIslandEngine }) => {
         if (cancelled || !canvasRef.current) return;
-        dispose = createIslandEngine().mountIsland(canvasRef.current, theme, { enableZoom });
-        setReady(true);
+        dispose = createIslandEngine().mountIsland(canvasRef.current, theme, { enableZoom, zoom, spin });
+        // Chờ hai khung hình để engine kịp vẽ frame WebGL đầu tiên trước khi
+        // ẩn ảnh dự phòng — tránh chớp trống lúc dựng đảo.
+        raf1 = requestAnimationFrame(() => {
+          raf2 = requestAnimationFrame(() => {
+            if (!cancelled) setPaintedKey(key);
+          });
+        });
       })
       .catch(() => {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) setFailedKey(key);
       });
 
     return () => {
       cancelled = true;
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
       dispose?.();
     };
-  }, [theme, enableZoom]);
+  }, [key, theme, enableZoom, zoom, spin]);
 
+  const painted = paintedKey === key;
+  const failed = failedKey === key;
   const alt = label ?? `Hòn đảo bay 3D ${theme}`;
 
   return (
     <div className={`island-3d-stage ${className}`}>
-      {(!ready || failed) ? (
+      {(!painted || failed) ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={withBasePath(`/islands/${theme}.webp`)}
           alt={failed ? alt : ""}
           aria-hidden={failed ? undefined : true}
-          className="island-3d-fallback"
+          className={`island-3d-fallback ${painted && !failed ? "is-hidden" : ""}`}
         />
       ) : null}
       <canvas
         ref={canvasRef}
-        className={`island-3d-canvas ${ready ? "is-ready" : ""}`}
-        role={ready ? "img" : undefined}
-        aria-label={ready ? `${alt} — kéo để xoay` : undefined}
-        aria-hidden={ready ? undefined : true}
+        className={`island-3d-canvas ${painted && !failed ? "is-ready" : ""}`}
+        role={painted && !failed ? "img" : undefined}
+        aria-label={painted && !failed ? `${alt} — kéo để xoay` : undefined}
+        aria-hidden={painted && !failed ? undefined : true}
       />
     </div>
   );

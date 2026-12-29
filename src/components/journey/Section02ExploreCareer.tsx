@@ -237,6 +237,7 @@ export function Section02ExploreCareer() {
         title="Một ngày trong bếp thật"
         lead="Năm mốc giờ dưới đây là một ca làm việc thường gặp. Giờ giấc ở mỗi bếp khác nhau (quán nhỏ, nhà hàng, trường học), nhưng thứ tự công việc đại loại thế này."
         theme="quan-an"
+        islandName="Quán ăn cổ tích"
         titleId="muc-02-title"
       />
       {/* ---------- 2.1 Timeline ---------- */}

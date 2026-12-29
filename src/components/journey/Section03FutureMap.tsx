@@ -50,6 +50,7 @@ export function Section03FutureMap() {
         title="Vẽ bản đồ đi từ lớp 9"
         lead="Ba lối đi thật sau THCS, năm bậc thang sự nghiệp và cách mở lời với bố mẹ. Mỗi người có điều kiện và sở thích khác nhau, nên không có một lối đi chung cho tất cả."
         theme="sa-mac"
+        islandName="Ốc đảo sa mạc"
         titleId="muc-03-title"
       />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
