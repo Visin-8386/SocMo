@@ -102,7 +102,7 @@ export function HeroSection({ blueprint }: HeroSectionProps) {
               tone="paper"
             />
             <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
-              Sóc Dẻ 3D sẽ đi theo bạn suốt hành trình — kéo để xoay · chạm để chơi
+              Sóc Dẻ 3D đi cùng bạn suốt hành trình. Nắm kéo để đặt sóc chỗ khác, Shift + kéo để xoay, chạm để chơi.
             </p>
           </div>
         </div>

@@ -2,7 +2,10 @@
    <soc-mascot-3d size="360"></soc-mascot-3d>
    API: el.play('idle'|'wave'|'jump'|'read'|'idea'|'love'|'talk'|'sleep')
         el.talk(5)   // nhép miệng 5 giây (bỏ trống số = nhép đến khi gọi stop)
-        el.stop()    // ngừng */
+        el.stop()    // ngừng
+        el.resetDrag() // đưa sóc về vị trí gốc (xuất hiện khi nhấp đúp)
+   Tương tác: kéo để nắm và di chuyển sóc · Shift + kéo / kéo nút phải để xoay
+              · nhấp để chơi · nhấp đúp để về vị trí gốc (phát 'socresume') */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -343,8 +346,11 @@ class SocMascot3D extends HTMLElement {
   connectedCallback() {
     if (this.renderer) return this.start();
     const size = +this.getAttribute('size') || 360;
-    this.attachShadow({ mode: 'open' }).innerHTML = `<style>:host{display:inline-block;width:${size}px;max-width:100%;aspect-ratio:1;cursor:grab;touch-action:pan-y;user-select:none}
-      :host(:active){cursor:grabbing}canvas{display:block;width:100%!important;height:100%!important}</style>`;
+    this.attachShadow({ mode: 'open' }).innerHTML = `<style>:host{display:inline-block;width:${size}px;max-width:100%;aspect-ratio:1;cursor:grab;touch-action:pan-y;user-select:none;transition:scale .18s ease,filter .18s ease,rotate .2s ease}
+      :host([data-dragging]){cursor:grabbing;scale:1.07;filter:drop-shadow(0 22px 26px rgba(87,60,30,.38))}
+      @keyframes soc-land{0%{scale:1.07}45%{scale:.93}100%{scale:1}}
+      :host([data-landed]){animation:soc-land .34s ease-out}
+      canvas{display:block;width:100%!important;height:100%!important}</style>`;
     try { this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
     catch { this.shadowRoot.innerHTML += '<p>Trình duyệt này không hỗ trợ 3D.</p>'; return; }
     const R = this.renderer;
@@ -362,17 +368,65 @@ class SocMascot3D extends HTMLElement {
     this.icons = { z: icon('z'), heart: icon('heart') };
     this.state = 'idle'; this.t0 = this.time = 0; this.lastActive = 0; this.parts = []; this.springs = {};
     this.look = { x: 0, y: 0, tx: 0, ty: 0 }; this.yaw = 0; this.blinkAt = -9; this.nextBlink = 2; this.clicks = 0;
+    this.dragOffset = { x: 0, y: 0 }; this.lastDropAt = 0; this.suppressMenuUntil = 0;
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? .25 : 1;
     this.tabIndex = 0;
-    this.addEventListener('pointerdown', e => { this.drag = { x: e.clientX, yaw: this.yaw, moved: false }; this.setPointerCapture(e.pointerId); });
-    this.addEventListener('pointermove', e => {
-      if (!this.drag) return;
-      const dx = e.clientX - this.drag.x; if (Math.abs(dx) > 5) this.drag.moved = true;
-      if (this.drag.moved) this.yaw = this.drag.yaw + dx * .012;
+    this.addEventListener('pointerdown', e => {
+      if (this.drag) return;
+      const r = this.getBoundingClientRect();
+      this.drag = {
+        id: e.pointerId, x: e.clientX, y: e.clientY, yaw: this.yaw,
+        ox: this.dragOffset.x, oy: this.dragOffset.y,
+        baseLeft: r.left - this.dragOffset.x, baseTop: r.top - this.dragOffset.y,
+        w: r.width, h: r.height, rotate: e.shiftKey || e.button === 2, moved: false,
+      };
+      if (this.drag.rotate) this.suppressMenuUntil = performance.now() + 600;
+      try { this.setPointerCapture(e.pointerId); } catch { /* pointer tổng hợp/WebView không có active pointer */ }
     });
-    this.addEventListener('pointerup', () => { if (this.drag && !this.drag.moved) this.next(); this.drag = null; });
-    this.addEventListener('pointercancel', () => this.drag = null);
-    this.addEventListener('dblclick', () => this.yaw = Math.round(this.yaw / (Math.PI * 2)) * Math.PI * 2);
+    this.addEventListener('pointermove', e => {
+      const d = this.drag; if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (d.rotate) { if (Math.abs(dx) > 5) d.moved = true; this.yaw = d.yaw + dx * .012; return; }
+      if (!d.moved && Math.hypot(dx, dy) <= 5) return;
+      if (!d.moved) {
+        d.moved = true; this.dataset.dragging = 'true'; delete this.dataset.landed;
+        this.style.transition = 'none';
+        this.dispatchEvent(new CustomEvent('socdragstart', { bubbles: true }));
+      }
+      const ox = Math.max(12 - d.baseLeft, Math.min(innerWidth - 12 - d.baseLeft - d.w, d.ox + dx));
+      const oy = Math.max(68 - d.baseTop, Math.min(innerHeight - 8 - d.baseTop - d.h, d.oy + dy));
+      this.dragOffset = { x: ox, y: oy }; this.applyDragOffset();
+      this.style.rotate = `${Math.max(-10, Math.min(10, dx * .05))}deg`;
+    });
+    const endDrag = cancelled => {
+      const d = this.drag; if (!d) return;
+      this.drag = null;
+      if (d.moved) {
+        this.style.transition = 'scale .2s ease,filter .2s ease,rotate .2s ease';
+        delete this.dataset.dragging;
+        this.style.rotate = '';
+        if (cancelled) {
+          // Bị ngắt (cuộn cảm ứng, mất focus...): trả sóc về chỗ cũ để bạn đồng hành
+          // không bị kẹt ở chế độ thủ công khi người dùng không kịp thả.
+          this.dragOffset = { x: d.ox, y: d.oy }; this.applyDragOffset();
+          this.dispatchEvent(new CustomEvent('socdragcancel', { bubbles: true }));
+        } else {
+          this.dataset.landed = 'true';
+          window.setTimeout(() => delete this.dataset.landed, 360);
+          this.lastDropAt = performance.now();
+          this.dispatchEvent(new CustomEvent('socdrop', { bubbles: true, detail: { ...this.dragOffset } }));
+        }
+      } else if (!cancelled) this.next();
+    };
+    this.addEventListener('pointerup', e => { if (this.drag?.id === e.pointerId) endDrag(false); });
+    this.addEventListener('pointercancel', e => { if (this.drag?.id === e.pointerId) endDrag(true); });
+    this.addEventListener('contextmenu', e => { if (this.drag?.rotate || performance.now() < this.suppressMenuUntil) e.preventDefault(); });
+    this.addEventListener('dblclick', e => {
+      e.stopPropagation();
+      if (performance.now() - this.lastDropAt < 280) return;
+      this.resetDrag();
+      this.dispatchEvent(new CustomEvent('socresume', { bubbles: true }));
+    });
     this.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.next(); } });
     this.start();
   }
@@ -402,6 +456,25 @@ class SocMascot3D extends HTMLElement {
   disconnectedCallback() {
     if (!this.renderer) return;
     this.renderer.setAnimationLoop(null); removeEventListener('pointermove', this.onMove); this.ro.disconnect(); this.io.disconnect();
+  }
+  // Dùng thuộc tính `translate` riêng (đứng trước rotate/scale trong chuỗi biến đổi)
+  // để nghiêng/phóng to quanh tâm hiện tại của sóc, không quanh vị trí gốc.
+  applyDragOffset() { this.style.translate = `${this.dragOffset.x}px ${this.dragOffset.y}px`; }
+  resetDrag() {
+    this.dragOffset = { x: 0, y: 0 }; this.yaw = 0;
+    delete this.dataset.dragging; delete this.dataset.landed;
+    this.style.rotate = '';
+    this.style.transition = 'translate .42s cubic-bezier(.2,.9,.3,1),scale .2s ease,filter .2s ease';
+    this.applyDragOffset();
+  }
+  clampDrag() {
+    if (!this.dragOffset.x && !this.dragOffset.y) return;
+    const r = this.getBoundingClientRect(), baseLeft = r.left - this.dragOffset.x, baseTop = r.top - this.dragOffset.y;
+    this.dragOffset = {
+      x: Math.max(12 - baseLeft, Math.min(innerWidth - 12 - baseLeft - r.width, this.dragOffset.x)),
+      y: Math.max(68 - baseTop, Math.min(innerHeight - 8 - baseTop - r.height, this.dragOffset.y)),
+    };
+    this.applyDragOffset();
   }
   talk(seconds = Infinity) { this.play('talk'); this.talkFor = seconds; }
   stop() { if (this.state === 'talk') this.play('idle'); }

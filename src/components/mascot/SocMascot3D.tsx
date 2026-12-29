@@ -22,24 +22,29 @@ interface SocMascot3DProps {
   initialState?: SocMascotState;
   onStateChange?: (state: string) => void;
   label?: string;
-  /** Nhận handle điều khiển (play/talk/stop) sau khi engine nạp xong — cho bạn đồng hành toàn trang. */
-  apiRef?: RefObject<{ play: (name: string) => void; talk: (seconds?: number) => void; stop: () => void } | null>;
+  /** Nhận handle điều khiển (play/talk/stop/resetDrag/clampDrag) sau khi engine nạp xong — cho bạn đồng hành toàn trang. */
+  apiRef?: RefObject<MascotApi | null>;
   /** Bạn đồng hành thuần trang trí (nằm trong cây aria-hidden): hạ tabIndex của
    *  custom element xuống -1 để không còn phần tử focusable trong cây ẩn. */
   decorative?: boolean;
 }
 
-type SocMascotElement = HTMLElement & {
+export interface MascotApi {
   play: (name: string) => void;
   talk: (seconds?: number) => void;
   stop: () => void;
-};
+  resetDrag: () => void;
+  clampDrag: () => void;
+}
+
+type SocMascotElement = HTMLElement & MascotApi;
 
 /**
  * Sóc Dẻ 3D (mascot đầu bếp) — lazy-load engine Three.js trong effect
  * nên chunk 3D chỉ tải sau khi Hero hiển thị, không chặn tải trang chính.
  * Engine tự: pause khi ra khỏi viewport, giảm độ phân giải khi FPS thấp,
- * tôn trọng prefers-reduced-motion, kéo để xoay + chạm để chơi (next()).
+ * tôn trọng prefers-reduced-motion, nắm kéo để di chuyển + Shift/đ chuột phải để xoay
+ * + chạm để chơi (next()) + nhấp đúp để về vị trí gốc.
  */
 export function SocMascot3D({
   size = 340,
@@ -47,7 +52,7 @@ export function SocMascot3D({
   autoWave = false,
   initialState = "idle",
   onStateChange,
-  label = "Sóc Dẻ 3D — kéo để xoay, chạm để chơi cùng Sóc",
+  label = "Sóc Dẻ 3D — kéo để di chuyển, Shift + kéo để xoay, nhấp để chơi cùng Sóc",
   apiRef,
   decorative = false,
 }: SocMascot3DProps) {
