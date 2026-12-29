@@ -22,7 +22,7 @@ interface SocMascot3DProps {
   initialState?: SocMascotState;
   onStateChange?: (state: string) => void;
   label?: string;
-  /** Nhận handle điều khiển (play/talk/stop/resetDrag/clampDrag) sau khi engine nạp xong — cho bạn đồng hành toàn trang. */
+  /** Nhận handle điều khiển (play/talk/stop/resetDrag/clearDragOffset/clampDrag) sau khi engine nạp xong — cho bạn đồng hành toàn trang. */
   apiRef?: RefObject<MascotApi | null>;
   /** Bạn đồng hành thuần trang trí (nằm trong cây aria-hidden): hạ tabIndex của
    *  custom element xuống -1 để không còn phần tử focusable trong cây ẩn. */
@@ -34,6 +34,7 @@ export interface MascotApi {
   talk: (seconds?: number) => void;
   stop: () => void;
   resetDrag: () => void;
+  clearDragOffset: () => void;
   clampDrag: () => void;
 }
 
@@ -44,7 +45,7 @@ type SocMascotElement = HTMLElement & MascotApi;
  * nên chunk 3D chỉ tải sau khi Hero hiển thị, không chặn tải trang chính.
  * Engine tự: pause khi ra khỏi viewport, giảm độ phân giải khi FPS thấp,
  * tôn trọng prefers-reduced-motion, nắm kéo để di chuyển + Shift/đ chuột phải để xoay
- * + chạm để chơi (next()) + nhấp đúp để về vị trí gốc.
+ * + chạm để chơi (next()) + nhấp đúp để về vị trí gốc (tuỳ chọn).
  */
 export function SocMascot3D({
   size = 340,
@@ -52,7 +53,7 @@ export function SocMascot3D({
   autoWave = false,
   initialState = "idle",
   onStateChange,
-  label = "Sóc Dẻ 3D — kéo để di chuyển, Shift + kéo để xoay, nhấp để chơi cùng Sóc",
+  label = "Sóc Dẻ 3D — nắm kéo để đặt sóc, Shift + kéo để xoay, nhấp để chơi cùng Sóc",
   apiRef,
   decorative = false,
 }: SocMascot3DProps) {

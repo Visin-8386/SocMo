@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
+import { animate, motion } from "motion/react";
 import { SocMascot3D, type MascotApi } from "./SocMascot3D";
 import { useMediaFlags } from "@/hooks/useMediaFlags";
 
@@ -64,10 +64,11 @@ function obstacleWeight(el: Element): number {
  *   khi chỉ đầu thò lên trên mép, nấp một nhịp, trồi lên rồi nhảy ra đứng ở vị trí đã
  *   chấm điểm ít che chữ nhất. Điểm đậu buộc phải nằm trong góc khối thì thân thu nhỏ
  *   còn 0.78 để che ít hơn.
- * - Tương tác trực tiếp: nắm kéo sóc bằng chuột để đặt ở bất cứ đâu trong khung nhìn;
- *   trong lúc kéo / sau khi thả, chế độ tự nhảy theo cuộn tạm dừng để sóc không tự chạy
- *   khỏi chỗ người dùng vừa đặt. Nhấp đúp vào sóc để nó trở lại tự đi (vẫy chào rồi nhảy
- *   tới điểm đậu của đoạn đang xem). Shift + kéo hoặc kéo bằng nút phải để xoay sóc.
+ * - Tương tác trực tiếp: nắm kéo sóc bằng chuột để đặt ở bất cứ đâu trong khung nhìn.
+ *   Thả xong sóc ngồi yên đúng chỗ đó; khi người dùng cuộn sang một khối data-perch mới,
+ *   sóc tự nhảy từ đúng điểm vừa được đặt tới điểm đậu tối ưu của đoạn mới — không cần
+ *   bật/tắt chế độ hay nhấp đúp. Nhấp đúp chỉ để tuỳ chọn gọi sóc về vị trí gốc;
+ *   Shift + kéo hoặc kéo bằng nút phải để xoay sóc tại chỗ.
  * - Tương tác với web: người dùng bấm nút/đáp án/liên kết -> sóc nhảy mừng; tập trung
  *   vào ô nhập/ghi chú -> sóc mở điệu bộ "đọc"; mắt sóc nhìn theo con trỏ (engine có sẵn).
  * - Sang trang mới: vẫy chào. Giữa trang: bóng đèn "idea"; gần cuối trang: thả tim.
@@ -100,13 +101,10 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
   const phaseTimersRef = useRef<number[]>([]);
   const jumpTimersRef = useRef<number[]>([]);
   const lastReactRef = useRef(0);
-  const manualRef = useRef(false);
-  const hintTimerRef = useRef<number | null>(null);
-  const resumeTimerRef = useRef<number | null>(null);
-  const resizeTimerRef = useRef<number | null>(null);
-  const [manual, setManual] = useState(false);
+  const draggingRef = useRef(false);
+  /** Phần bù kéo còn nằm trên <soc-mascot-3d> sau khi thả (đã gộp vào hình ảnh thấy được). */
+  const dropOffsetRef = useRef<Point>({ x: 0, y: 0 });
   const [grabbing, setGrabbing] = useState(false);
-  const [hintVisible, setHintVisible] = useState(false);
   const [rest, setRest] = useState<Point | null>(null);
   const [hop, setHop] = useState<Hop | null>(null);
   const [peeked, setPeeked] = useState(false);
@@ -277,7 +275,7 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
   // Nhảy từ điểm hiện tại tới điểm đậu mới: chuỗi cung bay + squash/tilt + điệu bộ jump.
   const startHop = useCallback(
     (from: Point, dest: Dest) => {
-      if (manualRef.current) return;
+      if (draggingRef.current) return;
       clearTimers();
       setQueued(null);
       setPeekedBoth(false);
@@ -405,7 +403,7 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
 
   const goTo = useCallback(
     (dest: Dest, instant = false) => {
-      if (manualRef.current && !instant) return;
+      if (draggingRef.current && !instant) return;
       const from = posRef.current;
       const next = dest.point;
       if (instant || !from) {
@@ -459,25 +457,19 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  // Sóc tự phát socdragstart/socdrop/socresume/socdragcancel khi nắm kéo / thả / nhấp đúp / bị ngắt.
-  // Khi đang được giữ hoặc vừa được đặt, tạm ngưng mọi lệnh tự nhảy để sóc không trôi đi.
+  // Sóc tự phát socdragstart/socdrop/socdragcancel/socresume khi nắm kéo / thả / bị ngắt / nhấp đúp.
+  // Không có "chế độ thủ công": sau khi thả sóc ngồi yên tại chỗ người dùng đặt, và tự nhảy
+  // tiếp từ đúng điểm đó khi cuộn tới khối nội dung mới.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const hideHint = () => {
-      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
-      hintTimerRef.current = null;
-      setHintVisible(false);
-    };
     const onDragStart = () => {
-      // Chốt khung bao tại đúng vị trí đang thấy để dừng mọi quán tính nhảy/cuộn,
+      // Chốt khung bao tại đúng vị trí đang thấy để dừng quán tính nhảy/cuộn,
       // giúp thân sóc đi sát con trỏ ngay từ đầu thay vì bị kéo theo lò xo cũ.
       const r = wrapRef.current?.getBoundingClientRect();
       const current = r ? { x: r.left, y: r.top } : posRef.current;
-      manualRef.current = true;
-      setManual(true);
+      draggingRef.current = true;
       setGrabbing(true);
-      hideHint();
       clearTimers();
       hoppingRef.current = false;
       pendingRef.current = null;
@@ -492,39 +484,55 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
       setPeekedBoth(false);
       rideElRef.current = null;
     };
-    const onDrop = () => {
+    const onDrop = (event: Event) => {
+      draggingRef.current = false;
       setGrabbing(false);
+      const detail = (event as CustomEvent<Point>).detail;
+      dropOffsetRef.current = detail ? { x: detail.x, y: detail.y } : { x: 0, y: 0 };
       apiRef.current?.play("jump");
-      setHintVisible(true);
-      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
-      hintTimerRef.current = window.setTimeout(() => setHintVisible(false), 4200);
     };
-    const resumeAuto = (delay = 0) => {
-      manualRef.current = false;
-      setManual(false);
+    const onCancel = () => {
+      draggingRef.current = false;
       setGrabbing(false);
-      hideHint();
-      activePerchRef.current = "home";
-      rideElRef.current = null;
-      if (resumeTimerRef.current !== null) window.clearTimeout(resumeTimerRef.current);
-      // Đợi sóc trượt về vị trí gốc (nếu có) rồi tính lại điểm đậu theo đoạn đang xem.
-      resumeTimerRef.current = window.setTimeout(() => window.dispatchEvent(new Event("scroll")), delay);
+      dropOffsetRef.current = { x: 0, y: 0 };
     };
-    const onResume = () => resumeAuto(420);
-    const onCancel = () => resumeAuto(0);
+    const onResume = () => {
+      // Nhấp đúp (tuỳ chọn): engine trượt về vị trí gốc, khung bao đã đúng nên chỉ xoá phần bù.
+      dropOffsetRef.current = { x: 0, y: 0 };
+    };
     el.addEventListener("socdragstart", onDragStart);
     el.addEventListener("socdrop", onDrop);
-    el.addEventListener("socresume", onResume);
     el.addEventListener("socdragcancel", onCancel);
+    el.addEventListener("socresume", onResume);
     return () => {
       el.removeEventListener("socdragstart", onDragStart);
       el.removeEventListener("socdrop", onDrop);
-      el.removeEventListener("socresume", onResume);
       el.removeEventListener("socdragcancel", onCancel);
-      hideHint();
-      if (resumeTimerRef.current !== null) window.clearTimeout(resumeTimerRef.current);
+      el.removeEventListener("socresume", onResume);
     };
   }, [clearTimers, setPeekedBoth]);
+
+  // Gộp phần bù kéo vào khung bao ngay tại vị trí đang thấy (cùng một khung hình),
+  // để cú nhảy tiếp theo xuất phát từ đúng chỗ sóc đứng sau khi thả, không giật về gốc.
+  const flushDropOffset = useCallback(() => {
+    const off = dropOffsetRef.current;
+    if (!off.x && !off.y) return;
+    const wrap = wrapRef.current;
+    dropOffsetRef.current = { x: 0, y: 0 };
+    if (!wrap) return;
+    const r = wrap.getBoundingClientRect();
+    const w = wrap.offsetWidth || 160;
+    const h = wrap.offsetHeight || 160;
+    const visual: Point = {
+      x: Math.max(14, Math.min(window.innerWidth - w - 14, r.left + off.x)),
+      y: Math.max(76, Math.min(window.innerHeight - h - 8, r.top + off.y)),
+    };
+    animate(wrap, { x: visual.x, y: visual.y }, { duration: 0 });
+    apiRef.current?.clearDragOffset();
+    posRef.current = visual;
+    ridePointRef.current = visual;
+    setRest(visual);
+  }, []);
 
   const measureHome = useCallback((): Dest => {
     const el = wrapRef.current;
@@ -560,13 +568,7 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
     rideElRef.current = null;
     if (popTimerRef.current !== null) window.clearTimeout(popTimerRef.current);
     popTimerRef.current = null;
-    if (resumeTimerRef.current !== null) window.clearTimeout(resumeTimerRef.current);
-    resumeTimerRef.current = null;
-    if (resizeTimerRef.current !== null) window.clearTimeout(resizeTimerRef.current);
-    resizeTimerRef.current = null;
-    manualRef.current = false;
-    setManual(false);
-    setHintVisible(false);
+    dropOffsetRef.current = { x: 0, y: 0 };
     apiRef.current?.resetDrag();
     setPeekedBoth(false);
     if (flags.reducedMotion) return;
@@ -626,7 +628,7 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
     const update = () => {
       scheduled = false;
       lastScrollRef.current = Date.now();
-      if (manualRef.current) return;
+      if (draggingRef.current) return;
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
       const fraction = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
@@ -670,6 +672,8 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
         rideIndexRef.current = activeIndex;
         rideTopRef.current = activeTop;
         measureTopRef.current = activeTop;
+        // Điểm xuất phát là đúng chỗ người dùng vừa đặt, rồi mới nhảy tới đoạn mới.
+        flushDropOffset();
         goTo(active ? measurePerch(active, activeIndex) : measureHome());
       } else if (active && !hoppingRef.current && rideElRef.current === active) {
         // Đang đậu yên ở khối này mà trang cuộn tiếp: bám theo mép khối trôi
@@ -696,25 +700,7 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
       rafId = requestAnimationFrame(update);
     };
     const onResize = () => {
-      if (manualRef.current) {
-        // Kẹp cả khung bao lẫn phần bù kéo để sóc không bị đẩy ra ngoài màn hình hẹp lại.
-        if (resizeTimerRef.current !== null) window.clearTimeout(resizeTimerRef.current);
-        const w = wrapRef.current?.offsetWidth || 160;
-        const h = wrapRef.current?.offsetHeight || 160;
-        const cur = posRef.current;
-        if (cur) {
-          const clamped: Point = {
-            x: Math.max(14, Math.min(window.innerWidth - w - 14, cur.x)),
-            y: Math.max(76, Math.min(window.innerHeight - h - 8, cur.y)),
-          };
-          posRef.current = clamped;
-          ridePointRef.current = clamped;
-          setRest(clamped);
-        }
-        requestAnimationFrame(() => apiRef.current?.clampDrag());
-        resizeTimerRef.current = window.setTimeout(() => apiRef.current?.clampDrag(), 380);
-        return;
-      }
+      flushDropOffset();
       activePerchRef.current = "home";
       goTo(measureHome());
     };
@@ -724,11 +710,10 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
     window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(rafId);
-      if (resizeTimerRef.current !== null) window.clearTimeout(resizeTimerRef.current);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
-  }, [pathname, flags.reducedMotion, goTo, measureHome, measurePerch]);
+  }, [pathname, flags.reducedMotion, goTo, measureHome, measurePerch, flushDropOffset]);
 
   // Quỹ đạo nhảy: x đi thẳng theo thời gian; y lên xuống theo từng cung hop.
   let outerAnimate: { x: number | number[]; y: number | number[]; opacity: number };
@@ -790,7 +775,6 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
     <motion.div
       ref={wrapRef}
       aria-hidden={true}
-      data-soc-manual={manual ? "true" : "false"}
       className="pointer-events-none fixed left-0 top-0 print:hidden"
       style={{ zIndex: peeked ? 1 : 40 }}
       initial={false}
@@ -807,11 +791,6 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
           <SocMascot3D size={360} autoWave apiRef={apiRef} decorative />
         </div>
       </motion.div>
-      {manual && hintVisible ? (
-        <div className="pointer-events-none absolute left-1/2 top-full mt-1 max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-full bg-ink px-3 py-1 text-center font-mono text-[10px] text-paper shadow-md">
-          Đã đặt sóc ở đây · nhấp đúp để tự đi lại
-        </div>
-      ) : null}
     </motion.div>
   );
 }

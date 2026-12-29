@@ -460,6 +460,14 @@ class SocMascot3D extends HTMLElement {
   // Dùng thuộc tính `translate` riêng (đứng trước rotate/scale trong chuỗi biến đổi)
   // để nghiêng/phóng to quanh tâm hiện tại của sóc, không quanh vị trí gốc.
   applyDragOffset() { this.style.translate = `${this.dragOffset.x}px ${this.dragOffset.y}px`; }
+  // Gộp phần bù kéo vào vị trí của khung chứa mà không đổi hình ảnh thấy được
+  // (dùng ngay trước khi khung chứa nhảy đi chỗ khác).
+  clearDragOffset() {
+    this.dragOffset = { x: 0, y: 0 };
+    delete this.dataset.dragging; delete this.dataset.landed;
+    this.style.transition = ''; this.style.rotate = '';
+    this.applyDragOffset();
+  }
   resetDrag() {
     this.dragOffset = { x: 0, y: 0 }; this.yaw = 0;
     delete this.dataset.dragging; delete this.dataset.landed;
