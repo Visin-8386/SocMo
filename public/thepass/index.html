@@ -52,19 +52,42 @@ header small{display:block;color:var(--accent-deep);font-family:var(--mono);font
 
 /* ---------- Thẻ giấy dùng chung ---------- */
 .card{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:26px 28px;box-shadow:0 24px 50px -34px rgba(87,60,30,.5)}
-.intro{max-width:680px;margin:26px auto;text-align:center}
-.intro h2{font-size:clamp(1.6rem,4vw,2.1rem);font-weight:500;line-height:1.2}
-.intro p{color:var(--muted);max-width:62ch;margin-left:auto;margin-right:auto}
-.intro ol{counter-reset:step;list-style:none;text-align:left;padding:0;margin:22px auto 0;max-width:520px}
-.intro ol li{counter-increment:step;position:relative;padding:9px 0 9px 46px;color:var(--ink);line-height:1.55}
-.intro ol li::before{content:counter(step);position:absolute;left:0;top:7px;width:32px;height:32px;border-radius:50%;background:var(--linen);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--accent-deep)}
-.intro ol li+li{border-top:1px dashed var(--line)}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
-.modes button{border:1.5px solid var(--control);background:transparent;border-radius:18px;padding:18px 20px;min-height:88px;text-align:left;color:var(--ink);transition:border-color .2s,background .2s,transform .15s}
+/* Sảnh game: chữ + nút bắt đầu bên trái, đĩa món xem trước bên phải.
+   Khi nhúng iframe trong trang chính thì ẩn header trùng lặp (chỉ hiện lại lúc chơi toàn màn hình). */
+html.embedded:not(.in-fs) header{display:none}
+html.embedded:not(.in-fs) .wrap{padding-top:12px}
+.intro{max-width:940px;margin:18px auto 26px;text-align:left;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.82fr);gap:26px;align-items:center;padding:28px 30px}
+.intro-copy{min-width:0}
+.intro-kicker{margin:0 0 8px!important;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-deep)!important}
+.intro h2{font-size:clamp(1.55rem,3.4vw,2rem);font-weight:600;line-height:1.18}
+.intro-lead{margin:10px 0 0!important;max-width:56ch;color:var(--muted);font-size:.96rem;line-height:1.55}
+.intro-lead b{color:var(--ink)}
+.intro-steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.intro-steps span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--linen);border-radius:999px;padding:6px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.intro-steps b{color:var(--accent-deep);font-weight:600}
+.intro .sizes{justify-content:flex-start;margin-top:16px}
+.intro details{background:var(--linen);box-shadow:none;margin-top:14px;padding:2px 14px}
+.intro details summary{min-height:44px;font-size:10.5px}
+.intro details ol{counter-reset:step;list-style:none;text-align:left;padding:0 0 10px;margin:0}
+.intro details ol li{counter-increment:step;position:relative;padding:7px 0 7px 40px;color:var(--ink);line-height:1.5;font-size:.9rem}
+.intro details ol li::before{content:counter(step);position:absolute;left:0;top:5px;width:28px;height:28px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--accent-deep)}
+.intro details ol li+li{border-top:1px dashed var(--line)}
+.modes{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.modes button{border:1.5px solid var(--control);background:var(--paper);border-radius:18px;padding:14px 18px;min-height:64px;text-align:left;color:var(--ink);transition:border-color .2s,background .2s,transform .15s,box-shadow .2s}
 .modes button:active{transform:scale(.99)}
-.modes b{display:block;font-family:var(--serif);font-size:1.3rem;font-weight:600;margin-bottom:4px}
-.modes button span,.modes button{font-size:.92rem;color:var(--muted)}
-@media(hover:hover) and (pointer:fine){.modes button:hover{border-color:var(--accent);background:var(--linen)}}
+.modes b{display:block;font-family:var(--serif);font-size:1.12rem;font-weight:600;margin-bottom:2px}
+.modes button span,.modes button{font-size:.88rem;color:var(--muted)}
+.modes .mode-primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 18px 36px -22px rgba(154,52,18,.85)}
+.modes .mode-primary b{color:#fff;font-size:1.2rem}
+.modes .mode-primary span{color:#FFE4D6}
+@media(hover:hover) and (pointer:fine){.modes button:hover{border-color:var(--accent);background:var(--linen)}.modes .mode-primary:hover{background:var(--accent-deep);border-color:var(--accent-deep)}}
+.intro-art{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;border-radius:22px;overflow:hidden;background:#E2D7BE;cursor:pointer;box-shadow:0 24px 48px -30px rgba(87,60,30,.65);transition:transform .18s}
+.intro-art:active{transform:scale(.99)}
+.intro-art canvas{display:block;width:100%;height:100%;object-fit:cover}
+.intro-art .art-tag{position:absolute;left:12px;top:12px;border-radius:999px;background:rgba(250,247,242,.92);border:1px solid var(--line);padding:6px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.intro-art .art-play{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:var(--ink);color:var(--paper);padding:10px 16px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 10px 24px -10px rgba(28,25,23,.7)}
+@media(hover:hover) and (pointer:fine){.intro-art:hover .art-play{background:var(--accent-deep)}}
+#best{margin:14px 0 0!important;text-align:left}
 .sizes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 .size{min-height:44px;border-radius:999px;border:1.5px solid var(--control);background:transparent;color:var(--ink);padding:8px 18px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;transition:background .2s,color .2s,border-color .2s}
 .size[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -158,7 +181,7 @@ td b{color:var(--ink)}
   header small{display:none}
   header h1{font-size:1.05rem}
   .card{padding:20px 18px;border-radius:20px}
-  .intro{margin:16px auto}
+  .intro{margin:14px auto}
   .modes{grid-template-columns:1fr}
   .station{display:flex;flex-direction:column;align-items:stretch;gap:10px}
   .side{display:contents}
@@ -187,6 +210,12 @@ td b{color:var(--ink)}
   html.in-fs .hdr-actions .chip{padding:6px 9px;font-size:.64rem}
   #loupe{width:130px;height:130px}
 }
+/* Sảnh game chỉ xếp 1 cột khi thật sự hẹp (điện thoại); laptop/iframe rộng vẫn 2 cột để nút Bắt đầu nằm trên màn đầu */
+@media(max-width:720px){
+  .intro{grid-template-columns:1fr;gap:16px;padding:20px 18px}
+  .intro-art{aspect-ratio:16/7}
+  .intro-steps{display:none}
+}
 @media(prefers-reduced-motion:reduce){.slide,.stamp{animation:none}.bar i,.thermo .tube i{transition:none}}
 </style>
 </head>
@@ -200,20 +229,32 @@ td b{color:var(--ink)}
     </div>
   </header>
 
-  <section class="card intro" id="intro">
-    <h2>Bạn là Bếp trưởng đứng quầy ra món</h2>
-    <p>10 món Việt. Đĩa đạt thì cho ra, đĩa lỗi thì bắt lỗi rồi trả lại bếp. <b>Một đĩa có thể có 2 lỗi.</b></p>
-    <ol>
-      <li>Soi <b>đĩa</b>, <b>phiếu gọi món</b> và <b>nhiệt kế</b>. Phiếu ghi rõ <b>thành phần chuẩn</b> của món, số lượng, món kèm và ghi chú của khách — đĩa thiếu thành phần nào so với phiếu là lỗi. Mở “Món chuẩn” để so trực tiếp (món chuẩn đã tính cả ghi chú của khách).</li>
-      <li><b>Soi:</b> rê chuột (hoặc giữ ngón tay rồi kéo) để xem kính lúp, bấm hoặc thả tay để đánh dấu. Nhiệt kế và các dòng phiếu cũng bấm được để đối chiếu — soi trượt 5 lần trên đĩa là hết lượt soi đĩa.</li>
-      <li>Đóng dấu <b>CHO RA MÓN</b> hoặc <b>TRẢ LẠI BẾP</b>.</li>
-    </ol>
-    <div class="sizes" role="group" aria-label="Độ dài ca"><button class="size" data-size="5" aria-pressed="true">Ca ngắn · 5 đĩa</button><button class="size" data-size="10" aria-pressed="false">Ca dài · đủ 10 món</button></div>
-    <div class="modes">
-      <button data-mode="easy"><b>Thong thả</b>Không giới hạn giờ, cho người mới</button>
-      <button data-mode="rush"><b>Ca cao điểm</b>18 giây mỗi đĩa</button>
+  <section class="card intro" id="intro" aria-labelledby="introTitle">
+    <div class="intro-copy">
+      <p class="intro-kicker">Mini-game · Chơi 2 phút</p>
+      <h2 id="introTitle">Đĩa này đạt hay lỗi?</h2>
+      <p class="intro-lead">Bạn là Bếp trưởng đứng quầy ra món. Soi <b>đĩa</b>, <b>phiếu gọi món</b> và <b>nhiệt kế</b>: đĩa đạt thì <b>cho ra món</b>, đĩa lỗi thì <b>bắt lỗi rồi trả lại bếp</b>. Một đĩa có thể có 2 lỗi.</p>
+      <div class="intro-steps" aria-label="Cách chơi trong 3 bước"><span><b>1</b> Soi đĩa</span><span><b>2</b> Đánh dấu lỗi</span><span><b>3</b> Đóng dấu</span></div>
+      <div class="sizes" role="group" aria-label="Độ dài ca"><button class="size" data-size="5" aria-pressed="true">Ca ngắn · 5 đĩa</button><button class="size" data-size="10" aria-pressed="false">Ca dài · đủ 10 món</button></div>
+      <div class="modes">
+        <button class="mode-primary" data-mode="easy"><b>▶ Bắt đầu chơi · Thong thả</b><span>Không giới hạn giờ — hợp người mới</span></button>
+        <button data-mode="rush"><b>Ca cao điểm</b><span>18 giây mỗi đĩa — thử thách tay nghề</span></button>
+      </div>
+      <details>
+        <summary>Xem kỹ cách chơi</summary>
+        <ol>
+          <li>Soi <b>đĩa</b>, <b>phiếu gọi món</b> và <b>nhiệt kế</b>. Phiếu ghi rõ <b>thành phần chuẩn</b> của món, số lượng, món kèm và ghi chú của khách — đĩa thiếu thành phần nào so với phiếu là lỗi. Mở “Món chuẩn” để so trực tiếp (món chuẩn đã tính cả ghi chú của khách).</li>
+          <li><b>Soi:</b> rê chuột (hoặc giữ ngón tay rồi kéo) để xem kính lúp, bấm hoặc thả tay để đánh dấu. Nhiệt kế và các dòng phiếu cũng bấm được để đối chiếu — soi trượt 5 lần trên đĩa là hết lượt soi đĩa.</li>
+          <li>Đóng dấu <b>CHO RA MÓN</b> hoặc <b>TRẢ LẠI BẾP</b>.</li>
+        </ol>
+      </details>
+      <p id="best" style="color:var(--muted)"></p>
     </div>
-    <p id="best" style="color:var(--muted)"></p>
+    <button type="button" class="intro-art" id="introArt" aria-label="Bắt đầu chơi ngay — ca thong thả">
+      <canvas id="introPlate" aria-hidden="true"></canvas>
+      <span class="art-tag">Phiếu #101 · Cơm Tấm Sườn Bì Chả</span>
+      <span class="art-play">▶ Chơi thử</span>
+    </button>
   </section>
 
   <main id="game" hidden>
@@ -3303,6 +3344,7 @@ function showBest() {
 // ================= VÒNG CHƠI =================
 const $ = (id) => document.getElementById(id);
 const embedded = window.parent !== window;
+if (embedded) document.documentElement.classList.add('embedded');
 const postToParent = (msg) => { if (embedded) { try { window.parent.postMessage(msg, window.location.origin); } catch (e) {} } };
 const plateCv = $('plate'), stage = $('stage'), loupe = $('loupe'), lctx = loupe.getContext('2d');
 let mode, size = 5, shift, idx, total, log, cur, found, marks, misses, done, left, last, raf, base, useLoupe = true;
@@ -3547,6 +3589,8 @@ $('serve').onclick = () => decide('serve');
 $('back').onclick = () => decide('back');
 ZONES.forEach(([z, label]) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => inspect({ zone: z }); $('zones').appendChild(b); });
 document.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => start(b.dataset.mode); });
+const introArtBtn = $('introArt');
+if (introArtBtn) introArtBtn.onclick = () => start('easy');
 document.querySelectorAll('[data-size]').forEach((b) => { b.onclick = () => {
   size = +b.dataset.size;
   document.querySelectorAll('[data-size]').forEach((x) => x.setAttribute('aria-pressed', x === b));
@@ -3596,6 +3640,9 @@ window.addEventListener('message', (e) => {
 const __reportH = () => postToParent({ type: 'thepass:resize', height: document.documentElement.scrollHeight });
 if (embedded) { new ResizeObserver(__reportH).observe(document.body); window.addEventListener('resize', __reportH); setTimeout(__reportH, 300); }
 showBest();
+// Ảnh xem trước trong sảnh game: một đĩa thật để nhìn là biết đây là trò chơi soi món.
+const introCv = $('introPlate');
+if (introCv) { try { renderPlate(introCv, buildPlate('comtam', [])); } catch (e) {} }
 
 })();
 </script>

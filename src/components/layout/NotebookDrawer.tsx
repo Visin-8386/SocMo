@@ -221,6 +221,16 @@ export function NotebookDrawer({
                       {summary.avgStars
                         ? `Đã kiểm duyệt ${Object.keys(state.kitchen).length} lượt · trung bình ${summary.avgStars} sao`
                         : "Chưa vào trạm kiểm duyệt"}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          router.push("/muc-02-kham-pha#thepass");
+                        }}
+                        className="ml-2 font-medium text-accent-deep underline decoration-hairline underline-offset-4"
+                      >
+                        {summary.avgStars ? "Chơi lại" : "Chơi ngay"}
+                      </button>
                     </dd>
                   </div>
                   <div>

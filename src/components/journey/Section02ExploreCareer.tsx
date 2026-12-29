@@ -4,12 +4,15 @@ import { useEffect, useRef, useState } from "react";
 
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import {
+  ArrowDown,
   Check,
   ChevronDown,
   Clock3,
+  Gamepad2,
   Heart,
   Minus,
   RotateCcw,
+  Star,
 } from "lucide-react";
 import type { EnvironmentCard } from "@/types/career";
 import { useJourney } from "@/components/layout/JourneyShell";
@@ -21,6 +24,8 @@ import { cn } from "@/lib/utils";
 
 // Trạm Kiểm Duyệt Cửa Bếp bản đầy đủ (10 món, kính lúp) nhúng cùng origin qua ThePassFrame.
 import { ThePassFrame } from "@/components/games/inspection/ThePassFrame";
+// Truyện tranh lật trang "Hộp mẫu biến mất" (an toàn thực phẩm — lưu mẫu 24 giờ ở 2–8°C).
+import { FlipbookComic } from "@/components/comics/FlipbookComic";
 
 const ENV_ART: Record<string, string> = {
   "env-fine-dining": "fine-dining",
@@ -216,6 +221,14 @@ export function Section02ExploreCareer() {
   const ledgerItems =
     ledgerTab === "opportunities" ? blueprint.opportunities : blueprint.challenges;
 
+  // Trạng thái mini-game đọc từ hồ sơ chung (state.kitchen) để hiện ngay ở đầu Mục 02
+  // và cạnh khung game — người học biết chơi là một phần bắt buộc để hoàn thành chặng 02.
+  const kitchenEntries = Object.values(state.kitchen);
+  const kitchenPlayed = kitchenEntries.length > 0;
+  const kitchenBestStars = kitchenPlayed
+    ? Math.max(...kitchenEntries.map((entry) => entry.stars))
+    : 0;
+
   return (
     <section id="muc-02" data-perch data-perch-side="right" className="scroll-mt-20" aria-labelledby="muc-02-title">
       {/* ---------- 2.1 Timeline espresso ---------- */}
@@ -243,6 +256,45 @@ export function Section02ExploreCareer() {
               cấu trúc một ngày thường đi theo dòng chảy này.
             </p>
           </header>
+
+          {/* Teaser mini-game: đưa Trạm Kiểm Duyệt ra đầu Mục 02 để người học thấy ngay có game */}
+          <div className="mt-8 flex flex-col gap-5 rounded-3xl border border-accent-dark/60 bg-espresso-soft p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-4">
+              <span
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-paper"
+                aria-hidden="true"
+              >
+                <Gamepad2 className="h-6 w-6" strokeWidth={1.5} />
+              </span>
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-dark">
+                  Mini-game · Chơi 2 phút
+                </p>
+                <p className="mt-1 font-display text-[22px] font-medium leading-snug text-paper">
+                  {blueprint.ui.inspectionTitle}{" "}
+                  <span className="italic text-accent-dark">· {blueprint.ui.inspectionSubtitle}</span>
+                </p>
+                <p className="mt-1 max-w-[58ch] text-sm leading-relaxed text-parchment">
+                  Soi đĩa, bắt lỗi rồi đóng dấu CHO RA MÓN hoặc TRẢ LẠI BẾP. Chơi xong một ca
+                  là chặng 02 được tính hoàn thành.
+                  {kitchenPlayed ? (
+                    <span className="mt-1 flex items-center gap-1.5 font-medium text-paper">
+                      <Star className="h-3.5 w-3.5 fill-honey-dark text-honey-dark" strokeWidth={1.5} aria-hidden="true" />
+                      Em đã chơi {kitchenEntries.length} món · cao nhất {kitchenBestStars} sao
+                    </span>
+                  ) : null}
+                </p>
+              </div>
+            </div>
+            <a
+              href="#thepass"
+              onClick={() => sound.softTick()}
+              className="flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-7 text-base font-medium text-paper transition-transform active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-hover"
+            >
+              {kitchenPlayed ? "Chơi lại" : "Chơi ngay"}
+              <ArrowDown className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          </div>
 
           <div ref={timelineRef} className="relative mt-10">
             {/* Desktop/laptop: chọn mốc bên trái, chi tiết sticky bên phải */}
@@ -428,12 +480,35 @@ export function Section02ExploreCareer() {
         </div>
       </div>
 
-      {/* ---------- 2.2 Môi trường + 2.3 Ledger ---------- */}
+      {/* ---------- 2.2 Truyện tranh lật trang: Hộp mẫu biến mất ---------- */}
+      <div
+        id="truyen-tranh"
+        className="relative z-[2] border-y border-hairline bg-linen py-14 lg:py-20"
+      >
+        <div className="mx-auto w-full max-w-wide px-4 sm:px-5 lg:px-8">
+          <header className="mb-7 max-w-[62ch]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+              2.2 / Truyện tranh lật trang
+            </p>
+            <h3 className="mt-3 font-display text-[clamp(1.75rem,4.2vw,2.7rem)] font-medium leading-[1.12] text-ink">
+              Hộp mẫu <span className="italic text-accent">biến mất</span>
+            </h3>
+            <p className="mt-3 text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
+              Một chuyện cười ngắn nối mốc 22:00 chốt bếp với 06:30 sáng hôm sau: ba hộp mẫu lưu
+              thức ăn phải giữ đủ 24 giờ — và một chiếc hộp chẳng cánh mà bay. Chạm để lật trang,
+              đọc xong em sẽ nhớ vì sao mẫu lưu phải nằm trong tủ mát 2–8°C.
+            </p>
+          </header>
+          <FlipbookComic />
+        </div>
+      </div>
+
+      {/* ---------- 2.3 Môi trường + 2.4 Ledger ---------- */}
       <div className="bg-paper text-ink">
         <div className="mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
           <header className="max-w-[76ch]">
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
-              2.2 / Môi trường làm việc
+              2.3 / Môi trường làm việc
             </p>
             <h3 className="mt-4 font-display text-[clamp(1.6rem,4vw,2.6rem)] font-medium leading-[1.12]">
               Cùng một nghề, <span className="italic text-accent">bốn thế giới khác nhau</span>
@@ -462,7 +537,7 @@ export function Section02ExploreCareer() {
           {/* Ledger cơ hội / thách thức */}
           <div data-perch data-perch-side="right" className="mt-16">
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
-              2.3 / Cơ hội &amp; thách thức
+              2.4 / Cơ hội &amp; thách thức
             </p>
             <h3 className="mt-4 font-display text-[clamp(1.6rem,4vw,2.6rem)] font-medium leading-[1.12]">
               Nói thẳng, <span className="italic text-accent">không tô hồng</span>
@@ -583,9 +658,41 @@ export function Section02ExploreCareer() {
         </div>
       </div>
 
-      {/* ---------- 2.4 Mini-game trên nền espresso ---------- */}
-      <div data-perch data-perch-side="right" className="relative z-[2] bg-linen py-14 lg:py-20">
+      {/* ---------- 2.5 Mini-game ---------- */}
+      {/* Không đặt z-index ở đây: ThePassFrame phủ toàn màn hình bằng fixed z-[260]
+          cần nổi trên cả header (z-50) và footer (z-2). */}
+      <div
+        data-perch
+        data-perch-side="right"
+        className="relative bg-linen py-14 lg:py-20"
+      >
         <div className="mx-auto w-full max-w-wide px-4 sm:px-5 lg:px-8">
+          <header className="mb-7 max-w-[62ch] lg:pr-56">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+              2.5 / Mini-game
+            </p>
+            <h3 className="mt-3 font-display text-[clamp(1.75rem,4.2vw,2.7rem)] font-medium leading-[1.12] text-ink">
+              {blueprint.ui.inspectionTitle}{" "}
+              <span className="italic text-accent">· {blueprint.ui.inspectionSubtitle}</span>
+            </h3>
+            <p className="mt-3 text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
+              Bạn là Bếp trưởng đứng quầy ra món: soi đĩa, bắt lỗi rồi đóng dấu. Chơi hết một ca
+              để tính hoàn thành chặng 02.
+            </p>
+            <p className="mt-4 inline-flex min-h-9 flex-wrap items-center gap-2 rounded-full border border-hairline bg-paper px-4 py-1.5 text-[13px] font-medium text-ink">
+              {kitchenPlayed ? (
+                <>
+                  <Star className="h-4 w-4 fill-honey-dark text-honey-dark" strokeWidth={1.5} aria-hidden="true" />
+                  Đã chơi {kitchenEntries.length} món · cao nhất {kitchenBestStars} sao
+                </>
+              ) : (
+                <>
+                  <Gamepad2 className="h-4 w-4 text-accent-deep" strokeWidth={1.5} aria-hidden="true" />
+                  Chưa chơi — cần 1 ca để hoàn thành chặng 02
+                </>
+              )}
+            </p>
+          </header>
           <ThePassFrame onResult={onKitchenResult} />
         </div>
       </div>

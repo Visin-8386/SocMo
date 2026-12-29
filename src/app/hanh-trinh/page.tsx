@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Gamepad2 } from "lucide-react";
 import { useJourney } from "@/components/layout/JourneyShell";
 import { HeroSection } from "@/components/journey/HeroSection";
 import { MaskReveal } from "@/components/ui/MaskReveal";
@@ -75,6 +75,12 @@ export default function JourneyMapPage() {
                 <span className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-muted">
                   {chapter.description}
                 </span>
+                {chapter.id === "chapter-2" ? (
+                  <span className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 text-[12px] font-medium text-accent-deep">
+                    <Gamepad2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    Có mini-game · chơi để hoàn thành chặng
+                  </span>
+                ) : null}
                 <span className="mt-4 flex items-center gap-1.5 text-sm font-medium text-accent-deep">
                   Vào chặng
                   <ArrowRight className="h-4 w-4 transition-transform group-active:translate-x-0.5" strokeWidth={1.5} aria-hidden="true" />

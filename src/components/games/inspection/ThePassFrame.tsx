@@ -40,6 +40,7 @@ function starsFromPoints(pts: number): number {
 export function ThePassFrame({ onResult }: ThePassFrameProps) {
   const [height, setHeight] = useState(980);
   const [fullscreen, setFullscreen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const onResultRef = useRef(onResult);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
@@ -193,25 +194,44 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
     return () => window.removeEventListener("message", onMessage);
   }, [setFullscreenState]);
 
+  // Lưu ý: không portal phần fullscreen ra khỏi vị trí — di chuyển iframe trong DOM sẽ
+  // tải lại game và mất ca vừa bắt đầu. Thay vào đó khối chứa (2.4) không tạo stacking
+  // context để lớp phủ fixed z-[260] nổi trên header/footer.
   return (
     <div
       ref={shellRef}
+      id="thepass"
       role={fullscreen ? "dialog" : undefined}
       aria-modal={fullscreen ? true : undefined}
       aria-label={fullscreen ? "Trạm Kiểm Duyệt Cửa Bếp — đang mở toàn màn hình" : undefined}
       className={
         fullscreen
           ? "thepass-fullscreen-shell fixed inset-0 z-[260] flex flex-col overflow-hidden bg-linen"
-          : undefined
+          : "scroll-mt-24"
       }
     >
       <div
         className={
           fullscreen
             ? "h-full w-full overflow-hidden"
-            : "overflow-hidden rounded-[28px] border border-hairline bg-linen shadow-[0_30px_70px_-40px_rgba(87,60,30,0.55)]"
+            : "relative overflow-hidden rounded-[28px] border border-hairline bg-linen shadow-[0_30px_70px_-40px_rgba(87,60,30,0.55)]"
         }
       >
+        {!loaded && !fullscreen ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-[1] flex h-[420px] flex-col items-center justify-center gap-3 rounded-[28px] bg-linen"
+          >
+            <span className="flex h-14 w-14 animate-pulse items-center justify-center rounded-full bg-accent text-paper">
+              <svg viewBox="0 0 24 24" className="ml-0.5 h-6 w-6" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+              Đang mở Trạm Kiểm Duyệt…
+            </p>
+          </div>
+        ) : null}
         <iframe
           ref={iframeRef}
           title="Trạm Kiểm Duyệt Cửa Bếp — trò chơi soi lỗi món ăn trong Mục 02"
@@ -221,12 +241,17 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
           loading="lazy"
           referrerPolicy="no-referrer"
           onLoad={() => {
+            setLoaded(true);
             iframeRef.current?.contentWindow?.postMessage(
               { type: "thepass:fullscreen", on: fullscreenRef.current },
               window.location.origin,
             );
           }}
-          className={fullscreen ? "thepass-fullscreen-iframe block w-full border-0" : "block w-full border-0"}
+          className={
+            fullscreen
+              ? "thepass-fullscreen-iframe block w-full border-0"
+              : "block w-full border-0 transition-opacity duration-300"
+          }
           style={fullscreen ? undefined : { height: `${height}px` }}
         />
       </div>

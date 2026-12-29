@@ -35,7 +35,7 @@ export const chefBlueprint: CareerBlueprint = {
       label: "Khám phá",
       anchor: "muc-02",
       route: "/muc-02-kham-pha",
-      description: "Bước vào một ca bếp thật: timeline một ngày, bốn môi trường, phim ảnh với thực tế và trạm kiểm duyệt.",
+      description: "Bước vào một ca bếp thật: timeline một ngày, truyện tranh lật trang “Hộp mẫu biến mất”, bốn môi trường, phim ảnh với thực tế — và game Trạm Kiểm Duyệt Cửa Bếp (chơi để hoàn thành chặng).",
     },
     {
       id: "chapter-3",
