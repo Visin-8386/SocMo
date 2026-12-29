@@ -122,7 +122,7 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
               <WorldOfKitchensArt />
             </div>
             <span className="sky-card-foot">
-              <span>4 môi trường làm việc trên 4 hòn đảo</span>
+              <span>5 chặng hành trình trên 5 hòn đảo</span>
               <span className="sky-card-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
             </span>
           </Link>
@@ -154,19 +154,20 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
   );
 }
 
-/** 4 hòn đảo nhỏ nối bằng đường đứt nét — 4 môi trường làm việc. */
+/** 5 hòn đảo nhỏ nối bằng đường đứt nét — 5 chặng hành trình. */
 function WorldOfKitchensArt() {
   const places = [
-    { theme: "quan-an" as const, label: "Nhà hàng cao cấp", style: { left: "2%", top: "2%", width: "38%", zIndex: 2 } },
-    { theme: "keo-ngot" as const, label: "Tiệm bánh", style: { right: "2%", top: "0%", width: "36%", zIndex: 2 } },
-    { theme: "mua-thu" as const, label: "Bếp trường học", style: { left: "10%", bottom: "2%", width: "37%", zIndex: 3 } },
-    { theme: "bien" as const, label: "Kinh doanh ẩm thực", style: { right: "8%", bottom: "0%", width: "38%", zIndex: 3 } },
+    { theme: "anh-dao" as const, label: "Hiểu mình", style: { left: "0%", top: "0%", width: "31%", zIndex: 2 } },
+    { theme: "quan-an" as const, label: "Khám phá", style: { left: "34%", top: "16%", width: "33%", zIndex: 3 } },
+    { theme: "sa-mac" as const, label: "Bản đồ tương lai", style: { right: "0%", top: "0%", width: "31%", zIndex: 2 } },
+    { theme: "mua-thu" as const, label: "Hành trang", style: { left: "10%", bottom: "-2%", width: "32%", zIndex: 4 } },
+    { theme: "keo-ngot" as const, label: "Hành động", style: { right: "9%", bottom: "-2%", width: "32%", zIndex: 4 } },
   ];
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }} aria-hidden="true">
       <svg viewBox="0 0 300 170" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
-        <path d="M85 55 Q150 20 215 50 M85 125 Q150 155 215 125 M80 60 Q60 95 85 120 M220 55 Q245 95 220 120" stroke="#ffffff" strokeWidth="3" strokeDasharray="6 7" fill="none" opacity="0.85" />
+        <path d="M55 48 Q78 36 102 56 M128 78 Q150 96 172 86 M198 52 Q222 36 246 48 M72 132 Q112 150 150 140 M180 140 Q218 148 240 128" stroke="#ffffff" strokeWidth="3" strokeDasharray="6 7" fill="none" opacity="0.85" />
       </svg>
       {places.map((p) => (
         <div key={p.label} style={{ position: "absolute", ...p.style }}>
@@ -195,43 +196,129 @@ function WorldOfKitchensArt() {
   );
 }
 
-/** Thớt gỗ + cà chua + dao + đồng hồ 00:60. */
+/** Thớt gỗ + cà chua, rau củ, dao bếp và đồng hồ 00:60 — minh hoạ cho thử thách đầu bếp. */
 function CuttingBoardArt() {
   return (
-    <svg viewBox="0 0 320 175" aria-hidden="true">
-      {/* Bóng */}
-      <ellipse cx="160" cy="158" rx="112" ry="10" fill="#1d6aa0" opacity="0.12" />
+    <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <radialGradient id="cb-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="cb-board-top" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f8d49c" />
+          <stop offset="100%" stopColor="#e3a75c" />
+        </linearGradient>
+        <linearGradient id="cb-board-side" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#b06a2c" />
+          <stop offset="100%" stopColor="#8a4b1a" />
+        </linearGradient>
+        <linearGradient id="cb-tomato" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+          <stop offset="0%" stopColor="#ff8272" />
+          <stop offset="55%" stopColor="#ef4a3c" />
+          <stop offset="100%" stopColor="#c92c22" />
+        </linearGradient>
+        <linearGradient id="cb-carrot" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffb85a" />
+          <stop offset="100%" stopColor="#ef8a1f" />
+        </linearGradient>
+        <linearGradient id="cb-blade" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="55%" stopColor="#dbe8f2" />
+          <stop offset="100%" stopColor="#a9bfd2" />
+        </linearGradient>
+        <linearGradient id="cb-handle" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#4a4f5c" />
+          <stop offset="100%" stopColor="#23262e" />
+        </linearGradient>
+        <linearGradient id="cb-timer" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#a85d20" />
+          <stop offset="100%" stopColor="#7c3e0f" />
+        </linearGradient>
+      </defs>
+
+      {/* Quầng sáng + bóng đổ dưới thớt */}
+      <circle cx="162" cy="92" r="88" fill="url(#cb-glow)" />
+      <ellipse cx="160" cy="158" rx="118" ry="10" fill="#1d6aa0" opacity="0.14" />
+
       {/* Thớt gỗ */}
-      <rect x="42" y="62" width="212" height="86" rx="16" fill="#d99b59" stroke="#a9662c" strokeWidth="4" />
-      <rect x="50" y="70" width="196" height="70" rx="11" fill="#e9b97a" />
-      <path d="M58 88 Q130 82 236 90 M58 122 Q150 128 236 118" stroke="#c88946" strokeWidth="2" fill="none" opacity="0.55" />
-      <circle cx="236" cy="105" r="6" fill="#a9662c" />
-      {/* Cà chua */}
-      <circle cx="106" cy="112" r="16" fill="#ef5343" stroke="#b83022" strokeWidth="2" />
-      <circle cx="106" cy="112" r="10" fill="#ff7b67" />
-      <circle cx="132" cy="118" r="13" fill="#e94736" stroke="#b83022" strokeWidth="2" />
-      <path d="M100 98 l6 5 l6 -5" stroke="#4f9d2f" strokeWidth="3" fill="none" strokeLinecap="round" />
-      {/* Rau */}
-      <path d="M206 106 q14 -22 28 -4 q-10 16 -28 4 Z" fill="#67c13b" stroke="#3f9222" strokeWidth="2" />
-      <path d="M212 108 q10 -12 18 -2" stroke="#a6e274" strokeWidth="2" fill="none" />
-      {/* Dao */}
-      <g transform="rotate(-24 168 104)">
-        <path d="M142 96 L206 96 L210 108 L142 108 Z" fill="#dce8f0" stroke="#8ba7ba" strokeWidth="2" />
-        <rect x="206" y="98" width="44" height="10" rx="5" fill="#3d4f5f" />
-        <circle cx="214" cy="103" r="1.8" fill="#c9d7e2" />
+      <g transform="rotate(-3 160 112)">
+        {/* Thành thớt (độ dày) */}
+        <rect x="40" y="82" width="242" height="74" rx="20" fill="url(#cb-board-side)" />
+        {/* Mặt thớt */}
+        <rect x="40" y="74" width="242" height="76" rx="20" fill="url(#cb-board-top)" stroke="#b9742f" strokeWidth="2" />
+        {/* Viền sáng mép trên */}
+        <rect x="48" y="78" width="226" height="9" rx="4.5" fill="#ffffff" opacity="0.35" />
+        {/* Vân gỗ */}
+        <path d="M54 94 Q118 87 196 95 T264 92" stroke="#c98a45" strokeWidth="2" fill="none" opacity="0.5" strokeLinecap="round" />
+        <path d="M56 130 Q126 138 206 128 T262 130" stroke="#c98a45" strokeWidth="2" fill="none" opacity="0.45" strokeLinecap="round" />
+        {/* Lỗ treo thớt */}
+        <circle cx="258" cy="120" r="6.5" fill="#6f3a12" />
+        <circle cx="258" cy="120" r="6.5" fill="none" stroke="#f8d49c" strokeWidth="1.5" opacity="0.4" />
       </g>
-      {/* Đồng hồ 00:60 */}
-      <g transform="translate(160 30)">
-        <rect x="-48" y="-18" width="96" height="34" rx="17" fill="#8b4a18" stroke="#ffffff" strokeWidth="3" />
-        <circle cx="-27" cy="-1" r="11" fill="#ffd45e" stroke="#8b4a18" strokeWidth="2" />
-        <path d="M-27 -7 L-27 -1 L-22 1" stroke="#8b4a18" strokeWidth="2" strokeLinecap="round" fill="none" />
-        <text x="12" y="6" textAnchor="middle" fill="#ffffff" fontSize="16" fontWeight="700" fontFamily="sans-serif">00:60</text>
+
+      {/* Lá rau thơm sau cà chua */}
+      <path d="M132 92 C142 78 158 82 152 96 C146 106 134 104 132 92 Z" fill="#5bbf3a" stroke="#3c8e24" strokeWidth="1.8" />
+      <path d="M137 93 Q144 88 149 90" stroke="#9fe37a" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+
+      {/* Cà chua chín */}
+      <circle cx="111" cy="108" r="21" fill="url(#cb-tomato)" stroke="#a8291f" strokeWidth="2" />
+      <ellipse cx="103" cy="100" rx="6.5" ry="3.6" fill="#ffffff" opacity="0.45" transform="rotate(-28 103 100)" />
+      <path d="M111 88 l3 6 6 -3 -4 6 6 3 -7 1 -1 6 -3 -6 -6 3 4 -6 -6 -3 7 -1 Z" fill="#4fae3f" stroke="#2f7d27" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M111 87 q2 -5 5 -6" stroke="#2f7d27" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+
+      {/* Lát cà rốt */}
+      <g>
+        <circle cx="150" cy="124" r="9" fill="url(#cb-carrot)" stroke="#d97616" strokeWidth="1.8" />
+        <circle cx="150" cy="124" r="4.6" fill="none" stroke="#ffe0a8" strokeWidth="1.6" />
+        <circle cx="166" cy="134" r="7" fill="url(#cb-carrot)" stroke="#d97616" strokeWidth="1.6" />
+        <circle cx="166" cy="134" r="3.4" fill="none" stroke="#ffe0a8" strokeWidth="1.4" />
+        <circle cx="178" cy="86" r="8" fill="url(#cb-carrot)" stroke="#d97616" strokeWidth="1.6" />
+        <circle cx="178" cy="86" r="3.8" fill="none" stroke="#ffe0a8" strokeWidth="1.4" />
       </g>
-      {/* Bong bóng lời sóc */}
-      <g transform="translate(248 132)">
-        <rect x="-62" y="-17" width="122" height="28" rx="14" fill="#ffffff" opacity="0.96" />
-        <path d="M-52 10 L-62 18 L-45 11 Z" fill="#ffffff" opacity="0.96" />
-        <text x="0" y="1" textAnchor="middle" fill="#1b577f" fontSize="10.5" fontWeight="700" fontFamily="sans-serif">Cắt nguyên liệu thật đều nhé!</text>
+
+      {/* Lát dưa chuột */}
+      <g>
+        <circle cx="222" cy="122" r="13" fill="#3f9a2f" />
+        <circle cx="222" cy="122" r="10" fill="#b9e588" />
+        <g stroke="#6faa45" strokeWidth="1.6" strokeLinecap="round">
+          <path d="M217 122 h10 M222 117 v10 M218.5 118.5 l7 7 M225.5 118.5 l-7 7" />
+        </g>
+        <circle cx="197" cy="138" r="9" fill="#3f9a2f" />
+        <circle cx="197" cy="138" r="6.8" fill="#b9e588" />
+        <path d="M193.5 138 h7 M197 134.5 v7" stroke="#6faa45" strokeWidth="1.3" strokeLinecap="round" />
+      </g>
+
+      {/* Vệt chuyển động của dao */}
+      <path d="M118 86 Q158 64 206 74" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" fill="none" opacity="0.75" />
+      <path d="M132 74 Q160 58 190 62" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.5" />
+
+      {/* Dao bếp */}
+      <g transform="translate(142 108) rotate(-24) scale(0.92)">
+        {/* Lưỡi dao */}
+        <path d="M0 0 L94 -6 L94 14 Q50 21 0 13 Z" fill="url(#cb-blade)" stroke="#7f99af" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M4 12 Q50 19 94 12" stroke="#ffffff" strokeWidth="2" fill="none" opacity="0.85" strokeLinecap="round" />
+        {/* Chốt dao */}
+        <rect x="92" y="-8" width="8" height="24" rx="3" fill="#9aa9b8" stroke="#7f8f9f" strokeWidth="1.2" />
+        {/* Cán dao */}
+        <rect x="99" y="-6" width="50" height="19" rx="8" fill="url(#cb-handle)" stroke="#161920" strokeWidth="1.5" />
+        <circle cx="112" cy="3.5" r="2.2" fill="#cfd8e3" />
+        <circle cx="130" cy="3.5" r="2.2" fill="#cfd8e3" />
+      </g>
+
+      {/* Điểm sáng khi cắt */}
+      <path d="M132 104 l3.2 -8 3.2 8 8 3.2 -8 3.2 -3.2 8 -3.2 -8 -8 -3.2 Z" fill="#fff6c9" stroke="#ffd45e" strokeWidth="1.4" strokeLinejoin="round" />
+      {/* Lấp lánh */}
+      <path d="M276 84 l2.2 -5.2 2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 Z" fill="#ffffff" opacity="0.9" />
+      <path d="M68 60 l1.6 -3.8 1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 Z" fill="#ffffff" opacity="0.8" />
+
+      {/* Đồng hồ tính giờ 00:60 */}
+      <g transform="translate(22 18)">
+        <rect x="0" y="3" width="100" height="34" rx="17" fill="#5c2c08" opacity="0.25" />
+        <rect x="0" y="0" width="100" height="34" rx="17" fill="url(#cb-timer)" stroke="#ffffff" strokeWidth="2.5" />
+        <circle cx="20" cy="17" r="10.5" fill="#ffd45e" stroke="#7c3e0f" strokeWidth="2" />
+        <path d="M20 11.5 V17 L24.5 19.5" stroke="#7c3e0f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <text x="62" y="22" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="800" fontFamily="Nunito, system-ui, sans-serif" letterSpacing="0.5">00:60</text>
       </g>
     </svg>
   );
