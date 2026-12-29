@@ -1,9 +1,3 @@
-export interface CinemaSeam {
-  fromP: number;
-  toP: number;
-  peakOpacity: number;
-}
-
 export type CinemaMode = "article" | "cinema";
 
 export type CinemaTierName = "hd" | "md" | "sm";

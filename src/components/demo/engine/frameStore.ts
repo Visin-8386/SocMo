@@ -1,8 +1,16 @@
 /**
- * Kho khung hình cho chế độ chiếu phim: tải ảnh WebP theo thứ tự ưu tiên,
- * giữ bitmap đã giải mã trong FrameLRU (kích thước theo tier) để vẽ tức thì.
- * Chỉ tải cửa sổ quanh vị trí hiện tại + khung "chìa" cho tới khi người dùng
- * thực sự cuộn (setEager) — không kéo cả bộ ảnh ngay khi mở trang.
+ * Kho khung hình cho chế độ chiếu phim: tải WebP theo thứ tự ưu tiên dưới dạng Blob,
+ * giải mã thành ImageBitmap sớm quanh vị trí đang hiển thị và giữ trong FrameLRU
+ * (kích thước theo tier) để vẽ tức thì.
+ *
+ * Quan trọng: `createImageBitmap(HTMLImageElement)` chặn main thread ~7–8ms mỗi khung
+ * (decode đồng bộ) — đủ để hụt vsync trên màn 144Hz/60Hz và gây cảm giác khựng khi cuộn.
+ * Vì vậy khung được tải bằng `fetch` → `Blob` → `createImageBitmap(Blob)`: phần gọi
+ * đồng bộ chỉ ~0,1ms, còn decode chạy ngoài main thread; bitmap được giải mã trước
+ * vài khung phía trước theo chiều cuộn nên lúc vẽ không phải chờ.
+ *
+ * Chỉ tải cửa sổ quanh vị trí hiện tại + khung "chìa" cho tới khi người dùng thực sự
+ * cuộn (setEager) — không kéo cả bộ ảnh ngay khi mở trang.
  *
  * Không phụ thuộc React. Chỉ dùng DOM khi thực sự chạy trong trình duyệt.
  */
@@ -30,7 +38,7 @@ export interface FrameStoreOptions {
 
 export interface ResolvedFrame {
   source: CanvasImageSource;
-  /** Chỉ số khung thực sự được trả về (có thể là khung chìa gần nhất). */
+  /** Chỉ số khung thực sự được trả về (có thể là khung gần nhất trong LRU). */
   frame: number;
   exact: boolean;
 }
@@ -49,8 +57,6 @@ const STATE_LOADING = 1;
 const STATE_LOADED = 2;
 const STATE_FAILED = 3;
 
-type BitmapSource = ImageBitmap | HTMLImageElement;
-
 function closeSource(source: CanvasImageSource): void {
   const maybe = source as { close?: () => void };
   if (typeof maybe.close === "function") maybe.close();
@@ -60,17 +66,28 @@ export class CinemaFrameStore {
   private readonly opts: Required<FrameStoreOptions>;
   private readonly total: number;
   private readonly state: Uint8Array;
-  private readonly images: Array<HTMLImageElement | null>;
+  // Blob WebP đã tải (chưa giải mã): giữ suốt phiên cinema để tạo lại bitmap khi bị LRU
+  // đuổi. Nén nên nhẹ (~18MB cho md) hơn nhiều so với bitmap đã giải mã.
+  private readonly blobs: Array<Blob | null>;
   private readonly lru: FrameLRU<CanvasImageSource>;
+  /** URL object cho fallback HTMLImageElement (khi không có createImageBitmap) để thu hồi. */
+  private readonly objectUrls = new WeakMap<CanvasImageSource, string>();
+  private readonly controllers = new Set<AbortController>();
   private readonly creating = new Set<number>();
+  private readonly decodeAhead: number;
+  private readonly decodeBehind: number;
   private disposed = false;
   private active = false;
   private eager = false;
   private fatal = false;
   private focus = 0;
+  private demand = 0;
+  private direction = 1;
   private inFlight = 0;
   private failedCount = 0;
   private decodedCount = 0;
+  private readonly bitmapFailed = new Set<number>();
+  private readonly retryTried = new Set<number>();
 
   constructor(options: FrameStoreOptions) {
     this.opts = {
@@ -85,8 +102,12 @@ export class CinemaFrameStore {
     };
     this.total = options.frameCount;
     this.state = new Uint8Array(this.total);
-    this.images = new Array<HTMLImageElement | null>(this.total).fill(null);
-    this.lru = new FrameLRU<CanvasImageSource>(this.opts.cacheSize, closeSource);
+    this.blobs = new Array<Blob | null>(this.total).fill(null);
+    this.lru = new FrameLRU<CanvasImageSource>(this.opts.cacheSize, (source) => this.releaseSource(source));
+    // Cửa sổ giải mã trước/sau quanh vị trí đang hiển thị, vừa trong LRU để bitmap
+    // giải mã sớm không đẩy chính khung đang vẽ ra ngoài (hd cache 16 → 8+3+1=12).
+    this.decodeAhead = Math.max(4, Math.floor(this.opts.cacheSize / 2));
+    this.decodeBehind = Math.max(2, Math.floor(this.opts.cacheSize / 5));
   }
 
   /** Bắt đầu (hoặc tạm dừng) tải. Gọi khi section gần viewport. */
@@ -106,9 +127,29 @@ export class CinemaFrameStore {
     if (eager) this.pump();
   }
 
+  /**
+   * Người dùng chủ động bật lại cinema sau khi store đã hạ cấp vì lỗi khung:
+   * xóa trạng thái fatal, đặt lại các khung hỏng để tải lại từ đầu.
+   */
+  retryAll(): void {
+    if (this.disposed || !this.fatal) return;
+    this.fatal = false;
+    this.failedCount = 0;
+    this.retryTried.clear();
+    for (let i = 0; i < this.total; i += 1) {
+      if (this.state[i] === STATE_FAILED) {
+        this.state[i] = STATE_NONE;
+        this.blobs[i] = null;
+      }
+    }
+    this.pump();
+  }
+
   setFocus(frame: number): void {
     const next = Math.min(this.total - 1, Math.max(0, frame));
     if (next === this.focus) return;
+    if (next > this.focus) this.direction = 1;
+    else if (next < this.focus) this.direction = -1;
     this.focus = next;
     this.pump();
   }
@@ -116,43 +157,41 @@ export class CinemaFrameStore {
   /**
    * Lấy nguồn vẽ tốt nhất cho khung `frame`:
    *  - bitmap đúng khung trong LRU;
-   *  - nếu chưa có: bitmap gần nhất trong LRU;
-   *  - nếu chưa có: ảnh đã tải gần nhất (thường là khung chìa).
-   * Đồng thời kích hoạt giải mã bitmap cho khung đúng nếu ảnh đã tải xong.
+   *  - nếu chưa có: bitmap gần nhất trong LRU (vừa giải mã xong trong lúc chờ);
+   *  - đồng thời kích hoạt giải mã trước cửa sổ quanh vị trí đang hiển thị.
    */
-  resolve(frame: number): ResolvedFrame | null {
+  resolve(frame: number, advanceDemand = true): ResolvedFrame | null {
     if (this.disposed) return null;
     const target = Math.min(this.total - 1, Math.max(0, frame));
+    if (advanceDemand) {
+      if (target > this.demand) this.direction = 1;
+      else if (target < this.demand) this.direction = -1;
+      this.demand = target;
+      this.ensureAround(target);
+    }
     const exact = this.lru.get(target);
     if (exact !== undefined) return { source: exact, frame: target, exact: true };
 
-    if (this.state[target] === STATE_LOADED) this.ensureBitmap(target);
+    // Bitmap gần nhất trong LRU (không dùng HTMLImageElement: drawImage ảnh chưa decode
+    // có thể kéo decode đồng bộ vào đúng nhịp vẽ → hụt vsync).
+    const nearLru = this.nearestLru(target);
+    if (nearLru) return { source: nearLru.source, frame: nearLru.frame, exact: false };
+    return null;
+  }
 
-    // Bitmap gần nhất trong LRU
+  private nearestLru(frame: number): { source: CanvasImageSource; frame: number; dist: number } | null {
     let bestKey = -1;
     let bestDist = Number.POSITIVE_INFINITY;
     for (const key of this.lru.keys()) {
-      const dist = Math.abs(key - target);
+      const dist = Math.abs(key - frame);
       if (dist < bestDist) {
         bestDist = dist;
         bestKey = key;
       }
     }
-    if (bestKey >= 0) {
-      const source = this.lru.get(bestKey);
-      if (source) return { source, frame: bestKey, exact: false };
-    }
-
-    // Ảnh đã tải gần nhất
-    const imgFrame = this.nearestLoaded(target);
-    if (imgFrame >= 0) {
-      const img = this.images[imgFrame];
-      if (img) {
-        this.ensureBitmap(imgFrame);
-        return { source: img, frame: imgFrame, exact: false };
-      }
-    }
-    return null;
+    if (bestKey < 0) return null;
+    const source = this.lru.get(bestKey);
+    return source ? { source, frame: bestKey, dist: bestDist } : null;
   }
 
   stats(): FrameStoreStats {
@@ -169,11 +208,25 @@ export class CinemaFrameStore {
   dispose(): void {
     this.disposed = true;
     this.active = false;
+    for (const controller of this.controllers) controller.abort();
+    this.controllers.clear();
     this.lru.clear();
     this.creating.clear();
+    this.bitmapFailed.clear();
+    this.retryTried.clear();
+    this.blobs.fill(null);
   }
 
   // ---------------------------------------------------------------- nội bộ
+
+  private releaseSource(source: CanvasImageSource): void {
+    const url = this.objectUrls.get(source);
+    if (url && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
+      URL.revokeObjectURL(url);
+      this.objectUrls.delete(source);
+    }
+    closeSource(source);
+  }
 
   private urlFor(frame: number): string {
     const base = this.opts.baseUrl.replace(/\/+$/, "");
@@ -196,14 +249,28 @@ export class CinemaFrameStore {
   }
 
   /**
-   * Chưa eager: ưu tiên khung trong cửa sổ quanh focus (gần nhất trước), rồi mới
-   * tới các khung "chìa" (keyStep) để có ảnh thay thế khi nhảy xa.
-   * Đã eager: khung chìa trước, rồi phủ dần gần focus nhất (ưu tiên phía trước).
+   * Chưa eager: ưu tiên khung trong cửa sổ quanh focus (phía trước theo chiều cuộn
+   * dài hơn phía sau), rồi mới tới các khung "chìa" (keyStep) để có ảnh thay thế khi nhảy xa.
+   * Đã eager: khung gần focus nhất trước (theo chiều cuộn), rồi phủ dần ra — không tải
+   * khung chìa khắp phim trước những khung ngay trước mắt người xem.
    */
   private pickNext(): number {
+    // Khung hỏng tạm thời (rớt một request) gần focus: thử lại đúng một lần.
+    for (let d = 0; d <= 4; d += 1) {
+      const candidates = d === 0 ? [this.focus] : [this.focus + d, this.focus - d];
+      for (const f of candidates) {
+        if (f >= 0 && f < this.total && this.state[f] === STATE_FAILED && !this.retryTried.has(f)) {
+          this.retryTried.add(f);
+          this.state[f] = STATE_NONE;
+          return f;
+        }
+      }
+    }
     if (!this.eager) {
-      const lo = Math.max(0, this.focus - this.opts.windowBack);
-      const hi = Math.min(this.total - 1, this.focus + this.opts.windowForward);
+      const back = this.direction > 0 ? this.opts.windowBack : this.opts.windowForward;
+      const fwd = this.direction > 0 ? this.opts.windowForward : this.opts.windowBack;
+      const lo = Math.max(0, this.focus - back);
+      const hi = Math.min(this.total - 1, this.focus + fwd);
       let near = -1;
       let nearDist = Number.POSITIVE_INFINITY;
       for (let f = lo; f <= hi; f += 1) {
@@ -220,53 +287,72 @@ export class CinemaFrameStore {
       }
       return -1;
     }
-    for (let f = 0; f < this.total; f += this.opts.keyStep) {
-      if (this.state[f] === STATE_NONE) return f;
-    }
-    let best = -1;
-    let bestScore = Number.POSITIVE_INFINITY;
-    for (let f = 0; f < this.total; f += 1) {
-      if (this.state[f] !== STATE_NONE) continue;
-      const score = f >= this.focus ? f - this.focus : (this.focus - f) * 4 + 24;
-      if (score < bestScore) {
-        bestScore = score;
-        best = f;
+    // Eager: khung trên đoạn demand→focus trước (chắc chắn sẽ hiện trong vài nhịp tới),
+    // rồi mở rộng từ focus theo chiều cuộn (lookahead), khung chìa sau cùng.
+    {
+      const dir = this.focus >= this.demand ? 1 : -1;
+      for (let f = this.demand; dir > 0 ? f <= this.focus : f >= this.focus; f += dir) {
+        if (this.state[f] === STATE_NONE) return f;
       }
     }
-    return best;
+    for (let d = 0; d < this.total; d += 1) {
+      const ahead = this.focus + this.direction * d;
+      if (ahead >= 0 && ahead < this.total && this.state[ahead] === STATE_NONE) return ahead;
+      if (d === 0) continue;
+      const behind = this.focus - this.direction * d;
+      if (behind >= 0 && behind < this.total && this.state[behind] === STATE_NONE) return behind;
+    }
+    return -1;
   }
 
   private startLoad(frame: number): void {
-    if (typeof Image === "undefined") {
-      this.fail(frame);
+    if (typeof fetch !== "function" || typeof AbortController !== "function") {
+      // Không qua fail() ở đây: fail() gọi pump() → startLoad() → đệ quy vô hạn.
+      this.state[frame] = STATE_FAILED;
+      this.failedCount += 1;
+      if (this.failedCount > this.total * CINEMA_TUNING.maxFailRatio && !this.fatal) {
+        this.fatal = true;
+        this.opts.onFatal();
+      }
       return;
     }
     this.state[frame] = STATE_LOADING;
     this.inFlight += 1;
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => {
-      if (this.disposed) return;
+    const controller = new AbortController();
+    this.controllers.add(controller);
+    const settle = () => {
+      this.controllers.delete(controller);
       this.inFlight = Math.max(0, this.inFlight - 1);
-      if (this.state[frame] === STATE_FAILED) return;
-      this.state[frame] = STATE_LOADED;
-      this.images[frame] = img;
-      // Khung vừa tải xong nằm trong cửa sổ quanh focus → giải mã ngay
-      if (Math.abs(frame - this.focus) <= CINEMA_TUNING.windowForward + 4) this.ensureBitmap(frame);
-      this.opts.onDirty();
-      this.pump();
     };
-    img.onerror = () => {
-      if (this.disposed) return;
-      this.inFlight = Math.max(0, this.inFlight - 1);
-      if (this.state[frame] !== STATE_FAILED) this.fail(frame);
-    };
-    img.src = this.urlFor(frame);
+    fetch(this.urlFor(frame), { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.blob();
+      })
+      .then((blob) => {
+        if (this.disposed) return;
+        settle();
+        if (this.state[frame] === STATE_FAILED) return;
+        this.state[frame] = STATE_LOADED;
+        this.blobs[frame] = blob;
+        // Blob đã có quanh vị trí đang hiển thị → giải mã bitmap ngay (không chặn main thread).
+        const rel = (frame - this.demand) * this.direction;
+        if (rel >= -this.decodeBehind && rel <= this.decodeAhead) this.ensureAround(this.demand);
+        this.opts.onDirty();
+        this.pump();
+      })
+      .catch(() => {
+        if (this.disposed || controller.signal.aborted) return;
+        settle();
+        if (this.state[frame] === STATE_FAILED) return;
+        this.fail(frame);
+      });
   }
 
   private fail(frame: number): void {
     this.state[frame] = STATE_FAILED;
-    this.failedCount += 1;
+    // Thử lại (retryTried) hỏng lần hai không tính thêm vào tỉ lệ lỗi lãng phí.
+    if (!this.retryTried.has(frame)) this.failedCount += 1;
     if (this.failedCount > this.total * CINEMA_TUNING.maxFailRatio) {
       if (!this.fatal) {
         this.fatal = true;
@@ -278,43 +364,97 @@ export class CinemaFrameStore {
     this.pump();
   }
 
+  /**
+   * Giải mã bitmap cho cửa sổ quanh `frame`: khung đang hiển thị trước, rồi lần lượt
+   * các khung phía trước theo chiều cuộn (xa dần), rồi vài khung phía sau. Giới hạn
+   * số tác vụ đồng thời bằng `concurrency`; xong một khung sẽ gọi lại để lấp đầy cửa sổ.
+   */
+  private ensureAround(frame: number): void {
+    if (this.disposed) return;
+    this.tryDecode(frame);
+    const maxD = Math.max(this.decodeAhead, this.decodeBehind);
+    for (let d = 1; d <= maxD; d += 1) {
+      if (d <= this.decodeAhead) this.tryDecode(frame + this.direction * d);
+      if (d <= this.decodeBehind) this.tryDecode(frame - this.direction * d);
+    }
+  }
+
+  private tryDecode(frame: number): void {
+    if (frame < 0 || frame >= this.total) return;
+    if (this.creating.size >= this.opts.concurrency) return;
+    if (this.lru.has(frame) || this.creating.has(frame) || this.bitmapFailed.has(frame)) return;
+    if (this.state[frame] !== STATE_LOADED || !this.blobs[frame]) return;
+    this.ensureBitmap(frame);
+  }
+
   private ensureBitmap(frame: number): void {
-    if (this.disposed || this.lru.has(frame) || this.creating.has(frame)) return;
-    const img = this.images[frame];
-    if (!img) return;
+    if (this.disposed || this.lru.has(frame) || this.creating.has(frame) || this.bitmapFailed.has(frame)) return;
+    const blob = this.blobs[frame];
+    if (!blob) return;
     this.creating.add(frame);
-    this.makeBitmap(img)
+    let pending: Promise<CanvasImageSource | null>;
+    try {
+      pending = this.makeBitmap(blob);
+    } catch {
+      this.creating.delete(frame);
+      this.bitmapFailed.add(frame);
+      if (!this.disposed) this.opts.onDirty();
+      return;
+    }
+    pending
       .then((source) => {
         this.creating.delete(frame);
         if (this.disposed || !source) {
-          if (source) closeSource(source);
+          if (source) this.releaseSource(source);
+          else this.bitmapFailed.add(frame);
           return;
         }
-        this.decodedCount += 1;
         // Nếu LRU đã có khung này (do một yêu cầu khác vừa xong) thì set() tự đóng bản thừa
-        this.lru.set(frame, source, this.focus);
+        // và bản mới không được tính là decoded.
+        const isNew = !this.lru.has(frame);
+        // Đuổi khung xa vị trí đang hiển thị (demand) nhất — không lấy focus dự đoán
+        // phía trước, nếu không các khung đang/ sắp hiện ngay trước mắt bị đẩy khỏi LRU.
+        this.lru.set(frame, source, this.demand);
+        if (isNew) this.decodedCount += 1;
+        // Vừa xong một khung → lấp tiếp cửa sổ giải mã trước nếu còn thiếu.
+        this.ensureAround(this.demand);
         this.opts.onDirty();
       })
       .catch(() => {
         this.creating.delete(frame);
-        if (!this.disposed) this.fail(frame);
+        // Không giải mã được bitmap: đánh dấu để không thử lại vô hạn.
+        this.bitmapFailed.add(frame);
+        if (!this.disposed) this.opts.onDirty();
       });
   }
 
-  private makeBitmap(img: HTMLImageElement): Promise<BitmapSource | null> {
+  private makeBitmap(blob: Blob): Promise<CanvasImageSource | null> {
     if (typeof createImageBitmap === "function") {
-      return createImageBitmap(img).catch(() => img);
+      // Blob: phần đồng bộ ~0,1ms, decode thật chạy ngoài main thread (khác hẳn
+      // createImageBitmap(HTMLImageElement) chặn ~7–8ms). Nếu trình duyệt không hỗ trợ
+      // Blob/WebP thì rơi xuống HTMLImageElement từ object URL.
+      return createImageBitmap(blob).catch(() => this.makeImageFallback(blob));
     }
-    return Promise.resolve(img);
+    return this.makeImageFallback(blob);
   }
 
-  private nearestLoaded(frame: number): number {
-    for (let d = 0; d < this.total; d += 1) {
-      const left = frame - d;
-      if (left >= 0 && this.state[left] === STATE_LOADED) return left;
-      const right = frame + d;
-      if (d !== 0 && right < this.total && this.state[right] === STATE_LOADED) return right;
+  private makeImageFallback(blob: Blob): Promise<CanvasImageSource | null> {
+    if (typeof Image === "undefined" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
+      return Promise.resolve(null);
     }
-    return -1;
+    const url = URL.createObjectURL(blob);
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        this.objectUrls.set(img, url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      };
+      img.src = url;
+    });
   }
 }

@@ -36,9 +36,7 @@ function shortName(kicker: string, fallback: string): string {
 export function ScrollCinema() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const scaleRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const ambientRef = useRef<HTMLCanvasElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
   const railFills = useRef<Array<HTMLSpanElement | null>>([]);
 
@@ -46,9 +44,7 @@ export function ScrollCinema() {
     () => ({
       section: sectionRef,
       stage: stageRef,
-      scale: scaleRef,
       canvas: canvasRef,
-      ambient: ambientRef,
       hint: hintRef,
       railFills,
     }),
@@ -64,9 +60,12 @@ export function ScrollCinema() {
   const lastAnnounceRef = useRef("");
   useEffect(() => {
     if (!isCinema) return;
-    if (activeIdx < 0 && !atEnd) return;
+    if (activeIdx < 0 && !atEnd) {
+      lastAnnounceRef.current = "";
+      return;
+    }
     const beat = CINEMA_BEATS[activeIdx];
-    const next = atEnd ? "Cuối phim" : `Cảnh ${beat?.id ?? "01"} trên 6`;
+    const next = atEnd ? "Cuối phim" : beat ? `Cảnh ${beat.id}: ${beat.title}` : "";
     const timer = window.setTimeout(() => {
       if (next !== lastAnnounceRef.current) {
         lastAnnounceRef.current = next;
@@ -83,8 +82,15 @@ export function ScrollCinema() {
 
   const homeTier = CINEMA_TIERS[tier];
 
+  const handleToggleMode = () => {
+    const label = isCinema ? "Bản đọc tĩnh" : "Chế độ chiếu phim";
+    lastAnnounceRef.current = label;
+    setAnnounce(label);
+    toggleMode();
+  };
+
   return (
-    <div className="cinema-page" data-mode={mode} style={rootStyle}>
+    <main className="cinema-page" data-mode={mode} style={rootStyle}>
       {!isCinema ? (
         <a className="cinema-skip" href="#cinema-beats">
           Bỏ qua phần mở đầu, đọc nội dung
@@ -101,17 +107,15 @@ export function ScrollCinema() {
           <button
             type="button"
             className="cinema-mode-btn"
-            onClick={toggleMode}
+            onClick={handleToggleMode}
             aria-label={isCinema ? "Chuyển sang bản đọc tĩnh" : "Bật bản chiếu phim có hiệu ứng cuộn"}
           >
             {isCinema ? "Bản đọc" : "Bản chiếu phim"}
           </button>
         </div>
-        {isCinema ? (
-          <p className="cinema-sr" aria-live="polite" aria-atomic="true">
-            {announce}
-          </p>
-        ) : null}
+        <p className="cinema-sr" aria-live="polite" aria-atomic="true">
+          {announce}
+        </p>
       </header>
 
       {!isCinema ? (
@@ -147,22 +151,22 @@ export function ScrollCinema() {
         ) : null}
 
         <div ref={stageRef} className="cinema-sticky">
-          <div className="cinema-ambient" aria-hidden="true">
-            <canvas ref={ambientRef} width={64} height={36} />
-          </div>
-
-          <div ref={scaleRef} className="cinema-scale" aria-hidden="true">
-            {/* next/image không tối ưu được ảnh WebP tĩnh trong bản export tĩnh; ảnh đã được sinh tối ưu sẵn */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              className="cinema-poster"
-              src={cuonAssetUrl("poster.webp")}
-              width={CINEMA_POSTER.width}
-              height={CINEMA_POSTER.height}
-              alt=""
-              fetchPriority="high"
-              decoding="async"
-            />
+          <div className="cinema-scale" aria-hidden="true">
+            {isCinema ? (
+              <>
+                {/* next/image không tối ưu được ảnh WebP tĩnh trong bản export tĩnh; ảnh đã được sinh tối ưu sẵn */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className="cinema-poster"
+                  src={cuonAssetUrl("poster.webp")}
+                  width={CINEMA_POSTER.width}
+                  height={CINEMA_POSTER.height}
+                  alt=""
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </>
+            ) : null}
             <canvas
               ref={canvasRef}
               className="cinema-canvas"
@@ -172,7 +176,6 @@ export function ScrollCinema() {
             />
           </div>
 
-          <div className="cinema-grain" aria-hidden="true" />
           <div className="cinema-scrim" aria-hidden="true" />
           <div ref={hintRef} className="cinema-hint" aria-hidden="true">
             <span className="cinema-hint-dot" />
@@ -195,7 +198,7 @@ export function ScrollCinema() {
                       decoding="async"
                     />
                   </figure>
-                  <div className={`cinema-beat-copy cinema-copy-${beat.layout} cinema-copy-${beat.size}`}>
+                  <div className="cinema-beat-copy">
                     <p className="cinema-kicker">{beat.kicker}</p>
                     <h2 className="cinema-title">{beat.title}</h2>
                     <p className="cinema-body">{beat.body}</p>
@@ -275,6 +278,6 @@ export function ScrollCinema() {
           <p className="cinema-outro-brand">{CINEMA_OUTRO.brand}</p>
         </section>
       ) : null}
-    </div>
+    </main>
   );
 }

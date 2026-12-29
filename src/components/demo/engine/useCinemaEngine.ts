@@ -3,8 +3,9 @@
 /**
  * Engine của trang demo /demo-cuon:
  *  - chọn chế độ ban đầu (article / cinema) và tier ảnh từ môi trường + lựa chọn trong phiên
- *  - vòng rAF đọc tiến độ cuộn thật (sticky + runway), damping, vẽ khung qua canvas
- *  - điều khiển gợi ý cuộn, hiệu ứng zoom nhẹ, thanh tua tiến độ bằng DOM trực tiếp
+ *  - vòng rAF đọc tiến độ cuộn thật (sticky + runway), lò xo tới hạn có feedforward
+ *    vận tốc bám đích, vẽ khung (hòa phân số khi cuộn chậm) qua canvas
+ *  - điều khiển gợi ý cuộn, thanh tua tiến độ bằng DOM trực tiếp
  *    (không re-render mỗi khung; chỉ ghi style khi giá trị đổi)
  *  - bàn phím: ←/→ cảnh trước/sau, Home về đầu, End tới cuối phim
  *  - chuyển đổi "Bản đọc" ↔ "Bản chiếu phim" có giữ vị trí tương đối
@@ -29,10 +30,12 @@ import {
 import {
   beatAt,
   clamp01,
-  damp,
+  estimateTargetVel,
   hintOpacity,
   progressToFrame,
+  progressToFrameFloat,
   railFill,
+  springStep,
   type BeatSpan,
 } from "./cinemaMath";
 import { CinemaFrameStore } from "./frameStore";
@@ -53,9 +56,7 @@ const STORAGE_KEY = "demo-cuon:mode";
 export interface CinemaElements {
   section: RefObject<HTMLElement | null>;
   stage: RefObject<HTMLDivElement | null>;
-  scale: RefObject<HTMLDivElement | null>;
   canvas: RefObject<HTMLCanvasElement | null>;
-  ambient: RefObject<HTMLCanvasElement | null>;
   hint: RefObject<HTMLDivElement | null>;
   railFills: RefObject<Array<HTMLSpanElement | null>>;
 }
@@ -73,13 +74,18 @@ export interface CinemaEngineApi {
 
 interface Runtime {
   cur: number;
+  vel: number;
   target: number;
+  targetVel: number;
+  prevTarget: number;
+  lastFloatFrame: number;
+  frameVel: number;
   drawnFrame: number;
-  ambientFrame: number;
+  drawnKey: number;
   raf: number;
   running: boolean;
   lastTs: number;
-  tau: number;
+  omega: number;
   visible: boolean;
 }
 
@@ -89,6 +95,9 @@ interface DebugApi {
   mode: CinemaMode;
   p: number;
   target: number;
+  vel: number;
+  targetVel: number;
+  frameVel: number;
   frame: string | undefined;
   store: ReturnType<CinemaFrameStore["stats"]> | null;
   gotoProgress: (p: number) => void;
@@ -97,7 +106,10 @@ interface DebugApi {
   restart: () => void;
 }
 
-type PendingSwitch = { kind: "beat"; index: number } | { kind: "progress"; p: number };
+type PendingSwitch =
+  | { kind: "beat"; index: number }
+  | { kind: "end" }
+  | { kind: "progress"; p: number };
 
 type StyleProp = "opacity" | "transform" | "pointerEvents";
 
@@ -166,10 +178,12 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
   const debugRef = useRef(false);
   const pendingRef = useRef<PendingSwitch | null>(null);
   const apiRef = useRef<{ rt: Runtime; kick: () => void; store: CinemaFrameStore } | null>(null);
+  // Frame store được tái dùng qua các lần chuyển Bản đọc ↔ chiếu phim (chỉ tạo lại khi
+  // đổi tier): tải/giải mã lại 431 khung mỗi lần chuyển gây khựng và tốn bộ nhớ.
+  const storeRef = useRef<{ tier: CinemaTierName; store: CinemaFrameStore } | null>(null);
 
   /** Xoá mọi style đặt trực tiếp bởi engine để chế độ đọc hiển thị đúng CSS tĩnh. */
   const resetInline = useCallback(() => {
-    if (els.scale.current) els.scale.current.style.transform = "";
     if (els.hint.current) els.hint.current.style.opacity = "";
     for (const fill of els.railFills.current ?? []) {
       if (fill) fill.style.transform = "";
@@ -211,7 +225,7 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       scrollToProgress((span.fromP + span.toP) / 2, true);
       const api = apiRef.current;
       if (api) {
-        api.rt.tau = CINEMA_TUNING.tauJump;
+        api.rt.omega = CINEMA_TUNING.springOmegaJump;
         api.kick();
       }
     },
@@ -222,7 +236,7 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
     scrollToProgress(0.985, true);
     const api = apiRef.current;
     if (api) {
-      api.rt.tau = CINEMA_TUNING.tauJump;
+      api.rt.omega = CINEMA_TUNING.springOmegaJump;
       api.kick();
     }
   }, [scrollToProgress]);
@@ -231,7 +245,7 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
     scrollToProgress(0, true);
     const api = apiRef.current;
     if (api) {
-      api.rt.tau = CINEMA_TUNING.tauJump;
+      api.rt.omega = CINEMA_TUNING.springOmegaJump;
       api.kick();
     }
   }, [scrollToProgress]);
@@ -239,13 +253,40 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
   const toggleMode = useCallback(() => {
     const curMode = modeRef.current;
     if (curMode === "cinema") {
-      pendingRef.current = { kind: "beat", index: Math.max(0, activeIdxRef.current) };
+      pendingRef.current = atEndRef.current
+        ? { kind: "end" }
+        : {
+            kind: "beat",
+            index: activeIdxRef.current >= 0 ? activeIdxRef.current : Math.max(0, lastBeatRef.current),
+          };
       modeRef.current = "article";
       writeStoredMode("article");
       setMode("article");
     } else {
-      const idx = Math.min(SPANS.length - 1, Math.max(0, activeIdxRef.current));
-      const p = atEndRef.current ? 0.97 : (SPANS[idx].fromP + SPANS[idx].toP) / 2;
+      // Suy vị trí từ DOM bản đọc: thẻ kết nếu điểm giữa viewport nằm trong đó,
+      // ngược lại cảnh chứa/gần điểm giữa nhất — không dùng ref của thời cinema.
+      const midY = window.innerHeight / 2;
+      let p: number | null = null;
+      const endPanel = document.querySelector<HTMLElement>(".cinema-end-panel");
+      const er = endPanel?.getBoundingClientRect();
+      if (er && er.top <= midY && midY < er.bottom) p = 0.97;
+      if (p === null) {
+        let bestIdx = 0;
+        let bestDist = Number.POSITIVE_INFINITY;
+        CINEMA_BEATS.forEach((beat, i) => {
+          const li = document.querySelector<HTMLElement>(`[data-cinema-beat="${beat.id}"]`);
+          if (!li) return;
+          const r = li.getBoundingClientRect();
+          if (r.top <= midY && midY < r.bottom) bestIdx = i;
+          const d = r.top <= midY ? midY - r.bottom : r.top - midY;
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        });
+        const span = SPANS[bestIdx];
+        p = span ? (span.fromP + span.toP) / 2 : 0;
+      }
       pendingRef.current = { kind: "progress", p };
       modeRef.current = "cinema";
       writeStoredMode("cinema");
@@ -265,7 +306,7 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
     if (!section || !stage || !canvas) return;
 
     const dims = CINEMA_TIERS[tier];
-    const renderer = createRenderer(canvas, els.ambient.current);
+    const renderer = createRenderer(canvas);
     if (!renderer) {
       modeRef.current = "article";
       writeStoredMode("article");
@@ -276,53 +317,61 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
 
     let disposed = false;
 
-    const readRaw = (): number => {
-      const total = section.offsetHeight - stage.offsetHeight;
-      if (total <= 1) return 0;
-      const rect = section.getBoundingClientRect();
-      return clamp01(-rect.top / total);
+    // Hình học runway được đo lại chỉ khi resize/mount — không đọc layout mỗi nhịp rAF.
+    const geom = { top: 0, total: 1 };
+    const measure = (): void => {
+      geom.total = Math.max(1, section.offsetHeight - stage.offsetHeight);
+      geom.top = section.getBoundingClientRect().top + window.scrollY;
     };
+    measure();
+    const readRaw = (): number => clamp01((window.scrollY - geom.top) / geom.total);
 
     const initial = readRaw();
+    const initialFloat = progressToFrameFloat(initial, FRAME_COUNT, CINEMA_SEGMENTS);
     const rt: Runtime = {
       cur: initial,
+      vel: 0,
       target: initial,
+      targetVel: 0,
+      prevTarget: initial,
+      lastFloatFrame: initialFloat,
+      frameVel: 0,
       drawnFrame: -1,
-      ambientFrame: -999,
+      drawnKey: -1,
       raf: 0,
       running: false,
       lastTs: 0,
-      tau: CINEMA_TUNING.tau,
+      omega: CINEMA_TUNING.springOmega,
       visible: true,
     };
 
-    const store = new CinemaFrameStore({
-      baseUrl: CINEMA_ASSET_BASE,
-      tier,
-      frameCount: FRAME_COUNT,
-      assetVersion: CINEMA_ASSET_VERSION,
-      pad: dims.pad,
-      cacheSize: dims.cacheSize,
-      onDirty: () => {
-        if (!disposed) kick();
-      },
-      onFatal: () => {
-        if (disposed) return;
-        modeRef.current = "article";
-        writeStoredMode("article");
-        setMode("article");
-      },
-    });
+    let store = storeRef.current?.tier === tier ? storeRef.current.store : null;
+    if (!store) {
+      storeRef.current?.store.dispose();
+      store = new CinemaFrameStore({
+        baseUrl: CINEMA_ASSET_BASE,
+        tier,
+        frameCount: FRAME_COUNT,
+        assetVersion: CINEMA_ASSET_VERSION,
+        pad: dims.pad,
+        cacheSize: dims.cacheSize,
+        onDirty: () => {
+          apiRef.current?.kick();
+        },
+        onFatal: () => {
+          modeRef.current = "article";
+          writeStoredMode("article");
+          setMode("article");
+        },
+      });
+      storeRef.current = { tier, store };
+    } else {
+      store.retryAll();
+    }
 
     const apply = (p: number) => {
       // Gợi ý cuộn: chỉ hiện lúc mới vào rồi tắt dần hết cảnh 01
       setStyle(els.hint.current, "opacity", hintOpacity(p, CINEMA_HINT.holdUntilP, CINEMA_HINT.goneByP).toFixed(3));
-
-      // Hiệu ứng "bay" rất nhẹ: zoom 1,03 → 1,00 khi cuộn hết phim
-      if (els.scale.current) {
-        const s = CINEMA_TUNING.scaleFrom - (CINEMA_TUNING.scaleFrom - 1) * p;
-        setStyle(els.scale.current, "transform", `scale(${s.toFixed(4)})`);
-      }
 
       // Thanh tua tiến độ: 6 đốt cảnh + đốt cuối phim
       for (let i = 0; i <= SPANS.length; i += 1) {
@@ -354,19 +403,62 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
     };
 
     const draw = () => {
-      const frame = progressToFrame(rt.cur, FRAME_COUNT, CINEMA_SEGMENTS);
-      store.setFocus(frame);
-      const res = store.resolve(frame);
-      if (!res) return;
-      if (res.frame === rt.drawnFrame) return;
-      renderer.draw(res.source);
-      // Nền ambient chỉ cần đổi mỗi ≥ 4 khung (mượt là đủ, tiết kiệm raster)
-      if (Math.abs(res.frame - rt.ambientFrame) >= 4) {
-        renderer.drawAmbient(res.source);
-        rt.ambientFrame = res.frame;
+      const fFloat = progressToFrameFloat(rt.cur, FRAME_COUNT, CINEMA_SEGMENTS);
+      const lo = Math.max(0, Math.min(FRAME_COUNT - 1, Math.floor(fFloat)));
+      const frac = fFloat - lo;
+      const nearest = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(fFloat)));
+      // Focus tải/decode nhìn trước theo vận tốc đích (~0,35 s): cuộn nhanh thì khung
+      // sắp tới vẫn được chuẩn bị trước khi tay tới nơi.
+      const predictedP = clamp01(rt.target + rt.targetVel * CINEMA_TUNING.lookaheadSec);
+      store.setFocus(progressToFrame(predictedP, FRAME_COUNT, CINEMA_SEGMENTS));
+      const resLo = store.resolve(lo);
+      if (!resLo) return;
+
+      // Hòa khung phân số ở MỌI tốc độ (không còn cắt theo frameVel): mỗi nhịp vsync vẽ
+      // chồng khung lo với khung lo+1 theo alpha = frac, nên vị trí ảnh biến thiên liên tục
+      // kể cả khi chậm dần tới dừng (trước đây dưới 2 khung/s tắt hòa → bước nhảy nửa
+      // khung lúc dừng) và khi cuộn nhanh trên màn 60Hz (trước đây trên 55 khung/s tắt
+      // hòa → bước nhảy 2–5 khung thất thường). Chỉ cần cả hai khung kề đều có sẵn đúng.
+      const exactLo = resLo.exact && resLo.frame === lo;
+      const wantBlend = exactLo && frac > 0.001 && lo < FRAME_COUNT - 1;
+      let resHi: ReturnType<CinemaFrameStore["resolve"]> = null;
+      if (wantBlend) {
+        const r = store.resolve(lo + 1, false);
+        if (r && r.exact && r.frame === lo + 1) resHi = r;
       }
-      rt.drawnFrame = res.frame;
-      canvas.dataset.frame = String(res.frame);
+
+      if (resHi) {
+        const blendKey = lo * 10000 + Math.round(frac * 1000);
+        if (blendKey === rt.drawnKey) return;
+        if (!renderer.draw(resLo.source, 1)) return;
+        const hiOk = renderer.draw(resHi.source, frac);
+        rt.drawnKey = hiOk ? blendKey : lo * 10000;
+        rt.drawnFrame = lo;
+        canvas.dataset.frame = String(hiOk ? nearest : lo);
+        canvas.dataset.ready = "true";
+        return;
+      }
+
+      if (exactLo) {
+        const singleKey = lo * 10000;
+        if (singleKey === rt.drawnKey) {
+          if (canvas.dataset.frame !== String(nearest)) canvas.dataset.frame = String(nearest);
+          return;
+        }
+        if (!renderer.draw(resLo.source, 1)) return;
+        rt.drawnKey = singleKey;
+        rt.drawnFrame = lo;
+        canvas.dataset.frame = String(nearest);
+        canvas.dataset.ready = "true";
+        return;
+      }
+
+      // Fallback (chưa có đúng khung): vẽ khung gần nhất có thể, như trước.
+      if (resLo.frame === rt.drawnFrame && rt.drawnKey === resLo.frame * 10000) return;
+      if (!renderer.draw(resLo.source, 1)) return;
+      rt.drawnFrame = resLo.frame;
+      rt.drawnKey = resLo.frame * 10000;
+      canvas.dataset.frame = String(resLo.frame);
       canvas.dataset.ready = "true";
     };
 
@@ -376,14 +468,69 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       const dt = rt.lastTs ? Math.min(Math.max((ts - rt.lastTs) / 1000, 0), 0.05) : 0;
       rt.lastTs = ts;
       rt.target = readRaw();
-      rt.cur = damp(rt.cur, rt.target, dt, rt.tau);
-      if (rt.tau !== CINEMA_TUNING.tau && Math.abs(rt.target - rt.cur) < CINEMA_TUNING.settleEpsilon * 6) {
-        rt.tau = CINEMA_TUNING.tau;
+      let omegaEff = rt.omega;
+      let instVelNow = 0;
+      let hasInstVel = false;
+      if (dt > 0) {
+        const instVel = Math.max(-2.5, Math.min(2.5, (rt.target - rt.prevTarget) / dt));
+        instVelNow = instVel;
+        hasInstVel = true;
+        const est = estimateTargetVel(rt.targetVel, instVel, dt);
+        rt.targetVel = est.vel;
+        // Đang nhả (dừng/đảo chiều): tăng ω để lò xo hãm gọn, giảm overshoot vọt-quá-đích.
+        if (est.releasing) omegaEff = rt.omega * 1.7;
       }
-      if (Math.abs(rt.target - rt.cur) < CINEMA_TUNING.settleEpsilon) rt.cur = rt.target;
+      rt.prevTarget = rt.target;
+      const stepped = springStep(
+        { cur: rt.cur, vel: rt.vel },
+        rt.target,
+        rt.targetVel,
+        dt,
+        omegaEff,
+        CINEMA_TUNING.feedforwardGain,
+      );
+      rt.cur = stepped.cur;
+      rt.vel = stepped.vel;
+      // Tay đã dừng hẳn (đích không còn dịch chuyển) mà lò xo vọt quá đích: khóa tiến độ
+      // đúng tại đích và triệt vận tốc — hình dừng khựng tại khung đích thay vì quay lui
+      // từng khung trong khi lò xo tự hồi. Không áp dụng khi đích đang di chuyển
+      // (đảo chiều) để tránh nhảy khung.
+      if (
+        hasInstVel &&
+        instVelNow === 0 &&
+        Math.abs(rt.targetVel) < 0.35 &&
+        rt.vel * (rt.target - rt.cur) < 0
+      ) {
+        rt.cur = rt.target;
+        rt.vel = 0;
+      }
+      const fNow = progressToFrameFloat(rt.cur, FRAME_COUNT, CINEMA_SEGMENTS);
+      if (dt > 0) {
+        const instF = Math.max(-600, Math.min(600, (fNow - rt.lastFloatFrame) / dt));
+        const af = 1 - Math.exp(-dt / 0.08);
+        rt.frameVel += (instF - rt.frameVel) * af;
+      }
+      rt.lastFloatFrame = fNow;
+      if (
+        rt.omega !== CINEMA_TUNING.springOmega &&
+        Math.abs(rt.target - rt.cur) < CINEMA_TUNING.settleEpsilon * 6 &&
+        Math.abs(rt.vel) < 0.01
+      ) {
+        rt.omega = CINEMA_TUNING.springOmega;
+      }
+      if (
+        Math.abs(rt.target - rt.cur) < CINEMA_TUNING.settleEpsilon &&
+        Math.abs(rt.vel) < 0.005 &&
+        Math.abs(rt.targetVel) < 0.005
+      ) {
+        rt.cur = rt.target;
+        rt.vel = 0;
+        rt.targetVel = 0;
+        rt.frameVel = 0;
+      }
       apply(rt.cur);
       draw();
-      if (rt.cur === rt.target) {
+      if (rt.cur === rt.target && rt.vel === 0) {
         rt.running = false;
         return;
       }
@@ -393,19 +540,26 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
     const kick = () => {
       if (disposed || rt.running || !rt.visible || document.visibilityState === "hidden") return;
       rt.running = true;
-      rt.lastTs = 0;
+      rt.lastTs = performance.now();
       rt.raf = requestAnimationFrame(tick);
     };
 
     apiRef.current = { rt, kick, store };
 
     const onScroll = () => {
-      // Chỉ khi người dùng thực sự rời title card mới tải toàn bộ bộ khung
-      if (readRaw() > 0.005) store.setEager(true);
+      // Tải toàn bộ chỉ khi người dùng đã cuộn đủ sâu (tránh một nấc bánh xe đầu tiên
+      // kéo cả ~18MB), và không tải dồn trên mạng 3G — cửa sổ + khung chìa đã đủ dùng.
+      if (readRaw() > 0.02) {
+        const conn = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
+        if (conn?.effectiveType !== "3g") store.setEager(true);
+      }
       kick();
     };
     const onResize = () => {
+      measure();
       rt.target = readRaw();
+      rt.prevTarget = rt.target;
+      rt.targetVel = 0;
       kick();
     };
     const onVisibility = () => {
@@ -467,7 +621,10 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver === "function") {
       ro = new ResizeObserver(() => {
+        measure();
         rt.target = readRaw();
+        rt.prevTarget = rt.target;
+        rt.targetVel = 0;
         kick();
       });
       ro.observe(section);
@@ -487,11 +644,21 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       document.removeEventListener("visibilitychange", onVisibility);
       io?.disconnect();
       ro?.disconnect();
-      store.dispose();
+      // Không dispose store ở đây: nó sống qua các lần chuyển chế độ (xem storeRef);
+      // chỉ dừng tải. Dispose khi đổi tier (ở lần vào cinema tới) hoặc khi unmount.
+      store.setActive(false);
       renderer.destroy();
       resetInline();
     };
   }, [mode, tier, els, resetInline, goToBeat, goToEnd, restart]);
+
+  // Dispose frame store khi component unmount hẳn.
+  useEffect(() => {
+    return () => {
+      storeRef.current?.store.dispose();
+      storeRef.current = null;
+    };
+  }, []);
 
   // 3) Cuộn tới đúng chỗ khi chuyển chế độ (sau khi DOM đã đổi bố cục)
   useEffect(() => {
@@ -499,6 +666,10 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
     if (!pending) return;
     pendingRef.current = null;
     const raf = requestAnimationFrame(() => {
+      if (pending.kind === "end") {
+        document.querySelector<HTMLElement>(".cinema-end-panel")?.scrollIntoView({ block: "center", behavior: "auto" });
+        return;
+      }
       if (pending.kind === "beat") {
         const beat = CINEMA_BEATS[Math.min(CINEMA_BEATS.length - 1, Math.max(0, pending.index))];
         // Trong chế độ đọc: ưu tiên phần chữ của cảnh để không lỡ mất ngữ cảnh
@@ -515,8 +686,13 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       const api = apiRef.current;
       if (api) {
         api.rt.cur = pending.p;
+        api.rt.vel = 0;
         api.rt.target = pending.p;
-        api.rt.tau = CINEMA_TUNING.tau;
+        api.rt.targetVel = 0;
+        api.rt.prevTarget = pending.p;
+        api.rt.lastFloatFrame = progressToFrameFloat(pending.p, FRAME_COUNT, CINEMA_SEGMENTS);
+        api.rt.frameVel = 0;
+        api.rt.omega = CINEMA_TUNING.springOmega;
         api.kick();
       }
     });
@@ -534,6 +710,9 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
         mode: modeRef.current,
         p: api ? api.rt.cur : 0,
         target: api ? api.rt.target : 0,
+        vel: api ? api.rt.vel : 0,
+        targetVel: api ? api.rt.targetVel : 0,
+        frameVel: api ? api.rt.frameVel : 0,
         frame: els.canvas.current?.dataset.frame,
         store: api ? api.store.stats() : null,
         gotoProgress: (p: number) => {

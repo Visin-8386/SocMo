@@ -1,18 +1,17 @@
 /**
  * Renderer canvas cho khung phim: vẽ 1:1 theo kích thước nguồn của tier
- * (CSS lo phần phóng to), kèm canvas phụ 64×36 làm nền ambient.
+ * (CSS lo phần phóng to). Không còn lớp ambient phụ — poster/canvas đã phủ kín
+ * nên nền ambient chỉ tốn thêm một lần downscale + composite mỗi vài khung.
  */
 export interface CinemaRenderer {
   setSourceSize(width: number, height: number): void;
-  draw(source: CanvasImageSource): void;
-  drawAmbient(source: CanvasImageSource): void;
+  /** Trả false nếu nguồn chưa vẽ được (chưa giải mã xong) để engine thử lại sau.
+   *  `alpha` < 1 dùng cho hòa khung phân số khi cuộn chậm. */
+  draw(source: CanvasImageSource, alpha?: number): boolean;
   destroy(): void;
 }
 
-export function createRenderer(
-  canvas: HTMLCanvasElement,
-  ambient: HTMLCanvasElement | null,
-): CinemaRenderer | null {
+export function createRenderer(canvas: HTMLCanvasElement): CinemaRenderer | null {
   let ctx: CanvasRenderingContext2D | null = null;
   try {
     ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
@@ -22,41 +21,21 @@ export function createRenderer(
   if (!ctx) return null;
   const mainCtx = ctx;
 
-  let ambCtx: CanvasRenderingContext2D | null = null;
-  if (ambient) {
-    try {
-      ambCtx = ambient.getContext("2d");
-    } catch {
-      ambCtx = null;
-    }
-  }
-
   return {
     setSourceSize(width: number, height: number) {
       if (canvas.width !== width) canvas.width = width;
       if (canvas.height !== height) canvas.height = height;
     },
-    draw(source: CanvasImageSource) {
+    draw(source: CanvasImageSource, alpha = 1): boolean {
       try {
+        mainCtx.globalAlpha = alpha;
         mainCtx.drawImage(source, 0, 0, canvas.width, canvas.height);
+        mainCtx.globalAlpha = 1;
+        return true;
       } catch {
-        // Nguồn chưa giải mã xong (hiếm) — bỏ qua lần vẽ này, lần sau sẽ thử lại
-      }
-    },
-    drawAmbient(source: CanvasImageSource) {
-      if (!ambCtx || !ambient) return;
-      try {
-        // Tối màu ngay trên canvas 64×36 (đen + alpha 0,42 ≈ brightness 0,42):
-        // rẻ hơn nhiều so với filter blur/brightness toàn màn hình mỗi khung,
-        // và ảnh 64×36 kéo giãn bilinear vốn đã đủ mượt làm nền.
-        ambCtx.globalAlpha = 1;
-        ambCtx.fillStyle = "#000";
-        ambCtx.fillRect(0, 0, ambient.width, ambient.height);
-        ambCtx.globalAlpha = 0.42;
-        ambCtx.drawImage(source, 0, 0, ambient.width, ambient.height);
-        ambCtx.globalAlpha = 1;
-      } catch {
-        ambCtx.globalAlpha = 1;
+        // Nguồn chưa giải mã xong — engine không đánh dấu đã vẽ, sẽ thử lại ở nhịp sau.
+        mainCtx.globalAlpha = 1;
+        return false;
       }
     },
     destroy() {

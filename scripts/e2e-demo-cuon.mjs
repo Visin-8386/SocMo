@@ -8,9 +8,9 @@
  *
  * Mốc thời gian dưới đây là bản sao ĐỘC LẬP của src/data/demo-cuon.ts để đối chiếu
  * (431 khung, nội suy 48 fps):
- *  giữ khung 0 [0, 0.05] · 01 [0.05, 0.17] 0–60 · 02 [0.17, 0.31] 60–208 ·
- *  03 [0.31, 0.45] 208–272 · 04 [0.45, 0.59] 272–324 · 05 [0.59, 0.73] 324–372 ·
- *  seam [0.73, 0.76] 372–384 · 06 [0.76, 0.90] 384–408 · cuối [0.90, 1] 408–430.
+ *  01 [0, 0.142] 0–60 · 02 [0.142, 0.416] 60–208 · 03 [0.416, 0.565] 208–272 ·
+ *  04 [0.565, 0.693] 272–324 · 05 [0.693, 0.814] 324–372 · seam [0.814, 0.858] 372–384 ·
+ *  06 [0.858, 0.931] 384–408 · cuối [0.931, 1] 408–430 (phân bổ nén khung^0,724).
  *
  * Chạy: node node_modules/next/dist/bin/next build && node scripts/e2e-demo-cuon.mjs
  * Kết quả: qa-e2e-demo-cuon-results.json, ảnh trong qa-screenshots/demo-cuon-*.png
@@ -41,32 +41,30 @@ const MIME = {
 
 const FRAME_COUNT = 431;
 const LAST_FRAME = FRAME_COUNT - 1;
-const RUNWAY_MOBILE_SVH = 420;
+const RUNWAY_MOBILE_SVH = 500;
 const TIER_BY_VIEWPORT = { desktop: "md", mobile: "sm" };
 
 /** Đoạn ánh xạ p → khung (đơn điệu, phủ kín [0,1]). */
 const SEGMENTS = [
-  { fromP: 0, toP: 0.05, fromFrame: 0, toFrame: 0 },
-  { fromP: 0.05, toP: 0.17, fromFrame: 0, toFrame: 60 },
-  { fromP: 0.17, toP: 0.31, fromFrame: 60, toFrame: 208 },
-  { fromP: 0.31, toP: 0.45, fromFrame: 208, toFrame: 272 },
-  { fromP: 0.45, toP: 0.59, fromFrame: 272, toFrame: 324 },
-  { fromP: 0.59, toP: 0.73, fromFrame: 324, toFrame: 372 },
-  { fromP: 0.73, toP: 0.76, fromFrame: 372, toFrame: 384 },
-  { fromP: 0.76, toP: 0.9, fromFrame: 384, toFrame: 408 },
-  { fromP: 0.9, toP: 1.0, fromFrame: 408, toFrame: LAST_FRAME },
+  { fromP: 0, toP: 0.142, fromFrame: 0, toFrame: 60 },
+  { fromP: 0.142, toP: 0.416, fromFrame: 60, toFrame: 208 },
+  { fromP: 0.416, toP: 0.565, fromFrame: 208, toFrame: 272 },
+  { fromP: 0.565, toP: 0.693, fromFrame: 272, toFrame: 324 },
+  { fromP: 0.693, toP: 0.814, fromFrame: 324, toFrame: 372 },
+  { fromP: 0.814, toP: 0.858, fromFrame: 372, toFrame: 384 },
+  { fromP: 0.858, toP: 0.931, fromFrame: 384, toFrame: 408 },
+  { fromP: 0.931, toP: 1.0, fromFrame: 408, toFrame: LAST_FRAME },
 ];
 const BEATS = [
-  { fromP: 0.05, toP: 0.17, fromFrame: 0, toFrame: 60 },
-  { fromP: 0.17, toP: 0.31, fromFrame: 60, toFrame: 208 },
-  { fromP: 0.31, toP: 0.45, fromFrame: 208, toFrame: 272 },
-  { fromP: 0.45, toP: 0.59, fromFrame: 272, toFrame: 324 },
-  { fromP: 0.59, toP: 0.73, fromFrame: 324, toFrame: 372 },
-  { fromP: 0.76, toP: 0.9, fromFrame: 384, toFrame: 408 },
+  { fromP: 0, toP: 0.142, fromFrame: 0, toFrame: 60 },
+  { fromP: 0.142, toP: 0.416, fromFrame: 60, toFrame: 208 },
+  { fromP: 0.416, toP: 0.565, fromFrame: 208, toFrame: 272 },
+  { fromP: 0.565, toP: 0.693, fromFrame: 272, toFrame: 324 },
+  { fromP: 0.693, toP: 0.814, fromFrame: 324, toFrame: 372 },
+  { fromP: 0.858, toP: 0.931, fromFrame: 384, toFrame: 408 },
 ];
-const END_FROM_P = 0.9;
-const SEAM_MID = (0.73 + 0.76) / 2;
-
+const END_FROM_P = 0.931;
+const SEAM_MID = (0.814 + 0.858) / 2;
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
 }
@@ -241,14 +239,20 @@ async function waitMode(page, mode, timeout = 15000) {
 }
 
 async function waitFramesLoaded(page, timeout = 60000) {
-  await page.waitForFunction(
-    (want) => {
-      const dbg = typeof window.__cinemaDebug === "function" ? window.__cinemaDebug() : null;
-      return Boolean(dbg && dbg.store && dbg.store.loaded === want && dbg.store.inFlight === 0);
-    },
-    FRAME_COUNT,
-    { timeout },
-  );
+  try {
+    await page.waitForFunction(
+      (want) => {
+        const dbg = typeof window.__cinemaDebug === "function" ? window.__cinemaDebug() : null;
+        return Boolean(dbg && dbg.store && dbg.store.loaded === want && dbg.store.inFlight === 0);
+      },
+      FRAME_COUNT,
+      { timeout },
+    );
+  } catch (e) {
+    const d = await readDebug(page).catch(() => null);
+    const mode = await page.evaluate(() => document.querySelector(".cinema")?.getAttribute("data-mode")).catch(() => null);
+    throw new Error(`waitFramesLoaded timeout: want=${FRAME_COUNT} mode=${mode} dbg=${JSON.stringify(d)} ${String(e).slice(0, 120)}`);
+  }
 }
 
 /** Chờ đợt tải lười ban đầu lắng xuống (chưa eager). */
@@ -350,6 +354,8 @@ async function main() {
       const c = document.querySelector(".cinema-canvas");
       const sr = stage.getBoundingClientRect();
       const cr = c.getBoundingClientRect();
+      const docW = document.documentElement.clientWidth;
+      const availW = document.querySelector(".cinema").getBoundingClientRect().width;
       const bodyText = document.body.innerText;
       return {
         h1: document.querySelectorAll("h1").length,
@@ -367,25 +373,29 @@ async function main() {
         objectFit: getComputedStyle(c).objectFit,
         vw: innerWidth,
         vh: innerHeight,
-        leakedCopy: /Bếp không chỉ là nơi nấu ăn|Món ăn bắt đầu từ phía sau|Một chuyến đi qua căn bếp|Sáu cảnh trong bếp/.test(bodyText),
+        docW,
+        availW,
+        leakedCopy: /Bếp không chỉ là nơi nấu ăn|Một chuyến đi qua căn bếp|Sáu cảnh trong bếp/.test(bodyText),
+        live: document.querySelector(".cinema-sr")?.getAttribute("aria-live") ?? "",
         bodyText: bodyText.replace(/\s+/g, " ").trim(),
       };
     });
     check(
       "E1 rạp phim không chữ: 0 h1/tiêu đề/cảnh/chữ mở đầu/thẻ kết/outro, 0 bộ đếm; chỉ còn 2 nút topbar + gợi ý + thanh tua",
-      film0.h1 === 0 && film0.titles === 0 && film0.beats === 0 && film0.intros === 0 && film0.endPanels === 0 && film0.outros === 0 && film0.counters === 0 && film0.topbarLabels === 0 && !film0.leakedCopy,
+      film0.h1 === 0 && film0.titles === 0 && film0.beats === 0 && film0.intros === 0 && film0.endPanels === 0 && film0.outros === 0 && film0.counters === 0 && film0.topbarLabels === 0 && !film0.leakedCopy && film0.live === "polite",
       JSON.stringify({ ...film0, bodyText: film0.bodyText.slice(0, 120) }),
     );
-    const covers = (r) => r.left <= 1 && r.top <= 1 && r.right >= film0.vw - 1 && r.bottom >= film0.vh - 1;
+    const covers = (r) => r.left <= 1 && r.top <= 1 && r.right >= film0.availW - 1 && r.bottom >= film0.vh - 1;
     check(
-      "E1 phim toàn màn hình: sticky 100svh, object-fit cover, canvas & .cinema-scale phủ kín viewport 1366×768",
+      "E1 phim toàn màn hình: sticky 100svh, object-fit cover, canvas & .cinema-scale phủ kín bề ngang nội dung × cao viewport (1366×768)",
       film0.stickyPos === "sticky" &&
-        film0.stage.w === film0.vw &&
+        film0.stage.left <= 1 &&
+        Math.abs(film0.stage.w - film0.availW) <= 1 &&
         film0.stage.h === film0.vh &&
         film0.objectFit === "cover" &&
         covers(film0.canvas) &&
         covers(film0.scale),
-      JSON.stringify({ stage: film0.stage, canvas: film0.canvas, scale: film0.scale, fit: film0.objectFit }),
+      JSON.stringify({ stage: film0.stage, canvas: film0.canvas, scale: film0.scale, fit: film0.objectFit, availW: film0.availW, docW: film0.docW, vh: film0.vh }),
     );
 
     // E1-lazy + gợi ý cuộn lúc mới vào
@@ -400,15 +410,15 @@ async function main() {
     check("E1 gợi ý cuộn hiện ở p=0", hint0 > 0.99, `hint=${hint0}`);
     await shot(page, "demo-cuon-desktop-p000");
 
-    // Cuộn nhẹ → eager: tải toàn bộ 431 khung
-    await scrollToProgress(page, 0.06);
+    // Cuộn nhẹ → eager: tải toàn bộ 431 khung (giữ p trong vùng gợi ý cuộn còn hiện)
+    await scrollToProgress(page, 0.03);
     await waitFramesLoaded(page);
-    const dbgEager = await waitSettled(page, 0.06, 1);
+    const dbgEager = await waitSettled(page, 0.03, 1);
     await page.waitForTimeout(500);
     const hintAt006 = await page.evaluate(() => Number(document.querySelector(".cinema-hint")?.style.opacity || "0"));
     const loadedBytes = servedMediaBytes();
     check(
-      "E1 eager: cuộn qua 0,005 → tải đủ 431 khung, gợi ý cuộn còn hiện tới p<0,08",
+      "E1 eager: cuộn qua 0,02 → tải đủ 431 khung, gợi ý cuộn còn hiện tới p<0,04",
       Boolean(dbgEager) && dbgEager?.store?.eager === true && dbgEager?.store?.loaded === 431 && dbgEager?.store?.failed === 0 && dbgEager?.store?.cache <= 20 && hintAt006 > 0.99,
       JSON.stringify({ frame: dbgEager?.frame, store: dbgEager?.store, hintAt006 }),
     );
@@ -479,7 +489,7 @@ async function main() {
         state.fills.every((v, i) => Math.abs(v - railFillAt(p, BEATS[i].fromP, BEATS[i].toP)) <= 0.012) &&
         Math.abs(state.endFill - railFillAt(p, END_FROM_P, 1)) <= 0.012 &&
         state.endCurrent === isEndP(p);
-      const hintOk = p < 0.08 ? state.hintOpacity > 0.99 : p >= 0.17 ? state.hintOpacity === 0 : true;
+      const hintOk = p <= 0.04 ? state.hintOpacity > 0.99 : p >= 0.1 ? state.hintOpacity <= 0.005 : true;
       check(
         `E2 p=${p} → khung ${expectedFrame} (±1), ${expectedBeat < 0 ? (isEndP(p) ? "cuối phim" : "khoảng trống") : "cảnh 0" + (expectedBeat + 1)}, thanh tua + gợi ý đúng, không chữ phủ`,
         frameOk && beatOk && railsOk && hintOk && state.copyNodes === 0,
@@ -707,6 +717,27 @@ async function main() {
       `p=${dbg6?.p?.toFixed(4)} before=${pBefore.toFixed(4)} ${JSON.stringify(e6b)}`,
     );
 
+    // E6c: chuyển chế độ ở vùng cuối phim (seam/end) phải giữ đúng chỗ
+    await scrollToProgress(page, 0.94);
+    await waitSettled(page, 0.94, 1);
+    await page.getByRole("button", { name: "Chuyển sang bản đọc tĩnh" }).click();
+    await waitMode(page, "article");
+    await page.waitForTimeout(600);
+    const e6c = await page.evaluate(() => {
+      const panel = document.querySelector(".cinema-end-panel")?.getBoundingClientRect();
+      const midY = window.innerHeight / 2;
+      return { panelInView: Boolean(panel && panel.top <= midY && midY < panel.bottom) };
+    });
+    await page.getByRole("button", { name: "Bật bản chiếu phim có hiệu ứng cuộn" }).click();
+    await waitMode(page, "cinema");
+    await page.waitForTimeout(700);
+    const dbg6c = await readDebug(page);
+    check(
+      "E6 chuyển chế độ ở vùng cuối phim: bản đọc hiện thẻ kết trong tầm nhìn, quay lại phim ở p>0,9",
+      e6c.panelInView && Boolean(dbg6c) && (dbg6c?.p ?? 0) > 0.9,
+      `panelInView=${e6c.panelInView} p=${dbg6c?.p?.toFixed(4)}`,
+    );
+
     // E18: bàn phím trong rạp phim — Home, →, →, End, →, ←
     await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
     const waitAt = async (expectP, label) => {
@@ -730,13 +761,13 @@ async function main() {
     };
     await page.keyboard.press("Home");
     const k0 = await waitAt(0, "Home");
-    const kHomeOk = k0.ok && k0.st?.curIdx === -1 && k0.st?.endCurrent === false;
+    const kHomeOk = k0.ok && k0.st?.curIdx === 0 && k0.st?.endCurrent === false;
     await page.keyboard.press("ArrowRight");
-    const k1 = await waitAt(BEAT_MIDS[0], "→ đầu→01");
-    const k1Ok = k1.ok && k1.st?.curIdx === 0;
+    const k1 = await waitAt(BEAT_MIDS[1], "→ 01→02");
+    const k1Ok = k1.ok && k1.st?.curIdx === 1;
     await page.keyboard.press("ArrowRight");
-    const k2 = await waitAt(BEAT_MIDS[1], "→ 01→02");
-    const k2Ok = k2.ok && k2.st?.curIdx === 1;
+    const k2 = await waitAt(BEAT_MIDS[2], "→ 02→03");
+    const k2Ok = k2.ok && k2.st?.curIdx === 2;
     await page.keyboard.press("End");
     const k3 = await waitAt(0.985, "End");
     const k3Ok = k3.ok && k3.st?.endCurrent === true && k3.st?.curIdx === -1;
@@ -747,7 +778,7 @@ async function main() {
     const k5 = await waitAt(BEAT_MIDS[4], "← 06→05");
     const k5Ok = k5.ok && k5.st?.curIdx === 4;
     check(
-      "E18 bàn phím: Home → đầu phim, → lần lượt cảnh 01, 02; End → cuối phim; → về cảnh 06; ← về cảnh 05",
+      "E18 bàn phím: Home → đầu phim (cảnh 01), → lần lượt cảnh 02, 03; End → cuối phim; → về cảnh 06; ← về cảnh 05",
       kHomeOk && k1Ok && k2Ok && k3Ok && k4Ok && k5Ok,
       [k0, k1, k2, k3, k4, k5].map((k) => k.detail).join(" | "),
     );
@@ -755,7 +786,7 @@ async function main() {
     await scrollToProgress(page, 0.5);
 
     // E10: đổi kích thước viewport khi đang ở p≈0.5.
-    // Vị trí cuộn tuyệt đối được giữ nguyên nên tiến độ đổi theo runway mới (420svh);
+    // Vị trí cuộn tuyệt đối được giữ nguyên nên tiến độ đổi theo runway mới (500svh);
     // engine phải vẽ lại đúng khung của tiến độ mới, giữ tier md, không tràn ngang,
     // và trên mobile khung phim thành dải crop phía trên (canvas 1280×720 vẫn nguyên).
     const e10Before = await waitSettled(page, 0.5, 1);
@@ -782,6 +813,8 @@ async function main() {
         target: dbg?.target ?? -1,
         innerWidth: innerWidth,
         innerHeight: innerHeight,
+        docW: document.documentElement.clientWidth,
+        availW: document.querySelector(".cinema").getBoundingClientRect().width,
         scrollWidth: document.documentElement.scrollWidth,
         tier: document.querySelector(".cinema")?.getAttribute("data-tier"),
         mode: document.querySelector(".cinema")?.getAttribute("data-mode"),
@@ -797,7 +830,7 @@ async function main() {
       };
     });
     const e10FrameOk = Boolean(e10Before) && Number(e10.frame) === frameForP(e10.p) && Math.abs(e10.p - e10.target) < 0.003;
-    const fillsViewport = (r) => r.left <= 1 && r.top <= 1 && r.right >= e10.innerWidth - 1 && r.bottom >= e10.innerHeight - 1;
+    const fillsViewport = (r) => r.left <= 1 && r.top <= 1 && r.right >= e10.availW - 1 && r.bottom >= e10.innerHeight - 1;
     check(
       "E10 resize sang 390×844: giữ tier md, vẽ lại khung theo p mới, canvas 1280×720, không tràn ngang",
       e10FrameOk && Math.abs(e10.p - 0.5) > 0.02 && e10.cw === 1280 && e10.ch === 720 && e10.scrollWidth <= e10.innerWidth + 1 && e10.tier === "md" && e10.mode === "cinema",
@@ -811,14 +844,14 @@ async function main() {
         e10.copyNodes === 0 &&
         !/Món ăn bắt đầu từ phía sau|Một chuyến đi qua căn bếp/.test(e10.bodyText) &&
         e10.railLeft >= -1 &&
-        e10.railRight <= e10.innerWidth + 1 &&
+        e10.railRight <= e10.availW + 1 &&
         e10.railBottom <= e10.innerHeight + 1 &&
         e10.topbarBottom <= 80 &&
         e10.back.top >= -1 &&
         e10.btn.top >= -1 &&
         e10.back.right <= e10.btn.left + 1 &&
-        e10.btn.right <= e10.innerWidth + 1,
-      JSON.stringify({ objectFit: e10.objectFit, canvasRect: e10.canvasRect, strip: e10.strip, copyNodes: e10.copyNodes, rail: [e10.railLeft, e10.railTop, e10.railRight, e10.railBottom], topbarBottom: e10.topbarBottom, bodyText: e10.bodyText.slice(0, 80) }),
+        e10.btn.right <= e10.availW + 1,
+      JSON.stringify({ objectFit: e10.objectFit, canvasRect: e10.canvasRect, strip: e10.strip, copyNodes: e10.copyNodes, rail: [e10.railLeft, e10.railTop, e10.railRight, e10.railBottom], topbarBottom: e10.topbarBottom, availW: e10.availW, vw: e10.innerWidth, bodyText: e10.bodyText.slice(0, 80) }),
     );
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.waitForTimeout(700);
@@ -956,7 +989,7 @@ async function main() {
     });
     await f5Page.goto(demoUrl + "?debug=1", { waitUntil: "networkidle", timeout: 60000 });
     await waitMode(f5Page, "cinema");
-    const pFrame20 = 0.05 + (20 / 60) * 0.12; // khung 20 nằm giữa cảnh 01
+    const pFrame20 = (20 / 60) * 0.142; // khung 20 nằm giữa cảnh 01
     await scrollToProgress(f5Page, pFrame20);
     const e11aDbg = await waitSettled(f5Page, pFrame20, 1);
     await f5Page.waitForTimeout(1500);
@@ -987,7 +1020,7 @@ async function main() {
     });
     await f20Page.goto(demoUrl + "?debug=1", { waitUntil: "networkidle", timeout: 60000 });
     await waitMode(f20Page, "cinema");
-    await scrollToProgress(f20Page, 0.01);
+    await scrollToProgress(f20Page, 0.03);
     let e11bOk = true;
     try {
       await waitMode(f20Page, "article", 20000);
@@ -1010,14 +1043,14 @@ async function main() {
     s2Page.on("pageerror", (e) => s2Errors.push(String(e).slice(0, 160)));
     await s2Page.goto(demoUrl + "?debug=1", { waitUntil: "networkidle", timeout: 60000 });
     await waitMode(s2Page, "cinema");
-    await scrollToProgress(s2Page, 0.01);
+    await scrollToProgress(s2Page, 0.03);
     await waitFramesLoaded(s2Page);
     await scrollToProgress(s2Page, 0);
     await s2Page.waitForTimeout(400);
     const s2Cdp = await s2Ctx.newCDPSession(s2Page);
     await s2Cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await s2Page.waitForTimeout(400);
-    const s2 = await s2Page.evaluate(async () => {
+    const s2 = await s2Page.evaluate(async (segments) => {
       const section = document.querySelector(".cinema");
       const stage = document.querySelector(".cinema-sticky");
       const total = section.offsetHeight - stage.offsetHeight;
@@ -1039,9 +1072,14 @@ async function main() {
       const t0 = performance.now();
       let last = 0;
       let samples = 0;
-      // Cuộn hết runway trong ~5,5 s (≈ 60 khung/s), ghi khoảng cách giữa các rAF.
+      const framesSeen = [];
+      const framePairs = [];
+      const canvasEl = document.querySelector(".cinema-canvas");
+      // Cuộn hết runway trong ~5,5 s (≈ 60 khung/s), ghi khoảng cách giữa các rAF
+      // và chuỗi khung thực vẽ: cuộn tiến liên tục thì khung không được lùi (khung lùi
+      // = fallback lệch ±frame, biểu hiện "khựng" người dùng thấy).
       // Headless render phần mềm, không GPU: rAF/long-task chỉ để tham khảo; điều kiện
-      // ĐẠT là engine vẫn hội tụ tới khung cuối, không lỗi.
+      // ĐẠT là engine hội tụ tới khung cuối, không lỗi, và chuỗi khung đơn điệu tiến.
       await new Promise((resolve) => {
         const step = (ts) => {
           const progress = Math.min(1, (ts - t0) / 5500);
@@ -1049,6 +1087,10 @@ async function main() {
           if (last > 0) gaps.push(ts - last);
           last = ts;
           samples += 1;
+          const fNow = Number(canvasEl?.dataset.frame);
+          if (Number.isFinite(fNow)) framesSeen.push(fNow);
+          const dbgNow = typeof window.__cinemaDebug === "function" ? window.__cinemaDebug() : null;
+          if (dbgNow && Number.isFinite(fNow) && Number.isFinite(dbgNow.p)) framePairs.push({ f: fNow, p: dbgNow.p });
           if (progress >= 1) resolve();
           else requestAnimationFrame(step);
         };
@@ -1058,6 +1100,23 @@ async function main() {
       const sorted = [...gaps].sort((a, b) => a - b);
       const median = sorted[Math.floor(sorted.length / 2)] ?? 16.7;
       const dropped = gaps.filter((g) => g > median * 1.5).length;
+      const uniqFrames = framesSeen.filter((f, i) => i === 0 || f !== framesSeen[i - 1]);
+      let backwardSteps = 0;
+      let maxFrameJump = 0;
+      for (let i = 1; i < uniqFrames.length; i += 1) {
+        const delta = uniqFrames[i] - uniqFrames[i - 1];
+        if (delta < 0) backwardSteps += 1;
+        if (delta > maxFrameJump) maxFrameJump = delta;
+      }
+      const frameFloat = (pp) => {
+        const x = Math.max(0, Math.min(1, pp));
+        for (const sg of segments) {
+          if (x >= sg.fromP && x < sg.toP) return sg.fromFrame + (sg.toFrame - sg.fromFrame) * ((x - sg.fromP) / ((sg.toP - sg.fromP) || 1));
+        }
+        return segments[segments.length - 1].toFrame;
+      };
+      const exactPairs = framePairs.filter(({ f, p }) => Math.round(frameFloat(p)) === f).length;
+      const exactPct = framePairs.length ? Number(((100 * exactPairs) / framePairs.length).toFixed(1)) : 0;
       // Chờ vòng damping của engine hội tụ về đúng cuối runway (tối đa 8 s)
       const tEnd = performance.now();
       let d = window.__cinemaDebug();
@@ -1077,11 +1136,16 @@ async function main() {
         endTarget: d?.target ?? 0,
         endFrame: d?.frame,
         settleMs: Math.round(performance.now() - tEnd),
+        uniqueFrames: uniqFrames.length,
+        backwardSteps,
+        maxFrameJump,
+        exactPct,
+        framePairs: framePairs.length,
       };
-    });
+    }, SEGMENTS);
     check(
-      "E15 CPU throttle 4× (headless, tham khảo): cuộn liên tục hết runway — engine hội tụ tới khung 430, không lỗi trang",
-      s2.samples >= 20 && Number(s2.endFrame) === LAST_FRAME && s2.endP >= 0.999 && s2Errors.length === 0,
+      "E15 CPU throttle 4× (headless, tham khảo một phần): cuộn liên tục hết runway — hội tụ khung 430, chuỗi khung đơn điệu không lùi, đúng khung ≥75% số mẫu, không lỗi trang",
+      s2.samples >= 20 && s2.uniqueFrames > 50 && s2.backwardSteps === 0 && s2.exactPct >= 75 && Number(s2.endFrame) === LAST_FRAME && s2.endP >= 0.999 && s2Errors.length === 0,
       JSON.stringify({ ...s2, errors: s2Errors }),
     );
     await s2Ctx.close();
@@ -1143,7 +1207,7 @@ async function main() {
     await waitMode(mPage, "cinema");
     await waitInitialBatch(mPage);
     const m0 = await readDebug(mPage);
-    await scrollToProgress(mPage, 0.01);
+    await scrollToProgress(mPage, 0.03);
     await waitFramesLoaded(mPage);
     const mCanvas = await mPage.evaluate(() => {
       const c = document.querySelector(".cinema-canvas");
@@ -1151,7 +1215,7 @@ async function main() {
       return { cw: c.width, ch: c.height, secH: sec.offsetHeight, vh: window.innerHeight, vw: window.innerWidth, sw: document.documentElement.scrollWidth };
     });
     check(
-      "MOBILE touch: tier sm (nạp lười rồi đủ 431), canvas 852×480, runway ~420svh, không tràn ngang",
+      "MOBILE touch: tier sm (nạp lười rồi đủ 431), canvas 852×480, runway ~500svh, không tràn ngang",
       m0?.tier === TIER_BY_VIEWPORT.mobile && mCanvas.cw === 852 && mCanvas.ch === 480 && Math.abs(mCanvas.secH - (RUNWAY_MOBILE_SVH / 100) * mCanvas.vh) < 4 && mCanvas.sw <= mCanvas.vw + 1,
       JSON.stringify({ tier: m0?.tier, ...mCanvas }),
     );
@@ -1177,10 +1241,12 @@ async function main() {
           topbarBottom: topbar.bottom,
           copyNodes: document.querySelectorAll(".cinema-beat-copy, .cinema-intro, .cinema-end-panel, .cinema-outro, .cinema-title, .cinema-toc, .cinema-skip").length,
           vw: innerWidth,
+          availW: document.querySelector(".cinema").getBoundingClientRect().width,
+          docW: document.documentElement.clientWidth,
           vh: innerHeight,
         };
       });
-      const inside = (r, v) => r.left <= 1 && r.top <= 1 && r.right >= v.vw - 1 && r.bottom >= v.vh - 1;
+      const inside = (r, v) => r.left <= 1 && r.top <= 1 && r.right >= v.availW - 1 && r.bottom >= v.vh - 1;
       const ok =
         Boolean(dbgM) &&
         Math.abs(Number(dbgM.frame) - frameForP(p)) <= 1 &&
@@ -1189,11 +1255,11 @@ async function main() {
         inside(box.strip, box) &&
         box.copyNodes === 0 &&
         box.railLeft >= -1 &&
-        box.railRight <= box.vw + 1 &&
+        box.railRight <= box.availW + 1 &&
         box.railBottom <= box.vh + 1 &&
         box.topbarBottom <= 90;
       check(
-        `MOBILE p=${p}: khung ${frameForP(p)} (±1), phim cover kín 390×844, không chữ, thanh tua trong màn`,
+        `MOBILE p=${p}: khung ${frameForP(p)} (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn`,
         ok,
         JSON.stringify({ frame: dbgM?.frame, perfect: frameForP(p), ...box }),
       );

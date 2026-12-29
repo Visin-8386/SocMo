@@ -6,8 +6,10 @@
  * Hai trục tiến độ tách nhau có chủ đích:
  *  - `fromFrame`/`toFrame`: khoảng khung hình [from, to) của clip nguồn.
  *  - `fromP`/`toP`: khoảng tiến độ cuộn [fromP, toP) trên runway (0..1).
- * `CINEMA_SEGMENTS` nối hai trục bằng ánh xạ tuyến tính từng đoạn, nhờ đó mỗi
- * cảnh có "thời lượng đọc" tối thiểu trên runway thay vì ăn theo độ dài khung.
+ * `CINEMA_SEGMENTS` nối hai trục bằng ánh xạ tuyến tính từng đoạn. Phân bổ p cho
+ * các cảnh được nén theo số khung^0,724 để độ dốc khung/p giữa các đoạn lệch tối đa
+ * ~2 lần (bản cũ lệch 6,2 lần: cảnh 02 "vọt", cảnh 06 thành slideshow) — cadence
+ * đều theo tay cuộn là ưu tiên khi rạp phim không còn chữ để đọc.
  */
 
 import { withBasePath } from "@/lib/base-path";
@@ -44,24 +46,23 @@ export function cuonAssetUrl(rel: string): string {
 }
 
 export const CINEMA_RUNWAY_SVH = {
-  desktop: 560,
-  mobile: 420,
+  desktop: 680,
+  mobile: 500,
 } as const;
 
 const LAST_FRAME = CINEMA_SOURCE.frameCount - 1;
 
 export const CINEMA_END_FROM_FRAME = 408;
-/** Vùng cuối phim chiếm 10% cuối runway (p ∈ [0.90, 1]). */
-export const CINEMA_END_FROM_P = 0.9;
+/** Vùng cuối phim chiếm ~7% cuối runway (p ∈ [0.931, 1]). */
+export const CINEMA_END_FROM_P = 0.931;
 
 /**
  * Dải "seam" nối khung cuối cảnh 05 (372) tới khung đầu cảnh 06 (384) — chỉ còn ý nghĩa
  * ánh xạ tiến độ → khung (không còn lớp phủ tối: bản phim 48 fps không có cú cắt cứng).
  */
 export const CINEMA_SEAM = {
-  fromP: 0.73,
-  toP: 0.76,
-  peakOpacity: 1,
+  fromP: 0.814,
+  toP: 0.858,
 } as const;
 
 export const CINEMA_INTRO = {
@@ -69,29 +70,31 @@ export const CINEMA_INTRO = {
   title: "Một chuyến đi qua căn bếp",
   lede: "9 giây lướt xuyên một nhà bếp thật. Cuộn chuột hoặc vuốt nhẹ — từng khung hình trôi theo tay bạn, chậm hay nhanh tuỳ bạn.",
   meta: "6 cảnh · không âm thanh · có bản đọc tĩnh",
-  /** Ở chế độ chiếu phim, tiêu đề nằm trên khung hình đầu (title card) rồi mờ dần. */
-  fadeFromP: 0.02,
-  fadeToP: 0.05,
 } as const;
 
 export const CINEMA_TOP_LABEL = "Việt Nên Ước Mơ · Demo tương tác";
 
 /** Gợi ý cuộn: hiện lúc mới vào rồi tắt dần hết cảnh 01. */
 export const CINEMA_HINT = {
-  holdUntilP: 0.08,
-  goneByP: 0.17,
+  holdUntilP: 0.04,
+  goneByP: 0.1,
   fine: "CUỘN ĐỂ BƯỚC VÀO BẾP",
   coarse: "VUỐT ĐỂ BƯỚC VÀO BẾP",
 } as const;
 
 export const CINEMA_TUNING = {
-  /** Hằng số thời gian damping (giây) — đạt 95% sau ~0,25 s. */
-  tau: 0.085,
-  /** Damping khi nhảy cảnh bằng nút (mượt hơn). */
-  tauJump: 0.12,
-  enter: 0.1,
-  exit: 0.86,
-  scaleFrom: 1.03,
+  /** Tần số góc lò xo bám tiến độ cuộn (rad/s). Hạ từ 16 → 12 để vận tốc không tắt
+   *  hẳn giữa hai nấc bánh xe cách nhau ~130ms (16 làm mỗi nấc thành một đợt vọt–dừng,
+   *  trên màn 60Hz đổi khung thưa–dày thất thường = cảm giác khựng). Vẫn tới hạn,
+   *  không vọt quá đích (hệ số feedforward giữ nguyên). */
+  springOmega: 12,
+  /** Lò xo khi nhảy cảnh bằng nút (chậm rãi hơn). */
+  springOmegaJump: 10,
+  /** Hệ số feedforward vận tốc đích trong lò xo: <1 để triệt overshoot khi dừng
+   *  (đánh đổi ~35ms trễ hằng định lúc đang cuộn). Đo bằng mô phỏng khép kín. */
+  feedforwardGain: 0.65,
+  /** Dự đoán đích cuộn sau bao nhiêu giây để tải/decode trước (lookahead). */
+  lookaheadSec: 0.35,
   /** 431 khung (48 fps): bước khung "chìa" 24 ≈ 0,5 s, cửa sổ tải quanh vị trí hiện tại ±0,33/0,67 s. */
   keyStep: 24,
   windowBack: 16,
@@ -99,7 +102,6 @@ export const CINEMA_TUNING = {
   concurrency: 6,
   maxFailRatio: 0.1,
   settleEpsilon: 0.0003,
-  endInertFromP: 0.94,
 } as const;
 
 export type CinemaTier = "hd" | "md" | "sm";
@@ -120,14 +122,9 @@ export const CINEMA_TIERS: Record<
   sm: { width: 852, height: 480, pad: 3, bytes: 9_351_118, cacheSize: 24 },
 };
 
-export const CINEMA_TIER_NAMES: readonly CinemaTier[] = ["hd", "md", "sm"];
-
 /** Kích thước ảnh poster (khớp poster.webp) và ảnh tĩnh chế độ đọc (khớp still/*.webp). */
 export const CINEMA_POSTER = { width: 1600, height: 900 } as const;
 export const CINEMA_STILL = { width: 1280, height: 720 } as const;
-
-export type CinemaCopyLayout = "left" | "right" | "center";
-export type CinemaCopySize = "md" | "lg";
 
 export interface CinemaBeat {
   id: string;
@@ -144,11 +141,6 @@ export interface CinemaBeat {
   toP: number;
   still: string;
   stillAlt: string;
-  enter: number;
-  exit: number;
-  /** Bố cục lớp chữ trong chế độ chiếu phim (đặt theo vùng tối của từng khung). */
-  layout: CinemaCopyLayout;
-  size: CinemaCopySize;
 }
 
 export interface CinemaSegment {
@@ -159,10 +151,11 @@ export interface CinemaSegment {
 }
 
 /**
- * Thứ tự cảnh + thời lượng cuộn trên runway:
- *  giữ khung 0 [0, 0.05] → 01 [0.05, 0.17] → 02 [0.17, 0.31] → 03 [0.31, 0.45]
- *  → 04 [0.45, 0.59] → 05 [0.59, 0.73] → seam [0.73, 0.76]: khung 372 → 384
- *  → 06 [0.76, 0.90] → phần cuối [0.90, 1]: khung 408 → 430.
+ * Thứ tự cảnh + phân bổ tiến độ cuộn trên runway (nén theo số khung^0,724 — xem chú thích đầu tệp):
+ *  01 [0, 0.142] khung 0–60 → 02 [0.142, 0.416] 60–208 → 03 [0.416, 0.565] 208–272
+ *  → 04 [0.565, 0.693] 272–324 → 05 [0.693, 0.814] 324–372 → seam [0.814, 0.858]: 372 → 384
+ *  → 06 [0.858, 0.931] 384–408 → phần cuối [0.931, 1] 408–430.
+ * Không còn vùng giữ khung đầu (title card đã bỏ): cuộn là hình chuyển ngay.
  * Không còn lớp chữ nào phủ lên phim: đây thuần là trục cuộn.
  */
 const BEAT_SEEDS: CinemaBeat[] = [
@@ -174,15 +167,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
     note: "Học được gì: giữ nhịp phối hợp giữa các bộ phận.",
     fromFrame: 0,
     toFrame: 60,
-    fromP: 0.05,
-    toP: 0.17,
+    fromP: 0,
+    toP: 0.142,
     still: "still/f-000.webp",
     stillAlt:
       "Quầy bar nhìn về phía bếp mở: ly treo trên kệ, tủ kính ánh xanh, màn hình POS và rèm nhựa dẫn vào gian bếp.",
-    enter: 0.1,
-    exit: 0.86,
-    layout: "left",
-    size: "lg",
   },
   {
     id: "02",
@@ -192,15 +181,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
     note: "Học được gì: bình tĩnh canh lửa và làm chủ thời gian.",
     fromFrame: 60,
     toFrame: 208,
-    fromP: 0.17,
-    toP: 0.31,
+    fromP: 0.142,
+    toP: 0.416,
     still: "still/f-001.webp",
     stillAlt:
       "Dãy bếp ga trong bếp mở: người đầu bếp đứng canh chảo trên ngọn lửa xanh, phía sau là quầy pass, đèn hắt màu đồng và kệ ly treo.",
-    enter: 0.1,
-    exit: 0.86,
-    layout: "right",
-    size: "md",
   },
   {
     id: "03",
@@ -210,15 +195,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
     note: "Học được gì: kỹ thuật dao cơ bản — nền của mọi món.",
     fromFrame: 208,
     toFrame: 272,
-    fromP: 0.31,
-    toP: 0.45,
+    fromP: 0.416,
+    toP: 0.565,
     still: "still/f-002.webp",
     stillAlt:
       "Đầu bếp đội mũ đen, đeo tạp dề làm việc bên thớt gỗ, thố inox và rổ nguyên liệu ở quầy pass; bên trái là dãy bếp inox, trên cao là hút mùi và đèn thả.",
-    enter: 0.1,
-    exit: 0.86,
-    layout: "left",
-    size: "md",
   },
   {
     id: "04",
@@ -228,15 +209,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
     note: "Học được gì: gu trình bày và lòng tự hào với sản phẩm.",
     fromFrame: 272,
     toFrame: 324,
-    fromP: 0.45,
-    toP: 0.59,
+    fromP: 0.565,
+    toP: 0.693,
     still: "still/f-003.webp",
     stillAlt:
       "Đầu bếp đeo tạp dề đen đang bày món trên quầy pass với thớt gỗ, thố inox và khay nguyên liệu, dưới ánh đèn thả màu đồng.",
-    enter: 0.1,
-    exit: 0.86,
-    layout: "left",
-    size: "lg",
   },
   {
     id: "05",
@@ -246,15 +223,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
     note: "Học được gì: kỷ luật ghi chép, kiểm soát từng nguyên liệu.",
     fromFrame: 324,
     toFrame: 372,
-    fromP: 0.59,
-    toP: 0.73,
+    fromP: 0.693,
+    toP: 0.814,
     still: "still/f-004.webp",
     stillAlt:
       "Tủ lạnh inox dán kín giấy ghi chú, trước tủ là khay thịt và hộp trứng; phía sau, đầu bếp đeo tạp dề xanh làm việc trên mặt bàn trước cửa sổ sáng.",
-    enter: 0.1,
-    exit: 0.86,
-    layout: "right",
-    size: "md",
   },
   {
     id: "06",
@@ -264,15 +237,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
     note: "Học được gì: thói quen chuẩn bị cho ca làm tiếp theo.",
     fromFrame: 384,
     toFrame: 408,
-    fromP: 0.76,
-    toP: 0.9,
+    fromP: 0.858,
+    toP: 0.931,
     still: "still/f-005.webp",
     stillAlt:
       "Cánh tủ inox dán giấy ghi chú ở tiền cảnh; phía sau, đầu bếp đeo tạp dề xanh đang với lên kệ trên cao trước hàng cửa sổ sáng.",
-    enter: 0.1,
-    exit: 0.86,
-    layout: "right",
-    size: "md",
   },
 ];
 
@@ -280,12 +249,11 @@ export const CINEMA_BEATS: CinemaBeat[] = BEAT_SEEDS;
 
 /**
  * Ánh xạ tiến độ cuộn p ↔ khung hình (tuyến tính từng đoạn, đơn điệu tăng):
- *  - mỗi cảnh trải đúng khoảng [fromP, toP] của nó;
+ *  - mỗi cảnh trải đúng khoảng [fromP, toP] của nó (đã nén để độ dốc lệch ≤ ~2 lần);
  *  - dải seam nối khung cuối cảnh 05 tới khung đầu cảnh 06;
  *  - phần cuối trải từ khung 408 tới khung cuối 430.
  */
 export const CINEMA_SEGMENTS: CinemaSegment[] = [
-  { fromP: 0, toP: CINEMA_BEATS[0].fromP, fromFrame: 0, toFrame: 0 },
   ...CINEMA_BEATS.map((beat) => ({
     fromP: beat.fromP,
     toP: beat.toP,
@@ -311,7 +279,6 @@ export const CINEMA_END = {
     { href: "/muc-02-kham-pha", label: "Khám phá nghề Đầu bếp", variant: "primary" as const },
     { href: "/", label: "Về trang chủ", variant: "ghost" as const },
   ],
-  replayLabel: "Xem lại từ đầu",
 } as const;
 
 /** Phần sau thẻ kết: chỉ là ghi chú/credits — không lặp lại CTA của thẻ kết. */

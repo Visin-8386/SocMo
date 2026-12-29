@@ -1,15 +1,14 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   beatAt,
-  beatMotion,
   clamp01,
-  damp,
-  endCardOpacity,
-  frameToProgress,
+  estimateTargetVel,
   hintOpacity,
   progressToFrame,
+  progressToFrameFloat,
   railFill,
-  seamOpacity,
+  springStep,
   windowFadeOut,
   type BeatSpan,
 } from "./cinemaMath";
@@ -17,10 +16,10 @@ import {
   CINEMA_BEATS,
   CINEMA_END,
   CINEMA_HINT,
-  CINEMA_INTRO,
   CINEMA_SEAM,
   CINEMA_SEGMENTS,
   CINEMA_SOURCE,
+  CINEMA_TIERS,
   CINEMA_TUNING,
 } from "@/data/demo-cuon";
 
@@ -34,7 +33,7 @@ const spans: BeatSpan[] = CINEMA_BEATS.map((b, index) => ({
   toP: b.toP,
 }));
 
-describe("progressToFrame / frameToProgress (tuyến tính)", () => {
+describe("progressToFrame (tuyến tính)", () => {
   it("ánh xạ hai đầu và giữa đúng", () => {
     expect(FRAME_COUNT).toBe(431);
     expect(LAST_FRAME).toBe(430);
@@ -60,21 +59,15 @@ describe("progressToFrame / frameToProgress (tuyến tính)", () => {
     }
   });
 
-  it("frameToProgress là nghịch đảo của progressToFrame trên lưới khung", () => {
-    for (const f of [0, 1, 60, 208, 272, 324, 372, 384, 408, LAST_FRAME]) {
-      expect(progressToFrame(frameToProgress(f, FRAME_COUNT), FRAME_COUNT)).toBe(f);
-    }
-    expect(frameToProgress(0, FRAME_COUNT)).toBe(0);
-    expect(frameToProgress(LAST_FRAME, LAST_FRAME)).toBe(1);
-  });
 });
 
 describe("ánh xạ theo đoạn CINEMA_SEGMENTS (thời lượng đọc tách khỏi số khung)", () => {
-  it("mọi cảnh có ít nhất 12% runway; tổng các đoạn phủ kín [0,1] không chồng lấn", () => {
+  it("mỗi cảnh có runway dương; độ dốc khung/p lệch tối đa ~2 lần; các đoạn phủ kín [0,1] không chồng lấn", () => {
     for (const b of CINEMA_BEATS) {
-      expect(b.toP - b.fromP).toBeGreaterThanOrEqual(0.12 - 1e-9);
       expect(b.toP).toBeGreaterThan(b.fromP);
     }
+    const slopes = CINEMA_SEGMENTS.map((s) => (s.toFrame - s.fromFrame) / (s.toP - s.fromP));
+    expect(Math.max(...slopes) / Math.min(...slopes)).toBeLessThanOrEqual(2.2);
     expect(CINEMA_SEGMENTS[0].fromP).toBe(0);
     expect(CINEMA_SEGMENTS[CINEMA_SEGMENTS.length - 1].toP).toBe(1);
     for (let i = 1; i < CINEMA_SEGMENTS.length; i += 1) {
@@ -88,7 +81,7 @@ describe("ánh xạ theo đoạn CINEMA_SEGMENTS (thời lượng đọc tách k
 
   it("các mốc chính: giữ khung 0, biên cảnh, seam, phần cuối", () => {
     expect(progressToFrame(0, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(0);
-    expect(progressToFrame(0.04, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(0);
+    expect(progressToFrame(0.04, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(17);
     expect(progressToFrame(CINEMA_BEATS[0].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(0);
     expect(progressToFrame(CINEMA_BEATS[1].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(60);
     expect(progressToFrame(CINEMA_BEATS[2].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(208);
@@ -108,13 +101,6 @@ describe("ánh xạ theo đoạn CINEMA_SEGMENTS (thời lượng đọc tách k
     }
   });
 
-  it("frameToProgress là nghịch đảo của progressToFrame với mọi khung có chuyển động", () => {
-    for (let f = 0; f <= LAST_FRAME; f += 1) {
-      expect(progressToFrame(frameToProgress(f, FRAME_COUNT, CINEMA_SEGMENTS), FRAME_COUNT, CINEMA_SEGMENTS)).toBe(f);
-    }
-    expect(frameToProgress(0, FRAME_COUNT, CINEMA_SEGMENTS)).toBeCloseTo(CINEMA_BEATS[0].fromP, 10);
-    expect(frameToProgress(LAST_FRAME, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(1);
-  });
 });
 
 describe("beatAt", () => {
@@ -127,9 +113,8 @@ describe("beatAt", () => {
     expect(beatAt(b2.fromP, spans)?.id).toBe("02");
   });
 
-  it("trả null trong title card và dải seam giữa cảnh 05 và 06", () => {
-    expect(beatAt(0, spans)).toBeNull();
-    expect(beatAt(CINEMA_BEATS[0].fromP - 1e-6, spans)).toBeNull();
+  it("trả null trong dải seam giữa cảnh 05 và 06; cảnh 01 bắt đầu ngay tại p = 0", () => {
+    expect(beatAt(0, spans)?.id).toBe("01");
     const mid = (CINEMA_SEAM.fromP + CINEMA_SEAM.toP) / 2;
     expect(beatAt(mid, spans)).toBeNull();
     expect(beatAt(CINEMA_BEATS[4].toP + 0.001, spans)).toBeNull();
@@ -142,7 +127,7 @@ describe("beatAt", () => {
     expect(beatAt(1, spans)).toBeNull();
   });
 
-  it("các cảnh không chồng lấn; chỉ hở đúng title card và dải seam; cảnh 06 khép vào thẻ kết", () => {
+  it("các cảnh không chồng lấn; chỉ hở đúng dải seam; cảnh 06 khép vào thẻ kết", () => {
     for (let i = 1; i < CINEMA_BEATS.length; i += 1) {
       const prev = CINEMA_BEATS[i - 1];
       const cur = CINEMA_BEATS[i];
@@ -154,102 +139,27 @@ describe("beatAt", () => {
     expect(realGaps[0][0]).toBeCloseTo(CINEMA_BEATS[4].toP, 10);
     expect(realGaps[0][1]).toBeCloseTo(CINEMA_BEATS[5].fromP, 10);
     expect(CINEMA_BEATS[5].toP).toBeCloseTo(CINEMA_END.fromP, 10);
-    expect(CINEMA_BEATS[0].fromP).toBeCloseTo(CINEMA_INTRO.fadeToP, 10);
+    expect(CINEMA_BEATS[0].fromP).toBe(0);
   });
 });
 
-describe("beatMotion", () => {
-  const base = { enter: CINEMA_TUNING.enter, exit: CINEMA_TUNING.exit };
-
-  it("cảnh giữa: bắt đầu ở 0, lên 1, giữ 1, ra về 0", () => {
-    const start = beatMotion(0, base);
-    expect(start.opacity).toBeCloseTo(0, 6);
-    expect(start.y).toBeCloseTo(22, 6);
-    expect(beatMotion(CINEMA_TUNING.enter, base)).toEqual({ opacity: 1, y: 0 });
-    expect(beatMotion(0.5, base)).toEqual({ opacity: 1, y: 0 });
-    expect(beatMotion(CINEMA_TUNING.exit, base)).toEqual({ opacity: 1, y: 0 });
-    const end = beatMotion(1, base);
-    expect(end.opacity).toBeCloseTo(0, 6);
-    expect(end.y).toBeCloseTo(-14, 6);
-  });
-
-  it("isFirst/isLast bỏ pha vào/ra tương ứng", () => {
-    expect(beatMotion(0, { ...base, isFirst: true })).toEqual({ opacity: 1, y: 0 });
-    expect(beatMotion(1, { ...base, isLast: true })).toEqual({ opacity: 1, y: 0 });
-  });
-
-  it("pha vào đơn điệu tăng, pha ra đơn điệu giảm, mọi giá trị trong [0,1]", () => {
-    let prev = -1;
-    for (let i = 0; i <= 20; i += 1) {
-      const m = beatMotion((i / 20) * CINEMA_TUNING.enter, base);
-      expect(m.opacity).toBeGreaterThanOrEqual(prev);
-      expect(m.opacity).toBeGreaterThanOrEqual(0);
-      expect(m.opacity).toBeLessThanOrEqual(1);
-      prev = m.opacity;
-    }
-    prev = 2;
-    for (let i = 0; i <= 20; i += 1) {
-      const q = CINEMA_TUNING.exit + ((1 - CINEMA_TUNING.exit) * i) / 20;
-      const m = beatMotion(q, base);
-      expect(m.opacity).toBeLessThanOrEqual(prev + 1e-12);
-      expect(m.opacity).toBeGreaterThanOrEqual(0);
-      prev = m.opacity;
-    }
-  });
-
-  it("kẹp q ngoài [0,1]", () => {
-    expect(beatMotion(-1, base).opacity).toBe(0);
-    expect(beatMotion(5, base).opacity).toBe(0);
-  });
-});
-
-describe("seamOpacity", () => {
-  it("bằng 0 ngoài khoảng và tại biên, đạt đỉnh ở giữa, đối xứng", () => {
-    expect(seamOpacity(0, CINEMA_SEAM)).toBe(0);
-    expect(seamOpacity(CINEMA_SEAM.fromP, CINEMA_SEAM)).toBe(0);
-    expect(seamOpacity(CINEMA_SEAM.toP, CINEMA_SEAM)).toBe(0);
-    expect(seamOpacity(0.99, CINEMA_SEAM)).toBe(0);
-    const mid = (CINEMA_SEAM.fromP + CINEMA_SEAM.toP) / 2;
-    expect(seamOpacity(mid, CINEMA_SEAM)).toBeCloseTo(CINEMA_SEAM.peakOpacity, 6);
-    expect(CINEMA_SEAM.peakOpacity).toBe(1);
-    const d = 0.004;
-    expect(seamOpacity(mid - d, CINEMA_SEAM)).toBeCloseTo(seamOpacity(mid + d, CINEMA_SEAM), 10);
-    for (let i = 0; i <= 100; i += 1) {
-      const v = seamOpacity(CINEMA_SEAM.fromP + ((CINEMA_SEAM.toP - CINEMA_SEAM.fromP) * i) / 100, CINEMA_SEAM);
-      expect(v).toBeGreaterThanOrEqual(0);
-      expect(v).toBeLessThanOrEqual(CINEMA_SEAM.peakOpacity + 1e-12);
-    }
-  });
-});
-
-describe("windowFadeOut / hintOpacity / endCardOpacity / railFill", () => {
+describe("windowFadeOut / hintOpacity / railFill", () => {
   it("title card mờ dần đúng cửa sổ", () => {
-    expect(windowFadeOut(0, CINEMA_INTRO.fadeFromP, CINEMA_INTRO.fadeToP)).toBe(1);
-    expect(windowFadeOut(CINEMA_INTRO.fadeFromP, CINEMA_INTRO.fadeFromP, CINEMA_INTRO.fadeToP)).toBe(1);
-    expect(windowFadeOut(CINEMA_INTRO.fadeToP, CINEMA_INTRO.fadeFromP, CINEMA_INTRO.fadeToP)).toBe(0);
-    const mid = (CINEMA_INTRO.fadeFromP + CINEMA_INTRO.fadeToP) / 2;
-    expect(windowFadeOut(mid, CINEMA_INTRO.fadeFromP, CINEMA_INTRO.fadeToP)).toBeCloseTo(0.5, 6);
-    expect(windowFadeOut(0.2, CINEMA_INTRO.fadeFromP, CINEMA_INTRO.fadeToP)).toBe(0);
+    expect(windowFadeOut(0, 0.02, 0.1)).toBe(1);
+    expect(windowFadeOut(0.02, 0.02, 0.1)).toBe(1);
+    expect(windowFadeOut(0.1, 0.02, 0.1)).toBe(0);
+    expect(windowFadeOut(0.06, 0.02, 0.1)).toBeCloseTo(0.5, 6);
+    expect(windowFadeOut(0.2, 0.02, 0.1)).toBe(0);
   });
 
-  it("gợi ý cuộn giữ hết title card rồi tắt dần hết cảnh 01", () => {
+  it("gợi ý cuộn giữ một nhịp đầu rồi tắt dần trong cảnh 01", () => {
     expect(hintOpacity(0, CINEMA_HINT.holdUntilP, CINEMA_HINT.goneByP)).toBe(1);
     expect(hintOpacity(CINEMA_HINT.holdUntilP, CINEMA_HINT.holdUntilP, CINEMA_HINT.goneByP)).toBe(1);
     expect(hintOpacity(CINEMA_HINT.goneByP, CINEMA_HINT.holdUntilP, CINEMA_HINT.goneByP)).toBe(0);
     expect(hintOpacity(0.03, CINEMA_HINT.holdUntilP, CINEMA_HINT.goneByP)).toBe(1);
     expect(hintOpacity(0.7, CINEMA_HINT.holdUntilP, CINEMA_HINT.goneByP)).toBe(0);
-    expect(CINEMA_HINT.holdUntilP).toBeGreaterThan(CINEMA_INTRO.fadeToP);
+    expect(CINEMA_HINT.holdUntilP).toBeLessThan(CINEMA_HINT.goneByP);
     expect(CINEMA_HINT.goneByP).toBeLessThanOrEqual(CINEMA_BEATS[0].toP);
-  });
-
-  it("thẻ kết mờ dần vào rồi giữ 1, không đè lên cảnh cuối", () => {
-    expect(endCardOpacity(0.8, CINEMA_END.fromP)).toBe(0);
-    expect(endCardOpacity(CINEMA_END.fromP, CINEMA_END.fromP)).toBe(0);
-    expect(endCardOpacity(1, CINEMA_END.fromP)).toBe(1);
-    const a = endCardOpacity(CINEMA_END.fromP + 0.02, CINEMA_END.fromP);
-    const b = endCardOpacity(CINEMA_END.fromP + 0.05, CINEMA_END.fromP);
-    expect(b).toBeGreaterThan(a);
-    expect(CINEMA_BEATS[5].toP).toBeLessThanOrEqual(CINEMA_END.fromP);
   });
 
   it("railFill kẹp 0..1 và đúng hai đầu", () => {
@@ -257,6 +167,7 @@ describe("windowFadeOut / hintOpacity / endCardOpacity / railFill", () => {
     expect(railFill(0.1, 0.2, 0.6)).toBe(0);
     expect(railFill(0.9, 0.2, 0.6)).toBe(1);
     expect(railFill(0.3, 0.5, 0.5)).toBe(0);
+    expect(CINEMA_BEATS[5].toP).toBeLessThanOrEqual(CINEMA_END.fromP);
     for (const b of CINEMA_BEATS) {
       expect(railFill(b.fromP, b.fromP, b.toP)).toBe(0);
       expect(railFill(b.toP, b.fromP, b.toP)).toBe(1);
@@ -264,35 +175,118 @@ describe("windowFadeOut / hintOpacity / endCardOpacity / railFill", () => {
   });
 });
 
-describe("damp", () => {
-  it("hội tụ về đích", () => {
-    let cur = 0;
-    for (let i = 0; i < 400; i += 1) cur = damp(cur, 1, 1 / 60, CINEMA_TUNING.tau);
-    expect(cur).toBeGreaterThan(0.999);
-    expect(cur).toBeLessThanOrEqual(1);
+describe("progressToFrameFloat", () => {
+  it("trả vị trí khung thực, làm tròn khớp progressToFrame", () => {
+    expect(progressToFrameFloat(0.5, FRAME_COUNT)).toBe(215);
+    const mid = (CINEMA_BEATS[0].fromP + CINEMA_BEATS[0].toP) / 2;
+    expect(progressToFrameFloat(mid, FRAME_COUNT, CINEMA_SEGMENTS)).toBeCloseTo(30, 10);
+    for (const p of [0, 0.13, 0.37, 0.62, 0.88, 1]) {
+      expect(Math.round(progressToFrameFloat(p, FRAME_COUNT, CINEMA_SEGMENTS))).toBe(
+        progressToFrame(p, FRAME_COUNT, CINEMA_SEGMENTS),
+      );
+    }
+  });
+});
+
+describe("springStep (lò xo tới hạn bám đích)", () => {
+  const omega = CINEMA_TUNING.springOmega;
+
+  it("hội tụ về đích mà không vượt quá (overshoot) khi xuất phát từ nghỉ", () => {
+    let s = { cur: 0, vel: 0 };
+    for (let i = 0; i < 400; i += 1) s = springStep(s, 1, 0, 1 / 60, omega);
+    expect(s.cur).toBeGreaterThan(0.999);
+    expect(s.cur).toBeLessThanOrEqual(1);
   });
 
-  it("độc lập bước thời gian: 3 bước 1/60s ≈ 1 bước 0.05s; bước lớn bị kẹp 0.05s", () => {
-    let small = 0;
-    for (let i = 0; i < 3; i += 1) small = damp(small, 1, 0.05 / 3, 0.085);
-    const single = damp(0, 1, 0.05, 0.085);
-    expect(small).toBeCloseTo(single, 10);
-    let big = 0;
-    for (let i = 0; i < 6; i += 1) big = damp(big, 1, 1 / 60, 0.085);
-    expect(big).toBeGreaterThan(single);
+  it("bước đầu tiên tăng tốc dần (khác vọt của damping mũ): đi <10% trong nhịp đầu", () => {
+    const s = springStep({ cur: 0, vel: 0 }, 1, 0, 1 / 60, omega);
+    expect(s.cur).toBeGreaterThan(0);
+    expect(s.cur).toBeLessThan(0.1);
+    expect(s.vel).toBeGreaterThan(0);
   });
 
-  it("dt = 0 hoặc âm thì không đổi; dt lớn bị kẹp 0.05", () => {
-    expect(damp(0.3, 1, 0, 0.085)).toBe(0.3);
-    expect(damp(0.3, 1, -1, 0.085)).toBe(0.3);
-    expect(damp(0.3, 1, 10, 0.085)).toBeCloseTo(damp(0.3, 1, 0.05, 0.085), 12);
+  it("feedforward: bám đích đang trượt với trễ nhỏ khi đã vào nhịp", () => {
+    let s = { cur: 0.5, vel: 0 };
+    const v = 0.5;
+    let target = 0.5;
+    for (let i = 0; i < 180; i += 1) {
+      target = 0.5 + v * ((i + 1) / 60);
+      s = springStep(s, target, v, 1 / 60, omega);
+    }
+    expect(Math.abs(target - s.cur)).toBeLessThan(0.01);
+    expect(Math.abs(s.vel - v)).toBeLessThan(0.01);
+  });
+
+  it("dt = 0 hoặc âm thì không đổi", () => {
+    const st = { cur: 0.3, vel: 0.1 };
+    expect(springStep(st, 1, 0, 0, omega)).toEqual(st);
+    expect(springStep(st, 1, 0, -1, omega)).toEqual(st);
   });
 
   it("giảm về đích khi target < cur", () => {
-    let cur = 1;
-    for (let i = 0; i < 400; i += 1) cur = damp(cur, 0, 1 / 60, 0.085);
-    expect(cur).toBeLessThan(0.001);
-    expect(cur).toBeGreaterThanOrEqual(0);
+    let s = { cur: 1, vel: 0 };
+    for (let i = 0; i < 400; i += 1) s = springStep(s, 0, 0, 1 / 60, omega);
+    expect(s.cur).toBeLessThan(0.001);
+    expect(s.cur).toBeGreaterThanOrEqual(0);
+  });
+
+  it("estimateTargetVel: nhả nhanh khi dừng/đảo chiều, bắt chậm khi tăng tốc", () => {
+    const dt = 1 / 60;
+    // Tăng tốc: sau ~0,5s vận tốc ước lượng mới tiến gần đích nhưng không vọt quá.
+    let v = 0;
+    for (let i = 0; i < 30; i += 1) v = estimateTargetVel(v, 0.5, dt).vel;
+    expect(v).toBeGreaterThan(0.35);
+    expect(v).toBeLessThanOrEqual(0.5);
+    // Dừng đột ngột: nhả nhanh — sau 6 nhịp còn <25% vận tốc cũ.
+    let stopped = v;
+    for (let i = 0; i < 6; i += 1) stopped = estimateTargetVel(stopped, 0, dt).vel;
+    expect(stopped).toBeLessThan(v * 0.25);
+    // Đánh dấu releasing khi dừng và khi đảo dấu.
+    expect(estimateTargetVel(0.5, 0, dt).releasing).toBe(true);
+    expect(estimateTargetVel(0.5, -0.5, dt).releasing).toBe(true);
+    expect(estimateTargetVel(0.1, 0.5, dt).releasing).toBe(false);
+  });
+
+  it("closed-loop (estimator + spring + boost khi nhả): dừng/đảo chiều overshoot bị chặn", () => {
+    const dt = 1 / 60;
+    const run = (mode: "stop" | "reverse") => {
+      let s = { cur: 0, vel: 0 };
+      let tvel = 0;
+      let prev = 0;
+      let pos = 0;
+      let maxOver = -Infinity;
+      const seq: number[] = [];
+      for (let i = 0; i < 120; i += 1) {
+        pos += 0.5 * dt;
+        seq.push(pos);
+      }
+      if (mode === "stop") {
+        for (let i = 0; i < 300; i += 1) seq.push(pos);
+      } else {
+        for (let i = 0; i < 90; i += 1) {
+          pos -= 0.5 * dt;
+          seq.push(pos);
+        }
+        for (let i = 0; i < 210; i += 1) seq.push(pos);
+      }
+      seq.forEach((tgt, i) => {
+        const inst = Math.max(-2.5, Math.min(2.5, (tgt - prev) / dt));
+        prev = tgt;
+        const est = estimateTargetVel(tvel, inst, dt);
+        tvel = est.vel;
+        const om = est.releasing ? omega * 1.7 : omega;
+        s = springStep(s, tgt, tvel, dt, om, CINEMA_TUNING.feedforwardGain);
+        if (inst === 0 && Math.abs(tvel) < 0.35 && s.vel * (tgt - s.cur) < 0) {
+          s = { cur: tgt, vel: 0 };
+        }
+        if ((mode === "stop" && i >= 120) || (mode === "reverse" && i >= 120 && i < 210)) {
+          maxOver = Math.max(maxOver, (s.cur - tgt) * 430);
+        }
+      });
+      return maxOver;
+    };
+    expect(run("stop")).toBeLessThan(1);
+    expect(run("reverse")).toBeLessThan(16);
   });
 });
 
@@ -306,5 +300,28 @@ describe("dữ liệu cảnh khớp nguồn", () => {
       prev = b.toFrame;
     }
     expect(prev).toBe(CINEMA_END.fromFrame);
+  });
+});
+
+describe("manifest.json khớp hằng số TS (chống trôi cấu hình)", () => {
+  it("frameCount/fps/tier/still trong manifest bằng đúng hằng số runtime", () => {
+    const manifest = JSON.parse(
+      readFileSync(new URL("../../../../public/media/cuon/manifest.json", import.meta.url), "utf8"),
+    ) as {
+      source: { frameCount: number; fps: number; width: number; height: number };
+      tiers: Record<string, { width: number; height: number; bytes: number; frames: number }>;
+      stills: Array<{ file: string }>;
+    };
+    expect(manifest.source.frameCount).toBe(CINEMA_SOURCE.frameCount);
+    expect(manifest.source.fps).toBe(CINEMA_SOURCE.fps);
+    expect(manifest.source.width).toBe(CINEMA_SOURCE.width);
+    expect(manifest.source.height).toBe(CINEMA_SOURCE.height);
+    for (const tier of ["hd", "md", "sm"] as const) {
+      expect(manifest.tiers[tier].width, tier).toBe(CINEMA_TIERS[tier].width);
+      expect(manifest.tiers[tier].height, tier).toBe(CINEMA_TIERS[tier].height);
+      expect(manifest.tiers[tier].bytes, tier).toBe(CINEMA_TIERS[tier].bytes);
+      expect(manifest.tiers[tier].frames, tier).toBe(CINEMA_SOURCE.frameCount);
+    }
+    expect(manifest.stills.map((s) => s.file)).toEqual(CINEMA_BEATS.map((b) => b.still));
   });
 });

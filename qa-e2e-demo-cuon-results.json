@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T12:01:18.934Z",
+  "generatedAt": "2026-12-29T01:33:48.813Z",
   "total": 64,
   "passed": 64,
   "failed": 0,
@@ -20,154 +20,149 @@
       "detail": "{\"header\":1,\"siteNav\":false}"
     },
     {
-      "name": "E1 có đúng 1 h1 và 6 tiêu đề cảnh h2 + thẻ kết",
+      "name": "E1 rạp phim không chữ: 0 h1/tiêu đề/cảnh/chữ mở đầu/thẻ kết/outro, 0 bộ đếm; chỉ còn 2 nút topbar + gợi ý + thanh tua",
       "pass": true,
-      "detail": "Một chuyến đi qua căn bếp"
+      "detail": "{\"h1\":0,\"titles\":0,\"beats\":0,\"intros\":0,\"endPanels\":0,\"outros\":0,\"counters\":0,\"topbarLabels\":0,\"stickyPos\":\"sticky\",\"stage\":{\"top\":0,\"bottom\":768,\"left\":0,\"right\":1366,\"w\":1366,\"h\":768},\"scale\":{\"top\":0,\"bottom\":768,\"left\":0,\"right\":1366},\"canvas\":{\"top\":0,\"bottom\":768,\"left\":0,\"right\":1366},\"objectFit\":\"cover\",\"vw\":1366,\"vh\":768,\"docW\":1366,\"availW\":1366,\"leakedCopy\":false,\"live\":\"polite\",\"bodyTe"
+    },
+    {
+      "name": "E1 phim toàn màn hình: sticky 100svh, object-fit cover, canvas & .cinema-scale phủ kín bề ngang nội dung × cao viewport (1366×768)",
+      "pass": true,
+      "detail": "{\"stage\":{\"top\":0,\"bottom\":768,\"left\":0,\"right\":1366,\"w\":1366,\"h\":768},\"canvas\":{\"top\":0,\"bottom\":768,\"left\":0,\"right\":1366},\"scale\":{\"top\":0,\"bottom\":768,\"left\":0,\"right\":1366},\"fit\":\"cover\",\"availW\":1366,\"docW\":1366,\"vh\":768}"
     },
     {
       "name": "E1 nạp lười: chưa eager, số khung đã tải nhỏ, byte media ban đầu thấp",
       "pass": true,
-      "detail": "{\"eager\":false,\"loaded\":33,\"frames\":33,\"bytes\":1527350}"
+      "detail": "{\"eager\":false,\"loaded\":49,\"frames\":49,\"bytes\":2134916}"
     },
     {
-      "name": "E1 title card: intro absolute trên khung 0, gợi ý cuộn hiện, chưa cảnh nào hiện, bộ đếm — / 06",
+      "name": "E1 gợi ý cuộn hiện ở p=0",
       "pass": true,
-      "detail": "{\"introPos\":\"absolute\",\"introOpacity\":1,\"hintOpacity\":1,\"copies\":\"0.00,0.00,0.00,0.00,0.00,0.00\",\"counter\":\"— / 06\",\"introText\":\"HỒ SƠ NGHỀ · ĐẦU BẾP\\n\\nMột chuyến đi qua căn bếp\\n\\n9 giây lướt xuyên một nhà bếp thật. Cuộn chuột hoặc vuốt nhẹ — từng khung hình trôi theo tay bạn, chậm hay nhanh tuỳ bạn.\\n\\n6 CẢNH · KHÔNG ÂM THANH · CÓ BẢN ĐỌC TĨNH\"}"
+      "detail": "hint=1"
     },
     {
-      "name": "E1 eager: cuộn qua title card → tải đủ 216 khung, intro mờ hẳn, gợi ý cuộn còn hiện",
+      "name": "E1 eager: cuộn qua 0,02 → tải đủ 431 khung, gợi ý cuộn còn hiện tới p<0,04",
       "pass": true,
-      "detail": "{\"frame\":\"3\",\"store\":{\"cache\":20,\"loaded\":216,\"failed\":0,\"inFlight\":0,\"decoded\":21,\"eager\":true},\"introOpacity\":0,\"hintOpacity\":1}"
+      "detail": "{\"frame\":\"13\",\"store\":{\"cache\":20,\"loaded\":431,\"failed\":0,\"inFlight\":0,\"decoded\":23,\"eager\":true},\"hintAt006\":1}"
     },
     {
-      "name": "E1 ngân sách byte media (tier md, đủ 216 khung + poster + still): ≤ 13,5 MiB",
+      "name": "E1 ngân sách byte media (tier md, đủ 431 khung + poster): ≤ 26 MiB",
       "pass": true,
-      "detail": "9.40 MiB (9858520 byte), 216 khung, 217 file media đã phục vụ"
+      "detail": "17.63 MiB (18486826 byte), 431 khung, 432 file media đã phục vụ"
     },
     {
-      "name": "E1 gợi ý cuộn tắt hẳn ở p=0,2; intro vẫn ẩn",
+      "name": "E1 gợi ý cuộn tắt hẳn ở p=0,2",
       "pass": true,
       "detail": "hint=0"
     },
     {
-      "name": "E1 ray 7 nút (6 cảnh + HẾT): nhãn số, tooltip tên cảnh đầy đủ",
+      "name": "E1 thanh tua 7 đốt không chữ hiển thị: 6 aria-label cảnh + đốt cuối 'Tới cuối phim'",
       "pass": true,
-      "detail": "[\"01:Quầy pass\",\"02:Khu bếp nóng\",\"03:Bàn sơ chế\",\"04:Ra đĩa\",\"05:Tủ lạnh & nguyên liệu\",\"06:Bước ra ánh sáng\",\"HẾT:Thẻ kết\"]"
+      "detail": "[{\"label\":\"Tới cảnh 01: Món ăn bắt đầu từ phía sau cánh cửa\",\"text\":\"\",\"html\":false},{\"label\":\"Tới cảnh 02: Nơi lửa, hơi nước và tiếng dao cùng lúc\",\"text\":\"\",\"html\":false},{\"label\":\"Tới cảnh 03: Mọi món ngon bắt đầu từ một lát cắt\",\"text\":\"\",\"html\":false},{\"label\":\"Tới cảnh 04: Khi công việc trở thành tác phẩm\",\"text\":\"\",\"html\":false},{\"label\":\"Tới cảnh 05: Từng khay là một lời hứa\",\"text\":\"\",\"ht"
     },
     {
-      "name": "E2 p=0 → khung 0 (±1), khoảng trống, ray đúng, title card đúng",
+      "name": "E2 p=0 → khung 0 (±1), cảnh 01, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "frame=0 p=0.0000 curIdx=-1 counter=— / 06 fills=0.000,0.000,0.000,0.000,0.000,0.000 end=0.000 intro=1"
+      "detail": "frame=0 p=0.0000 curIdx=0 fills=0.000,0.000,0.000,0.000,0.000,0.000 end=0.000 hint=1 copyNodes=0"
     },
     {
-      "name": "E2 p=0.08 → khung 7 (±1), cảnh 01, ray đúng, title card đúng",
+      "name": "E2 p=0.08 → khung 34 (±1), cảnh 01, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "frame=8 p=0.0801 curIdx=0 counter=01 / 06 fills=0.251,0.000,0.000,0.000,0.000,0.000 end=0.000 intro=0"
+      "detail": "frame=34 p=0.0799 curIdx=0 fills=0.563,0.000,0.000,0.000,0.000,0.000 end=0.000 hint=0.335 copyNodes=0"
     },
     {
-      "name": "E2 p=0.1 → khung 12 (±1), cảnh 01, ray đúng, title card đúng",
+      "name": "E2 p=0.1 → khung 42 (±1), cảnh 01, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "frame=12 p=0.0999 curIdx=0 counter=01 / 06 fills=0.416,0.000,0.000,0.000,0.000,0.000 end=0.000 intro=0"
+      "detail": "frame=42 p=0.0999 curIdx=0 fills=0.704,0.000,0.000,0.000,0.000,0.000 end=0.000 hint=0.001 copyNodes=0"
     },
     {
-      "name": "E2 p=0.24 → khung 67 (±1), cảnh 02, ray đúng, title card đúng",
+      "name": "E2 p=0.24 → khung 113 (±1), cảnh 02, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "frame=67 p=0.2400 curIdx=1 counter=02 / 06 fills=1.000,0.500,0.000,0.000,0.000,0.000 end=0.000 intro=0"
+      "detail": "frame=113 p=0.2400 curIdx=1 fills=1.000,0.358,0.000,0.000,0.000,0.000 end=0.000 hint=0 copyNodes=0"
     },
     {
-      "name": "E2 p=0.38 → khung 120 (±1), cảnh 03, ray đúng, title card đúng",
+      "name": "E2 p=0.38 → khung 189 (±1), cảnh 02, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "frame=120 p=0.3801 curIdx=2 counter=03 / 06 fills=1.000,1.000,0.501,0.000,0.000,0.000 end=0.000 intro=0"
+      "detail": "frame=189 p=0.3801 curIdx=1 fills=1.000,0.869,0.000,0.000,0.000,0.000 end=0.000 hint=0 copyNodes=0"
     },
     {
-      "name": "E2 p=0.52 → khung 149 (±1), cảnh 04, ray đúng, title card đúng",
+      "name": "E2 p=0.52 → khung 253 (±1), cảnh 03, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "frame=149 p=0.5200 curIdx=3 counter=04 / 06 fills=1.000,1.000,1.000,0.500,0.000,0.000 end=0.000 intro=0"
+      "detail": "frame=253 p=0.5200 curIdx=2 fills=1.000,1.000,0.698,0.000,0.000,0.000 end=0.000 hint=0 copyNodes=0"
     },
     {
-      "name": "E2 p=0.66 → khung 174 (±1), cảnh 05, ray đúng, title card đúng",
+      "name": "E2 p=0.66 → khung 311 (±1), cảnh 04, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "frame=174 p=0.6601 curIdx=4 counter=05 / 06 fills=1.000,1.000,1.000,1.000,0.500,0.000 end=0.000 intro=0"
+      "detail": "frame=311 p=0.6601 curIdx=3 fills=1.000,1.000,1.000,0.743,0.000,0.000 end=0.000 hint=0 copyNodes=0"
     },
     {
-      "name": "E12 EndCard inert khi p < 0.94",
+      "name": "E2 p=0.745 → khung 345 (±1), cảnh 05, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "inert=true"
+      "detail": "frame=345 p=0.7449 curIdx=4 fills=1.000,1.000,1.000,1.000,0.429,0.000 end=0.000 hint=0 copyNodes=0"
     },
     {
-      "name": "E2 p=0.745 → khung 189 (±1), khoảng trống, ray đúng, title card đúng",
+      "name": "E2 p=0.83 → khung 376 (±1), khoảng trống, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "frame=189 p=0.7450 curIdx=-1 counter=— / 06 fills=1.000,1.000,1.000,1.000,1.000,0.000 end=0.000 intro=0"
+      "detail": "frame=376 p=0.8300 curIdx=-1 fills=1.000,1.000,1.000,1.000,1.000,0.000 end=0.000 hint=0 copyNodes=0"
     },
     {
-      "name": "E2 p=0.83 → khung 198 (±1), cảnh 06, ray đúng, title card đúng",
+      "name": "E2 p=0.94 → khung 411 (±1), cuối phim, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "frame=198 p=0.8299 curIdx=5 counter=06 / 06 fills=1.000,1.000,1.000,1.000,1.000,0.499 end=0.000 intro=0"
+      "detail": "frame=411 p=0.9401 curIdx=-1 fills=1.000,1.000,1.000,1.000,1.000,1.000 end=0.131 hint=0 copyNodes=0"
     },
     {
-      "name": "E2 p=0.94 → khung 208 (±1), HẾT, ray đúng, title card đúng",
+      "name": "E2 p=1 → khung 430 (±1), cuối phim, thanh tua + gợi ý đúng, không chữ phủ",
       "pass": true,
-      "detail": "frame=208 p=0.9400 curIdx=-1 counter=HẾT fills=1.000,1.000,1.000,1.000,1.000,1.000 end=0.400 intro=0"
+      "detail": "frame=430 p=1.0000 curIdx=-1 fills=1.000,1.000,1.000,1.000,1.000,1.000 end=1.000 hint=0 copyNodes=0"
     },
     {
-      "name": "E2 p=1 → khung 215 (±1), HẾT, ray đúng, title card đúng",
+      "name": "E2 giữa cảnh 01 (p=0.071): khung 30, thanh tua giữa đốt, không chữ phủ",
       "pass": true,
-      "detail": "frame=215 p=1.0000 curIdx=-1 counter=HẾT fills=1.000,1.000,1.000,1.000,1.000,1.000 end=1.000 intro=0"
+      "detail": "frame=30 fills=0.50,0.00,0.00,0.00,0.00,0.00"
     },
     {
-      "name": "E12 EndCard hết inert, hiện rõ, đúng 2 liên kết + nút Xem lại từ đầu; phần outro không lặp CTA",
+      "name": "E2 giữa cảnh 02 (p=0.279): khung 134, thanh tua giữa đốt, không chữ phủ",
       "pass": true,
-      "detail": "{\"inert\":false,\"opacity\":1,\"links\":[\"/muc-02-kham-pha|Khám phá nghề Đầu bếp\",\"/|Về trang chủ\"],\"replayText\":\"Xem lại từ đầu\",\"replayVisible\":true,\"replayDisplay\":\"flex\",\"outroLinks\":0}"
+      "detail": "frame=134 fills=1.00,0.50,0.00,0.00,0.00,0.00"
     },
     {
-      "name": "E2 giữa cảnh 01 (p=0.110): chữ cảnh hiện rõ, cảnh khác ẩn, khung 15, ray giữa đốt",
+      "name": "E2 giữa cảnh 03 (p=0.490): khung 240, thanh tua giữa đốt, không chữ phủ",
       "pass": true,
-      "detail": "frame=15 copies=1.00,0.00,0.00,0.00,0.00,0.00 fills=0.50,0.00,0.00,0.00,0.00,0.00"
+      "detail": "frame=240 fills=1.00,1.00,0.50,0.00,0.00,0.00"
     },
     {
-      "name": "E2 giữa cảnh 02 (p=0.240): chữ cảnh hiện rõ, cảnh khác ẩn, khung 67, ray giữa đốt",
+      "name": "E2 giữa cảnh 04 (p=0.629): khung 298, thanh tua giữa đốt, không chữ phủ",
       "pass": true,
-      "detail": "frame=67 copies=0.00,1.00,0.00,0.00,0.00,0.00 fills=1.00,0.50,0.00,0.00,0.00,0.00"
+      "detail": "frame=298 fills=1.00,1.00,1.00,0.50,0.00,0.00"
     },
     {
-      "name": "E2 giữa cảnh 03 (p=0.380): chữ cảnh hiện rõ, cảnh khác ẩn, khung 120, ray giữa đốt",
+      "name": "E2 giữa cảnh 05 (p=0.753): khung 348, thanh tua giữa đốt, không chữ phủ",
       "pass": true,
-      "detail": "frame=120 copies=0.00,0.00,1.00,0.00,0.00,0.00 fills=1.00,1.00,0.50,0.00,0.00,0.00"
+      "detail": "frame=348 fills=1.00,1.00,1.00,1.00,0.50,0.00"
     },
     {
-      "name": "E2 giữa cảnh 04 (p=0.520): chữ cảnh hiện rõ, cảnh khác ẩn, khung 149, ray giữa đốt",
+      "name": "E2 giữa cảnh 06 (p=0.895): khung 396, thanh tua giữa đốt, không chữ phủ",
       "pass": true,
-      "detail": "frame=149 copies=0.00,0.00,0.00,1.00,0.00,0.00 fills=1.00,1.00,1.00,0.50,0.00,0.00"
+      "detail": "frame=396 fills=1.00,1.00,1.00,1.00,1.00,0.50"
     },
     {
-      "name": "E2 giữa cảnh 05 (p=0.660): chữ cảnh hiện rõ, cảnh khác ẩn, khung 174, ray giữa đốt",
+      "name": "E19 bấm đốt cuối thanh tua: tới p>0,97, đốt cuối aria-current, không còn nút Xem lại/thẻ kết",
       "pass": true,
-      "detail": "frame=174 copies=0.00,0.00,0.00,0.00,1.00,0.00 fills=1.00,1.00,1.00,1.00,0.50,0.00"
-    },
-    {
-      "name": "E2 giữa cảnh 06 (p=0.830): chữ cảnh hiện rõ, cảnh khác ẩn, khung 198, ray giữa đốt",
-      "pass": true,
-      "detail": "frame=198 copies=0.00,0.00,0.00,0.00,0.00,1.00 fills=1.00,1.00,1.00,1.00,1.00,0.50"
-    },
-    {
-      "name": "E19 bấm Xem lại từ đầu: về p=0, khung 0, title card hiện lại, thẻ kết inert",
-      "pass": true,
-      "detail": "{\"replayOk\":true,\"intro\":1,\"counter\":\"— / 06\",\"endInert\":true}"
+      "detail": "{\"endClickOk\":true,\"endCurrent\":true,\"curIdx\":-1,\"replayCount\":0}"
     },
     {
       "name": "E3 cuộn ngược về đúng khung (p=0,24 → khung 67 ±1)",
       "pass": true,
-      "detail": "frame=67 p=0.2400 expect=67"
+      "detail": "frame=113 p=0.2400 expect=113"
     },
     {
       "name": "E4 lăn chuột: tiến độ tăng đơn điệu, có di chuyển",
       "pass": true,
-      "detail": "moved=0.821 first=0.058 last=0.879"
+      "detail": "moved=0.651 first=0.053 last=0.704"
     },
     {
       "name": "E4 mỗi lần đo tiến độ không nhảy quá 12%",
       "pass": true,
-      "detail": "maxJump=0.0283"
+      "detail": "maxJump=0.0225"
     },
     {
       "name": "E4 (tham khảo, không phải cổng) long task > 50ms khi lăn chuột trong headless",
@@ -177,37 +172,42 @@
     {
       "name": "E5 bấm đốt cảnh 04: dừng trong cảnh 04 ±0,02, aria-current đúng",
       "pass": true,
-      "detail": "idx=3 count=7 p=0.5200 mid=0.5200"
+      "detail": "idx=3 count=7 p=0.6291 mid=0.6290"
     },
     {
-      "name": "E6 Bản đọc (nền giấy): bài viết tĩnh hiện ảnh + ghi chú nghề, bỏ overlay, ray ẩn, ghi session",
+      "name": "E6 Bản đọc (nền giấy): bài viết tĩnh hiện ảnh + ghi chú nghề + 6 cảnh + thẻ kết, ray ẩn, ghi session",
       "pass": true,
-      "detail": "{\"stillVisible\":true,\"beatPos\":\"static\",\"panelPos\":\"static\",\"stored\":\"article\",\"rail\":\"none\",\"inlineCleared\":true,\"introPos\":\"static\",\"bodyBg\":\"rgb(250, 247, 242)\",\"topbarPos\":\"sticky\",\"topbarBg\":\"rgb(250, 247, 242)\",\"topbarTop\":0,\"tocDisplay\":\"block\",\"tocLinks\":6,\"replayDisplay\":\"none\",\"skipArticleDisplay\":\"block\",\"skipCinemaDisplay\":\"none\",\"skipArticleHref\":\"#cinema-beats\",\"skipCinemaHref\":\"#cin"
+      "detail": "{\"stillVisible\":true,\"beatPos\":\"static\",\"panelPos\":\"static\",\"stored\":\"article\",\"rail\":\"none\",\"inlineCleared\":true,\"introPos\":\"static\",\"bodyBg\":\"rgb(250, 247, 242)\",\"topbarPos\":\"sticky\",\"topbarBg\":\"rgb(250, 247, 242)\",\"topbarTop\":0,\"tocDisplay\":\"block\",\"tocLinks\":6,\"skipDisplay\":\"block\",\"skipHref\":\"#cinema-beats\",\"replayCount\":0,\"outroLinks\":0,\"notes\":6}"
     },
     {
-      "name": "E6 Bản đọc: nền giấy, topbar sticky nền đặc, mục lục 6 cảnh, skip link đúng chế độ, ẩn nút Xem lại",
+      "name": "E6 Bản đọc: nền giấy, topbar sticky nền đặc, mục lục 6 cảnh, skip link tới nội dung, không nút Xem lại, outro không lặp CTA",
       "pass": true,
-      "detail": "{\"bg\":\"rgb(250, 247, 242)\",\"topbar\":\"sticky/rgb(250, 247, 242)\",\"toc\":\"block\",\"skip\":\"block/none\"}"
+      "detail": "{\"bg\":\"rgb(250, 247, 242)\",\"topbar\":\"sticky/rgb(250, 247, 242)\",\"toc\":\"block\",\"skip\":\"block:#cinema-beats\",\"replay\":0,\"outroLinks\":0}"
     },
     {
-      "name": "E6 quay lại Bản chiếu phim: đúng cảnh đang xem, session=cinema, về nền tối, skip link đổi chế độ, mục lục ẩn",
+      "name": "E6 quay lại Bản chiếu phim: đúng cảnh đang xem, session=cinema, về nền tối, không chữ/mục lục/skip link",
       "pass": true,
-      "detail": "p=0.5200 before=0.5200 {\"stored\":\"cinema\",\"canvasReady\":true,\"skipArticleDisplay\":\"none\",\"skipCinemaDisplay\":\"block\",\"tocDisplay\":\"none\",\"bodyBg\":\"rgb(14, 11, 10)\"}"
+      "detail": "p=0.6291 before=0.6291 {\"stored\":\"cinema\",\"canvasReady\":true,\"skipCount\":0,\"copyCount\":0,\"tocDisplay\":\"absent\",\"bodyBg\":\"rgb(14, 11, 10)\"}"
     },
     {
-      "name": "E18 bàn phím: Home → title card, → lần lượt cảnh 01, 02; End → HẾT; → về cảnh 06; ← về cảnh 05",
+      "name": "E6 chuyển chế độ ở vùng cuối phim: bản đọc hiện thẻ kết trong tầm nhìn, quay lại phim ở p>0,9",
       "pass": true,
-      "detail": "Home: p=0.0000 frame=0 cur=-1 counter=— / 06 | → title→01: p=0.1101 frame=15 cur=0 counter=01 / 06 | → 01→02: p=0.2400 frame=67 cur=1 counter=02 / 06 | End: p=0.9850 frame=213 cur=-1 counter=HẾT | → end→06: p=0.8299 frame=198 cur=5 counter=06 / 06 | ← 06→05: p=0.6601 frame=174 cur=4 counter=05 / 06"
+      "detail": "panelInView=true p=0.9697"
+    },
+    {
+      "name": "E18 bàn phím: Home → đầu phim (cảnh 01), → lần lượt cảnh 02, 03; End → cuối phim; → về cảnh 06; ← về cảnh 05",
+      "pass": true,
+      "detail": "Home: p=0.0000 frame=0 cur=0 end=false | → 01→02: p=0.2791 frame=134 cur=1 end=false | → 02→03: p=0.4906 frame=240 cur=2 end=false | End: p=0.9850 frame=425 cur=-1 end=true | → cuối→06: p=0.8945 frame=396 cur=5 end=false | ← 06→05: p=0.7535 frame=348 cur=4 end=false"
     },
     {
       "name": "E10 resize sang 390×844: giữ tier md, vẽ lại khung theo p mới, canvas 1280×720, không tràn ngang",
       "pass": true,
-      "detail": "{\"frame\":\"173\",\"perfect\":173,\"p\":\"0.6542\",\"target\":\"0.6542\",\"cw\":1280,\"ch\":720,\"sw\":375,\"iw\":390,\"tier\":\"md\"}"
+      "detail": "{\"frame\":\"310\",\"perfect\":310,\"p\":\"0.6597\",\"target\":\"0.6597\",\"cw\":1280,\"ch\":720,\"sw\":390,\"iw\":390,\"tier\":\"md\"}"
     },
     {
-      "name": "E10 mobile: khung phim là dải crop phía trên (object-fit cover, dưới topbar, cách ~52svh), chữ không đè ray",
+      "name": "E10 mobile: phim phủ kín viewport (object-fit cover, canvas & .cinema-scale ≥ 390×844), không chữ phủ, topbar + thanh tua trong màn",
       "pass": true,
-      "detail": "{\"strip\":{\"top\":68,\"bottom\":511.4393310546875,\"left\":-1.95001220703125,\"right\":376.95001220703125,\"height\":443.4393310546875},\"canvasRect\":{\"top\":68,\"bottom\":511.4393310546875,\"left\":-1.95001220703125,\"right\":376.95001220703125},\"topbarBottom\":66,\"copy\":[587.890625,768],\"railTop\":784,\"opacity\":1}"
+      "detail": "{\"objectFit\":\"cover\",\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390,\"w\":390,\"h\":844},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390,\"height\":844,\"w\":390},\"copyNodes\":0,\"rail\":[16,794,374,838],\"topbarBottom\":66,\"availW\":390,\"vw\":390,\"bodyText\":\"← Bản đọc Cảnh 04: Khi công việc trở thành tác phẩm CUỘN ĐỂ BƯỚC VÀO BẾP\"}"
     },
     {
       "name": "E13 axe-core serious/critical = 0 (cinema + article)",
@@ -217,7 +217,7 @@
     {
       "name": "E7 reduced-motion: article, không tải khung động, 6 ảnh tĩnh, nút Bản chiếu phim",
       "pass": true,
-      "detail": "{\"mode\":\"article\",\"stills\":6,\"stickyPos\":\"static\",\"rail\":\"none\",\"btn\":\"Bản chiếu phim\",\"sectionH\":2654,\"rmFrames\":0,\"reqs\":[\"/media/cuon/poster.webp?v=3\",\"/media/cuon/still/f-000.webp?v=3\",\"/media/cuon/still/f-001.webp?v=3\",\"/media/cuon/still/f-002.webp?v=3\",\"/media/cuon/still/f-003.webp?v=3\",\"/media/cuon/still/f-004.webp?v=3\"]}"
+      "detail": "{\"mode\":\"article\",\"stills\":6,\"stickyPos\":\"static\",\"rail\":\"none\",\"btn\":\"Bản chiếu phim\",\"sectionH\":2654,\"rmFrames\":0,\"reqs\":[\"/media/cuon/still/f-000.webp?v=4\",\"/media/cuon/still/f-001.webp?v=4\",\"/media/cuon/still/f-002.webp?v=4\",\"/media/cuon/still/f-003.webp?v=4\",\"/media/cuon/still/f-004.webp?v=4\"]}"
     },
     {
       "name": "E7b người dùng chủ động bật Bản chiếu phim vẫn chạy được",
@@ -225,19 +225,19 @@
       "detail": "{\"mode\":\"cinema\",\"stored\":\"cinema\",\"ready\":true}"
     },
     {
-      "name": "E8 không JS: đủ 6 cảnh + chữ + ghi chú + 6 ảnh có alt + 2 CTA ở thẻ kết (outro không CTA, nút replay ẩn), không phải runway",
+      "name": "E8 không JS: đủ 6 cảnh + chữ + ghi chú + 6 ảnh có alt + 2 CTA ở thẻ kết (outro không CTA, không nút replay), không phải runway",
       "pass": true,
-      "detail": "{\"mode\":\"article\",\"beats\":6,\"textLen\":1260,\"imgsWithAlt\":6,\"ctas\":[\"/muc-02-kham-pha|Khám phá nghề Đầu bếp\",\"/|Về trang chủ\"],\"outroLinks\":0,\"replayDisplay\":\"none\",\"h1\":\"Một chuyến đi qua căn bếp\",\"sectionH\":2654}"
+      "detail": "{\"mode\":\"article\",\"beats\":6,\"textLen\":1260,\"imgsWithAlt\":6,\"ctas\":[\"/muc-02-kham-pha|Khám phá nghề Đầu bếp\",\"/|Về trang chủ\"],\"outroLinks\":0,\"replayCount\":0,\"h1\":\"Một chuyến đi qua căn bếp\",\"sectionH\":2654}"
     },
     {
-      "name": "E9 ép tier sm: canvas 852×480, cache LRU ≤ 24, đủ 216 khung, không lỗi",
+      "name": "E9 ép tier sm: canvas 852×480, cache LRU ≤ 24, đủ 431 khung, không lỗi",
       "pass": true,
-      "detail": "{\"cw\":852,\"ch\":480,\"tier\":\"sm\",\"store\":{\"cache\":24,\"loaded\":216,\"failed\":0,\"inFlight\":0,\"decoded\":100,\"eager\":true},\"errors\":[]}"
+      "detail": "{\"cw\":852,\"ch\":480,\"tier\":\"sm\",\"store\":{\"cache\":24,\"loaded\":431,\"failed\":0,\"inFlight\":0,\"decoded\":423,\"eager\":true},\"errors\":[]}"
     },
     {
       "name": "E11a ~5% khung lỗi: vẫn cinema, khung khác vẫn vẽ đúng (khung 20)",
       "pass": true,
-      "detail": "{\"mode\":\"cinema\",\"frame\":\"20\",\"ready\":true,\"store\":{\"cache\":20,\"loaded\":205,\"failed\":11,\"inFlight\":0,\"decoded\":22,\"eager\":true},\"dbg\":\"20\",\"expect\":20}"
+      "detail": "{\"mode\":\"cinema\",\"frame\":\"20\",\"ready\":true,\"store\":{\"cache\":20,\"loaded\":420,\"failed\":11,\"inFlight\":0,\"decoded\":30,\"eager\":true},\"dbg\":\"20\",\"expect\":20}"
     },
     {
       "name": "E11b ~20% khung lỗi: hạ cấp article, nội dung tĩnh vẫn hiện",
@@ -245,9 +245,9 @@
       "detail": "{\"mode\":\"article\",\"stored\":\"article\",\"still\":true}"
     },
     {
-      "name": "E15 CPU throttle 4× (headless, tham khảo): cuộn liên tục hết runway — engine hội tụ tới khung 215, không lỗi trang",
+      "name": "E15 CPU throttle 4× (headless, tham khảo một phần): cuộn liên tục hết runway — hội tụ khung 430, chuỗi khung đơn điệu không lùi, đúng khung ≥75% số mẫu, không lỗi trang",
       "pass": true,
-      "detail": "{\"samples\":137,\"median\":14.3,\"dropped\":62,\"droppedPct\":45.59,\"longTasks\":55,\"maxLong\":129,\"endP\":1,\"endTarget\":1,\"endFrame\":\"215\",\"settleMs\":725,\"errors\":[]}"
+      "detail": "{\"samples\":450,\"median\":13.7,\"dropped\":61,\"droppedPct\":13.59,\"longTasks\":0,\"maxLong\":0,\"endP\":1,\"endTarget\":1,\"endFrame\":\"430\",\"settleMs\":192,\"uniqueFrames\":341,\"backwardSteps\":0,\"maxFrameJump\":5,\"exactPct\":96.4,\"framePairs\":450,\"errors\":[]}"
     },
     {
       "name": "E16 rớt mạng giữa chừng (>10% khung lỗi): hạ cấp article, đủ 6 cảnh chữ, không lỗi trang",
@@ -255,59 +255,59 @@
       "detail": "{\"mode\":\"article\",\"stored\":\"article\",\"beats\":6,\"textLen\":1260,\"stickyPos\":\"static\",\"errors\":[]}"
     },
     {
-      "name": "MOBILE touch: tier sm (nạp lười rồi đủ 216), canvas 852×480, runway ~420svh, không tràn ngang",
+      "name": "MOBILE touch: tier sm (nạp lười rồi đủ 431), canvas 852×480, runway ~500svh, không tràn ngang",
       "pass": true,
-      "detail": "{\"tier\":\"sm\",\"cw\":852,\"ch\":480,\"secH\":3545,\"vh\":844,\"vw\":390,\"sw\":390}"
+      "detail": "{\"tier\":\"sm\",\"cw\":852,\"ch\":480,\"secH\":4220,\"vh\":844,\"vw\":390,\"sw\":390}"
     },
     {
-      "name": "MOBILE p=0: khung 0 (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar",
+      "name": "MOBILE p=0: khung 0 (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn",
       "pass": true,
-      "detail": "{\"frame\":\"0\",\"perfect\":0,\"opacity\":\"0.00\",\"railTop\":784,\"railBottom\":836,\"copyTop\":602.078125,\"copyBottom\":768,\"copyLeft\":16,\"copyRight\":374,\"topbarBottom\":66,\"stripTop\":68,\"stripBottom\":520.041259765625,\"vw\":390,\"vh\":844}"
+      "detail": "{\"frame\":\"0\",\"perfect\":0,\"objectFit\":\"cover\",\"railTop\":794,\"railBottom\":838,\"railLeft\":16,\"railRight\":374,\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"topbarBottom\":66,\"copyNodes\":0,\"vw\":390,\"availW\":390,\"docW\":390,\"vh\":844}"
     },
     {
-      "name": "MOBILE p=0.1: khung 12 (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar",
+      "name": "MOBILE p=0.1: khung 42 (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn",
       "pass": true,
-      "detail": "{\"frame\":\"12\",\"perfect\":12,\"opacity\":\"1.00\",\"railTop\":784,\"railBottom\":836,\"copyTop\":602.078125,\"copyBottom\":768,\"copyLeft\":16,\"copyRight\":374,\"topbarBottom\":66,\"stripTop\":68,\"stripBottom\":518.724609375,\"vw\":390,\"vh\":844}"
+      "detail": "{\"frame\":\"42\",\"perfect\":42,\"objectFit\":\"cover\",\"railTop\":794,\"railBottom\":838,\"railLeft\":16,\"railRight\":374,\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"topbarBottom\":66,\"copyNodes\":0,\"vw\":390,\"availW\":390,\"docW\":390,\"vh\":844}"
     },
     {
-      "name": "MOBILE p=0.24: khung 67 (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar",
+      "name": "MOBILE p=0.24: khung 113 (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn",
       "pass": true,
-      "detail": "{\"frame\":\"67\",\"perfect\":67,\"opacity\":\"1.00\",\"railTop\":784,\"railBottom\":836,\"copyTop\":579.171875,\"copyBottom\":768,\"copyLeft\":16,\"copyRight\":374,\"topbarBottom\":66,\"stripTop\":68,\"stripBottom\":516.88134765625,\"vw\":390,\"vh\":844}"
+      "detail": "{\"frame\":\"113\",\"perfect\":113,\"objectFit\":\"cover\",\"railTop\":794,\"railBottom\":838,\"railLeft\":16,\"railRight\":374,\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"topbarBottom\":66,\"copyNodes\":0,\"vw\":390,\"availW\":390,\"docW\":390,\"vh\":844}"
     },
     {
-      "name": "MOBILE p=0.38: khung 120 (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar",
+      "name": "MOBILE p=0.38: khung 189 (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn",
       "pass": true,
-      "detail": "{\"frame\":\"120\",\"perfect\":120,\"opacity\":\"1.00\",\"railTop\":784,\"railBottom\":836,\"copyTop\":602.078125,\"copyBottom\":768,\"copyLeft\":16,\"copyRight\":374,\"topbarBottom\":66,\"stripTop\":68,\"stripBottom\":515.0380859375,\"vw\":390,\"vh\":844}"
+      "detail": "{\"frame\":\"189\",\"perfect\":189,\"objectFit\":\"cover\",\"railTop\":794,\"railBottom\":838,\"railLeft\":16,\"railRight\":374,\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"topbarBottom\":66,\"copyNodes\":0,\"vw\":390,\"availW\":390,\"docW\":390,\"vh\":844}"
     },
     {
-      "name": "MOBILE p=0.52: khung 149 (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar",
+      "name": "MOBILE p=0.52: khung 253 (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn",
       "pass": true,
-      "detail": "{\"frame\":\"149\",\"perfect\":149,\"opacity\":\"1.00\",\"railTop\":784,\"railBottom\":836,\"copyTop\":579.171875,\"copyBottom\":768,\"copyLeft\":16,\"copyRight\":374,\"topbarBottom\":66,\"stripTop\":68,\"stripBottom\":513.19482421875,\"vw\":390,\"vh\":844}"
+      "detail": "{\"frame\":\"253\",\"perfect\":253,\"objectFit\":\"cover\",\"railTop\":794,\"railBottom\":838,\"railLeft\":16,\"railRight\":374,\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"topbarBottom\":66,\"copyNodes\":0,\"vw\":390,\"availW\":390,\"docW\":390,\"vh\":844}"
     },
     {
-      "name": "MOBILE p=0.66: khung 174 (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar",
+      "name": "MOBILE p=0.66: khung 311 (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn",
       "pass": true,
-      "detail": "{\"frame\":\"174\",\"perfect\":174,\"opacity\":\"1.00\",\"railTop\":784,\"railBottom\":836,\"copyTop\":605.28125,\"copyBottom\":768,\"copyLeft\":16,\"copyRight\":374,\"topbarBottom\":66,\"stripTop\":68,\"stripBottom\":511.3515319824219,\"vw\":390,\"vh\":844}"
+      "detail": "{\"frame\":\"311\",\"perfect\":311,\"objectFit\":\"cover\",\"railTop\":794,\"railBottom\":838,\"railLeft\":16,\"railRight\":374,\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"topbarBottom\":66,\"copyNodes\":0,\"vw\":390,\"availW\":390,\"docW\":390,\"vh\":844}"
     },
     {
-      "name": "MOBILE p=0.745: khung 189 (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar",
+      "name": "MOBILE p=0.745: khung 345 (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn",
       "pass": true,
-      "detail": "{\"frame\":\"189\",\"perfect\":189,\"opacity\":\"0.00\",\"railTop\":784,\"railBottom\":836,\"copyTop\":588.078125,\"copyBottom\":754,\"copyLeft\":16,\"copyRight\":374,\"topbarBottom\":66,\"stripTop\":68,\"stripBottom\":510.25433349609375,\"vw\":390,\"vh\":844}"
+      "detail": "{\"frame\":\"345\",\"perfect\":345,\"objectFit\":\"cover\",\"railTop\":794,\"railBottom\":838,\"railLeft\":16,\"railRight\":374,\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"topbarBottom\":66,\"copyNodes\":0,\"vw\":390,\"availW\":390,\"docW\":390,\"vh\":844}"
     },
     {
-      "name": "MOBILE p=0.84: khung 199 (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar",
+      "name": "MOBILE p=0.84: khung 379 (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn",
       "pass": true,
-      "detail": "{\"frame\":\"199\",\"perfect\":199,\"opacity\":\"1.00\",\"railTop\":784,\"railBottom\":836,\"copyTop\":579.171875,\"copyBottom\":768,\"copyLeft\":16,\"copyRight\":374,\"topbarBottom\":66,\"stripTop\":68,\"stripBottom\":508.9815979003906,\"vw\":390,\"vh\":844}"
+      "detail": "{\"frame\":\"379\",\"perfect\":379,\"objectFit\":\"cover\",\"railTop\":794,\"railBottom\":838,\"railLeft\":16,\"railRight\":374,\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"topbarBottom\":66,\"copyNodes\":0,\"vw\":390,\"availW\":390,\"docW\":390,\"vh\":844}"
     },
     {
-      "name": "MOBILE p=0.94: khung 208 (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar",
+      "name": "MOBILE p=0.94: khung 411 (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn",
       "pass": true,
-      "detail": "{\"frame\":\"208\",\"perfect\":208,\"opacity\":\"1.00\",\"railTop\":784,\"railBottom\":836,\"copyTop\":535.578125,\"copyBottom\":764,\"copyLeft\":16,\"copyRight\":374,\"topbarBottom\":66,\"stripTop\":68,\"stripBottom\":507.6649475097656,\"vw\":390,\"vh\":844}"
+      "detail": "{\"frame\":\"411\",\"perfect\":411,\"objectFit\":\"cover\",\"railTop\":794,\"railBottom\":838,\"railLeft\":16,\"railRight\":374,\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"topbarBottom\":66,\"copyNodes\":0,\"vw\":390,\"availW\":390,\"docW\":390,\"vh\":844}"
     },
     {
-      "name": "MOBILE p=1: khung 215 (±1), panel chữ không đè ray, trong viewport, dải phim dưới topbar",
+      "name": "MOBILE p=1: khung 430 (±1), phim cover kín vùng hiển thị 390×844, không chữ, thanh tua trong màn",
       "pass": true,
-      "detail": "{\"frame\":\"215\",\"perfect\":215,\"opacity\":\"1.00\",\"railTop\":783.796875,\"railBottom\":835.796875,\"copyTop\":535.375,\"copyBottom\":763.796875,\"copyLeft\":16,\"copyRight\":374,\"topbarBottom\":66,\"stripTop\":67.796875,\"stripBottom\":506.671875,\"vw\":390,\"vh\":844}"
+      "detail": "{\"frame\":\"430\",\"perfect\":430,\"objectFit\":\"cover\",\"railTop\":794,\"railBottom\":838,\"railLeft\":16,\"railRight\":374,\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390},\"topbarBottom\":66,\"copyNodes\":0,\"vw\":390,\"availW\":390,\"docW\":390,\"vh\":844}"
     },
     {
       "name": "MOBILE không lỗi trang / request lỗi",
@@ -322,7 +322,7 @@
     {
       "name": "JS riêng của route /demo-cuon ≤ 12 KB gzip",
       "pass": true,
-      "detail": "9.85 KB gzip (3d7wz1oz71-t0.js=9.85 KB; nối trong demo-cuon.html=true)"
+      "detail": "10.38 KB gzip (1f7dsz_av84nm.js=10.38 KB; nối trong demo-cuon.html=true)"
     }
   ]
 }

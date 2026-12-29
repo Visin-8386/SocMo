@@ -865,3 +865,251 @@ Clip 8–17 s đi liền một mạch: quầy bar → bếp nóng dọc dãy b�
 - `src/components/demo/engine/useCinemaEngine.ts`
 - `KE-HOACH-DEMO-CUON.md`
 
+---
+
+## PHỤ LỤC F — Vòng 5 (28/12/2026: thêm khung hình + rạp phim toàn màn hình, bỏ hết chữ phủ)
+
+### F.1. Yêu cầu
+
+- **“Thêm frame”**: tăng mật độ khung để cú cuộn mượt hơn (thêm khung giữa các khung gốc).
+- **“Chỉ cần cái cuộn đó toàn màn hình, thơ viết đồ lùm la chi z bỏ hết đi”**: rạp phim chỉ còn khung phim cuộn phủ kín màn hình; bỏ toàn bộ chữ truyện phủ lên phim.
+
+### F.2. Đã làm
+
+- **Nội suy 2× (216 khung thật → 431 khung, 48 fps hiệu dụng)**:
+  - `scripts/build-cuon-frames.py`: giữa mỗi cặp khung thật (24 fps) sinh 1 khung trung gian bằng optical flow Farneback hai chiều (tính ở 960×540) + warp đối xứng + trộn 50/50, tất định; khung thật ở chỉ số chẵn (0, 2, …, 430), khung nội suy ở chỉ số lẻ. Ảnh tĩnh 6 cảnh vẫn lấy từ khung thật, ghi `frame` theo timeline mới (24, 160, 256, 288, 352, 400). Manifest thêm `sourceFps`, `interpolation`, `interpolatedFrames`.
+  - Kích thước thực tế: `hd` 431 khung 1600×900 = **26,36 MB** (ngân sách 38 MB); `md` 1280×720 = **17,57 MB** (ngân sách 25 MB); `sm` 852×480 = **8,92 MB** (ngân sách 13 MB); still 293,3 KB; poster 58,8 KB; tổng tĩnh 3 tier + poster + still **53,20 MB**.
+  - `src/data/demo-cuon.ts`: `CINEMA_SOURCE` fps 48, frameCount 431, nhịp mới mọi mốc ×2 (giữ khung 0 [0–0,05] · 01 0–60 · 02 60–208 · 03 208–272 · 04 272–324 · 05 324–372 · seam 372–384 · 06 384–408 · cuối 408–430); `CINEMA_END_FROM_FRAME = 408`; `CINEMA_ASSET_VERSION = 4`; `CINEMA_TUNING.keyStep = 24`, `windowBack = 16`, `windowForward = 32`; `CINEMA_TIERS.bytes` cập nhật theo manifest.
+  - `public/sw.js`: tên cache `viet-nen-uoc-mo-v4`.
+- **Rạp phim toàn màn hình, không chữ**:
+  - `src/components/demo/ScrollCinema.tsx`: ở chế độ cinema **không render** intro, mục lục, 6 cảnh chữ + ảnh tĩnh, thẻ kết/CTA/nút xem lại, outro, nhãn topbar, bộ đếm, skip link. Chỉ còn topbar 2 nút (Về trang chủ, Bản đọc), gợi ý cuộn lúc mới vào và thanh tua 7 đốt mảnh (có `aria-label`, không nhãn chữ hiển thị).
+  - `src/components/demo/cinema.css`: bỏ dải phim 52svh + nền tối nửa dưới trên di động; `.cinema-poster` / `.cinema-canvas` phủ kín stage (`position:absolute; inset:0; width/height:100%; object-fit:cover`), stage sticky 100svh trải hết bề ngang nội dung; `scrollbar-gutter:auto` riêng cho `html:has(.cinema-page[data-mode="cinema"])` để trên thanh cuộn nổi/ẩn (điện thoại, headless) phim chạm mép phải; scrim chỉ còn hai dải mỏng trên/dưới cho nút và thanh tua. Bản đọc (article) giữ nguyên CSS/chữ/ảnh tĩnh/CTA/outro.
+  - `src/components/demo/engine/useCinemaEngine.ts`: bỏ điều khiển intro/copy/seam/thẻ kết và hiệu ứng nâng khung cuối; chỉ còn gợi ý cuộn, zoom nhẹ 1,03 → 1,00, thanh tua, trạng thái cảnh/cuối phim, bàn phím, chuyển chế độ.
+- **Kiểm thử/kiểm chứng**: `scripts/e2e-demo-cuon.mjs` viết lại theo hành vi mới (431 khung, không chữ trong cinema nhưng đủ chữ ở article/no-JS, hình phủ kín viewport trên desktop + mobile, ngân sách `md` ≤ 26 MiB) và `src/components/demo/engine/cinemaMath.test.ts` cập nhật mốc khung; `scripts/verify-cuon-assets.mjs` kiểm 431 khung.
+
+### F.3. Kết quả kiểm chứng (số hiện hành)
+
+| Hạng mục | Kết quả |
+|---|---|
+| `tsc --noEmit` / `eslint` (demo, data, app) | sạch, 0 lỗi |
+| `vitest run` | **63/63 ĐẠT** (4 tệp) |
+| `verify-cuon-assets.mjs` | **ĐẠT** (431 khung/tier, sha256 khớp, ngân sách đạt) |
+| `next build` (static export, `PAGES_BASE_PATH` trống) | OK |
+| `e2e-demo-cuon.mjs` | **63/63 ĐẠT** |
+| E1 nạp lười lúc mở | 49 khung, 2.134.916 B ≈ 2,04 MiB (chưa eager) |
+| E1 eager + đủ `md` 431 khung + poster | **17,63 MiB** (18.486.826 B), 432 tệp — dưới ngân sách 26 MiB |
+| E2 các mốc p | khung đúng ±1 theo nhịp mới (0, 60, 208, 272, 324, 372, 384, 408, 430), thanh tua + gợi ý đúng, 0 nút chữ phủ |
+| E10 / MOBILE 390×844 | tier `md` khi resize / `sm` trên mobile; canvas & `.cinema-scale` phủ kín 390×844 (`object-fit: cover`), 0 chữ phủ, thanh tua trong màn |
+| E11a ~5% khung lỗi (idx % 40 == 7) | vẫn cinema, khung 20 vẽ đúng, 11 khung hỏng / 431 |
+| E15 CPU 4× (tham khảo, headless) | hội tụ khung 430, `endP=1`, 0 lỗi trang |
+| E19 thanh tua | đốt cuối tới p > 0,97, `aria-current` đúng; không tồn tại nút Xem lại/thẻ kết trong cinema |
+| axe-core (cinema + article) | 0 vi phạm serious/critical |
+| JS riêng route `/demo-cuon` | 9,01 KB gzip (≤ 12 KB) |
+| CSS riêng route `/demo-cuon` | 12.038 B raw / 3.191 B gzip |
+| Ảnh chụp | `qa-screenshots/demo-cuon-*.png` sinh lại (desktop + mobile, 10 mốc mỗi bên) — đã xem p000/p0520/p1000 cả hai cỡ: phim phủ kín, không còn chữ truyện/thẻ kết, chỉ còn 2 nút + gợi ý + thanh tua |
+
+### F.4. Tệp đã sửa (vòng 5)
+
+- `scripts/build-cuon-frames.py`
+- `public/media/cuon/**` (sinh lại: `hd|md|sm/f-000…430.webp`, `still/f-000…005.webp`, `poster.webp`, `manifest.json`)
+- `src/data/demo-cuon.ts`
+- `src/components/demo/ScrollCinema.tsx`
+- `src/components/demo/cinema.css`
+- `src/components/demo/engine/useCinemaEngine.ts`
+- `src/components/demo/engine/cinemaMath.test.ts`
+- `public/sw.js` (tên cache `viet-nen-uoc-mo-v4`)
+- `scripts/verify-cuon-assets.mjs`, `scripts/e2e-demo-cuon.mjs`
+- `KE-HOACH-DEMO-CUON.md`
+
+### F.5. Lưu ý / chưa làm
+
+- Chưa đo lại Lighthouse/thiết bị thật; E15 vẫn là số headless tham khảo. Chi phí dữ liệu tier `md` tăng từ ~9,4 MiB lên ~17,6 MiB do gấp đôi số khung (đánh đổi đã chấp nhận để cuộn mượt hơn); tier `sm` ~8,9 MB cho di động.
+- Khung nội suy có thể hơi nhoe (ghosting) ở đoạn máy quay lia nhanh — chấp nhận được ở tốc độ cuộn thực tế; nếu cần nét tối đa có thể giảm `INTERPOLATION` về 1 trong script sinh ảnh.
+- Trong cinema không còn lối đọc chữ/CTA trực tiếp; người dùng chuyển sang “Bản đọc” hoặc No-JS/reduced-motion để thấy đầy đủ nội dung (article giữ nguyên).
+
+---
+
+## PHỤ LỤC G — Vòng 6 (28/12/2026: review nghiêm vì cảm giác “khựng khựng” khi cuộn)
+
+### G.1. Nguyên nhân (review đối kháng + đo trực tiếp)
+
+- **Hay thiếu đúng khung của vsync hiện tại rồi giữ khung cũ, sau đó nhảy một cụm** — đúng bản chất “khựng”. `frameStore.resolve()` cũ: khi bitmap đúng khung chưa có trong LRU (20 khung md) thì trả **bitmap gần nhất** trước cả ảnh HTML đúng khung đã tải, khiến hình đi lệch ±vài khung rồi nhảy lại. Đo cuộn liên tục 6 giây (headless): chỉ **34,7%** số mẫu vẽ đúng khung của tiến độ hiện tại.
+- Tải/decode chạy theo khung đang hiển thị (đang trễ sau damping) chứ không chạy theo đích cuộn; eager lại tải khung “chìa” khắp phim trước khung ngay trước mắt; ảnh chỉ `decoding="async"` mà không `decode()`; bitmap tạo hỏng là đánh dấu khung hỏng vĩnh viễn.
+- Stack composite toàn màn hình đắt: grain `mix-blend-mode: overlay`, canvas ambient bị poster/canvas opaque che kín mà vẫn vẽ + composite, poster nằm dưới canvas mãi, và zoom `scale()` ghi transform mỗi nhịp rAF.
+- Damping `tau=0,085` gây trễ tích lũy theo tốc độ cuộn; nhịp rAF đầu tiên sau khi dừng có `dt=0` làm mất một nhịp.
+- E2E cũ chỉ kiểm mốc cuối đã hội tụ (`waitSettled`) nên không thấy chuỗi khung khựng ở giữa đường.
+
+### G.2. Đã sửa
+
+- `src/components/demo/engine/frameStore.ts`: ưu tiên ảnh HTML **đúng khung** hơn bitmap gần nhất; theo dõi chiều cuộn; eager tải khung gần focus theo chiều cuộn trước (khung chìa sau); cửa sổ lazy lệch theo chiều cuộn; gọi `img.decode()` cho khung gần focus khi tải xong; bitmap hỏng không còn giết khung (giữ `<img>` vẽ được, không thử lại vô hạn); `nearestLoaded` ưu tiên phía trước theo chiều cuộn; `dispose()` giải phóng cả mảng ảnh.
+- `src/components/demo/engine/useCinemaEngine.ts`: focus tải/decode theo **target** (đích cuộn phía trước); bỏ zoom per-frame và ambient; `renderer.draw()` trả `false` khi chưa vẽ được để không đánh dấu “đã vẽ” giả; nhịp đầu tiên dùng `dt=1/60`.
+- `src/components/demo/engine/renderer.ts`: bỏ hẳn canvas ambient, `draw()` trả kết quả thành công/thất bại.
+- `src/components/demo/ScrollCinema.tsx` + `cinema.css`: bỏ lớp ambient và grain; bỏ `will-change`/transform của `.cinema-scale`; poster `visibility:hidden` sau khi canvas sẵn sàng (`:has`).
+- `src/data/demo-cuon.ts`: `tau 0,085 → 0,035`, `tauJump 0,12 → 0,09`, bỏ `scaleFrom` (không còn dùng).
+- `scripts/e2e-demo-cuon.mjs`: E15 ghi chuỗi khung thực vẽ khi cuộn liên tục dưới CPU throttle 4× và yêu cầu **không lùi khung**.
+
+### G.3. Kết quả kiểm chứng (số hiện hành)
+
+| Hạng mục | Trước sửa | Sau sửa |
+|---|---|---|
+| Đo cuộn liên tục 6 s (headless, đã tải đủ khung): vẽ đúng khung của tiến độ hiện tại | 34,7% | **100%** |
+| Mẫu rAF trong 6 s / gap > 25 ms / gap lớn nhất | 366 / 61 / 48,6 ms | **687 / 2 / 27,8 ms** |
+| Bước khung lùi / đảo chiều / nhảy tối đa | 1 / 2 / 6 khung | **0 / 0 / 3 khung** |
+| Kịch bản lạnh (cuộn ngay khi chưa tải đủ, loopback) | — | đúng khung 100%, 0 lùi |
+
+- `tsc --noEmit`: sạch; `eslint`: 0 lỗi (2 warning cũ trong script e2e); `vitest`: **63/63 ĐẠT**; `verify-cuon-assets.mjs`: **ĐẠT**; `next build`: OK; `e2e-demo-cuon.mjs`: **63/63 ĐẠT**.
+- E15 mới: `uniqueFrames=93`, `backwardSteps=0`, hội tụ khung 430 (median rAF 27,7 ms là số headless + CPU throttle 4×, chỉ tham khảo).
+- JS riêng route `/demo-cuon`: **8,93 KB gzip**; ngân sách media md đủ 431 khung: 17,63 MiB (không đổi — không sinh lại asset).
+- Đã xem lại ảnh chụp desktop/mobile sau sửa: phim vẫn phủ kín toàn màn hình, không còn grain/ambient.
+
+### G.4. Lưu ý / đánh đổi
+
+- Bỏ zoom nhẹ 1,03→1,00, grain và ambient để đổi lấy nhịp cuộn mượt; đây là chủ đích của vòng này.
+- Độ dốc khung/giây vẫn khác nhau giữa các cảnh theo thiết kế timing cũ (cảnh 02 nhanh hơn hẳn) — đã giảm trễ damping nhưng **chưa** làm mượt đạo hàm tại ranh giới cảnh (PCHIP) hay kéo dài runway. Nếu trên máy thật vẫn còn cảm giác “thắt” đúng tại ranh giới cảnh, bước tiếp theo là một trong hai việc đó.
+- Khung nội suy (chỉ số lẻ) mềm hơn khung thật (~45% độ nét Laplacian) nhưng đã đối chiếu trực tiếp với các biến thể warp một phía/chọn-theo-occlusion: hai biến thể kia rách hình ở mép vật thể, nên giữ cách trộn đối xứng hiện tại. Chưa đo trên thiết bị thật/GPU thật; số rAF trên đây là headless software rendering.
+- File đo tạm dùng cho vòng này (`qa-profile-cuon.mjs`) đã xóa sau khi đo; số liệu đo được ghi ở bảng G.3.
+
+---
+
+## PHỤ LỤC H — Vòng 7 (28/12/2026: nghiên cứu sâu cadence — “đã tối ưu hoàn toàn chưa”)
+
+### H.1. Kết luận review vòng 2 (đối kháng)
+
+Chưa tối ưu hoàn toàn ở vòng 6: vòng đó sửa *đúng khung & độ trễ* (phù hợp trackpad) chứ chưa sửa *nhịp điệu khung* (phù hợp bánh xe chuột). Ba nguyên nhân còn lại, xếp theo mức độ:
+
+1. **Nấc bánh xe × damping mũ**: một nấc ~100px là một bước vị trí; bộ lọc mũ trả lời bằng “vọt–rê–dừng” rồi lặp lại mỗi nấc (đo được chuỗi tăng khung kiểu [11,7,4,3,1,1…] ở cảnh 02). Việc giảm `tau` ở vòng 6 làm bánh xe tệ hơn dù trackpad nhanh nhạy hơn.
+2. **Độ dốc khung/p lệch 6,2 lần** giữa các đoạn (cảnh 02: 3,5px/khung; cảnh 06: 21,5px/khung; cộng vùng giữ khung đầu ~184px chết) — cùng tốc độ tay, phim lúc hóa “vọt” lúc thành slideshow, giật ngay tại ranh giới cảnh.
+3. **Lượng tử khung nguyên**: dưới ~60 khung/giây hiển thị bắt buộc là giữ–nhảy–giữ; 48fps trên màn 60Hz thêm nhịp 1,1,1,2 vsync. Kèm nhịp nét xen kẽ khung thật/khung nội suy mềm hơn (~45% Laplacian) ở tầng asset.
+
+### H.2. Đã sửa
+
+- **Lò xo tới hạn có feedforward vận tốc** thay damping mũ (`cinemaMath.springStep`, ω=16 thường / ω=10 khi nhảy cảnh): vận tốc liên tục qua các nấc bánh xe, bám đích đang trượt với trễ ~0 ở tốc độ không đổi; `dt` đầu nhịp đo từ thời điểm `kick()` thật (bỏ giả định 1/60); hình học runway được cache, chỉ đo lại khi resize.
+- **Phân bổ lại tiến độ theo số khung^0,724** (`demo-cuon.ts`): độ dốc lệch tối đa ~2 lần thay vì 6,2 lần; bỏ vùng giữ khung đầu (cuộn là hình chuyển ngay); runway dài hơn (desktop 560→680svh, mobile 420→500svh) giảm khung/giây cần thiết theo tay. Khung tại biên cảnh giữ nguyên (0/60/208/272/324/372/384/408/430).
+- **Hòa khung phân số khi cuộn chậm** (`progressToFrameFloat` + `renderer.draw(source, alpha)`): chỉ khi tốc độ hiển thị trong (2, 55) khung/giây và cả hai khung kề đều có sẵn đúng khung — biến lượng tử khung thành chuyển động liên tục ở tốc độ thấp; cuộn nhanh vẫn vẽ một khung cho nét.
+- **Lookahead theo vận tốc + thứ tự tải theo đoạn demand→focus** (`frameStore`): focus dự đoán ở đích sau ~0,35s theo vận tốc đích đã làm mượt; eager tải đoạn khung chắc chắn sắp hiện trước, rồi mới tới lookahead. Theo dõi `demand` từ `resolve()`.
+- Cập nhật test/E2E theo ánh xạ mới (`cinemaMath.test.ts` thêm test `springStep`/`progressToFrameFloat`, tổng 65 test; `e2e-demo-cuon.mjs` mốc đoạn + kỳ vọng bàn phím/gợi ý cuộn mới).
+
+### H.3. Kết quả kiểm chứng (số hiện hành)
+
+| Hạng mục | Vòng 6 (trước) | Vòng 7 (sau) |
+|---|---|---|
+| Mô phỏng bánh xe 100px/130ms (headless, đã tải đủ): đúng khung của tiến độ hiện tại | 97,9% | **99%** |
+| Trễ trung bình so với đích cuộn | 1,4 khung (cảnh 02: 4,8) | **0,5 khung** (mọi cảnh 0,1–2,6) |
+| Nhảy ≥3 khung trong một nhịp / lùi khung | 18 / 0 | **1 / 0** |
+
+- `tsc --noEmit`: sạch; `eslint`: 0 lỗi (2 warning cũ trong script e2e); `vitest`: **65/65 ĐẠT**; `verify-cuon-assets.mjs`: ĐẠT; `next build`: OK; `e2e-demo-cuon.mjs`: **63/63 ĐẠT** (E15 chuỗi khung đơn điệu, `backwardSteps=0`, `uniqueFrames=106`).
+- JS riêng route `/demo-cuon`: 9,65 KB gzip; media md giữ nguyên 17,63 MiB (không sinh lại asset). Ảnh chụp desktop/mobile xem lại: phủ kín toàn màn hình như cũ.
+- File đo tạm vòng này (`qa-profile-wheel.mjs`) đã xóa; số liệu ở bảng H.3 đo trong headless (rAF ảo ~144Hz, bánh xe được Chrome làm mượt sẵn) nên chỉ so sánh tương đối trước/sau, không đại diện tuyệt đối cho máy thật 60Hz.
+
+### H.4. Còn lại (chưa “hoàn toàn”)
+
+- **Nhịp nét xen kẽ của asset**: khung lẻ nội suy mềm/ghost hơn khung chẵn (~45% độ nét Laplacian) — đây là giới hạn của phương pháp nội suy hai chiều đã chọn; đã thử warp-một-phía/chọn-theo-occlusion ở vòng 6 và bị rách hình nên giữ nguyên. Muốn hết hẳn phải sinh lại khung bằng mô hình nội suy tốt hơn (ví dụ RIFE) — ngoài phạm vi “không thêm dep/ffmpeg” hiện tại.
+- **Cuộn rất nhanh / mạng lạnh**: vẫn phải bỏ qua khung (bản chất scrub), chỉ khác là bỏ qua đều và có khung đúng để vẽ nhờ lookahead; mạng chậm kéo dài vẫn thấy giữ hình ở đoạn tải chưa tới.
+- **Backing store cố định theo tier** rồi CSS cover-scale: trên iGPU yếu yếu tố này vẫn ăn ngân sách vsync; khớp backing theo stage×DPR + tự crop trong renderer là bước tối ưu tiếp theo nếu máy thật còn khựng khi đã ấm bộ nhớ đệm.
+- Chưa đo trên thiết bị/GPU thật hay màn 60Hz thật — cảm giác còn lại (nếu có) nhiều khả năng nằm ở hai mục trên.
+
+---
+
+## PHỤ LỤC J — Vòng 9 (29/12/2026: giật khi dừng — đo trực tiếp trên tab người dùng)
+
+### J.1. Chẩn đoán
+
+Người dùng báo “mỗi lần dừng lại nó giật giật” tại `http://localhost:3100/demo-cuon?debug=1` (static server phục vụ `out/`). Đo quỹ đạo dừng (cuộn đều rồi dừng đột ngột, ghi `p/target/frame` theo từng nhịp) cho thấy: lò xo vọt quá đích rồi quay lui từng khung trong ~300ms — đúng cảm giác giật khi dừng. Hai thành phần:
+
+1. **Feedforward_gain = 1 khi thiết kế ban đầu**: cur luôn ở phía trước đích một nhịp khi đang trượt; khi tay dừng, đà thừa mang cur qua đích ~4 khung (0,35p/s) tới ~9–12 khung (0,85–1,0p/s) rồi lò xo kéo ngược lại.
+2. **Estimator đối xứng ở bản đầu** làm overshoot nặng thêm ở pha dừng (đã sửa ở vòng 8 bằng EMA bất đối xứng + boost ω khi nhả — còn ~6 khung ở 0,5p/s theo mô phỏng).
+
+Lưu ý trong quá trình đo: cổng 3100 phục vụ bản build cũ trong `out/` (server `cuon-serve.cjs` đã chết giữa chừng và được khởi động lại); mọi số “trước/sau” dưới đây đều đo trên cùng một tab sau khi build lại bản mới.
+
+### J.2. Đã sửa
+
+- **`feedforwardGain = 0,65`** (`CINEMA_TUNING.feedforwardGain`, tham số mới của `springStep`): cur tiếp cận đích từ phía sau khi đang trượt (trễ hằng định ~35ms — không cảm nhận được) nên khi dừng không còn đà vọt qua đích. Mô phỏng khép kín: overshoot dừng 11,9→0,3 khung ở 0,35p/s (gain 0,6), 11,8→0,8 khung ở 1,0p/s.
+- **Chốt chặn khi dừng hẳn**: khi đích đứng yên tuyệt đối trong nhịp hiện tại (`instVel === 0`), vận tốc đích ước lượng đã nhỏ (<0,35p/s) và cur đã vọt quá đích theo hướng vận tốc, thì khóa `cur = target`, `vel = 0` — hình đứng yên tại khung đích, không quay lui. Không áp dụng khi đích đang di chuyển nên đảo chiều không bị nhảy khung. (Thử nghiệm tăng ω×3 và hãm vận tốc trực tiếp đều bị loại: trên trình duyệt thật không cải thiện mà có dấu hiệu dao động số học.)
+- Debug API (chỉ khi `?debug=1`) phơi thêm `vel/targetVel/frameVel` để đo được từ ngoài.
+- Unit test mô phỏng khép kín cập nhật theo luật mới: dừng overshoot <1 khung, đảo chiều <16 khung.
+
+### J.3. Kết quả đo trực tiếp trên tab người dùng (cổng 3100, bản build mới)
+
+| Kịch bản dừng đột ngột | Trước (bản cũ trên 3100) | Sau (vòng 9) |
+|---|---|---|
+| 0,35 p/s: vọt quá đích / bước lùi / đứng yên sau | ~4 khung / 3 bước lùi / ~278ms | **0 khung / 0 / 66ms** |
+| 0,85 p/s: vọt quá đích / bước lùi / đứng yên sau | ~9,2 khung / nhiều bước lùi / đuôi ~650ms | **0 khung / 0 / 66ms** |
+
+Quỹ đạo sau sửa: cur bám sau đích (−5 đến −12 khung) khi đang trượt, tiếp cận đích từ phía sau và dừng khựng đúng khung đích (vận tốc triệt tiêu trong một nhịp chốt chặn).
+
+### J.4. Kiểm chứng
+
+- `tsc --noEmit`: sạch; `vitest`: **60/60 ĐẠT**; `next build`: OK; `e2e-demo-cuon.mjs`: **64/64 ĐẠT**.
+- Server tĩnh cổng 3100 (`cuon-serve.cjs`) đã được khởi động lại với bản `out/` mới nhất — tải lại trang là dùng bản đã sửa, không cần build tay.
+- Giới hạn còn lại: đảo chiều đột ngột ở tốc độ cao vẫn có quán tính ~11–22 khung theo mô phỏng (bản chất vật lý của lò xo bám đích); nhịp nét xen kẽ khung nội suy (H.4) không đổi.
+
+---
+
+## PHỤ LỤC I — Vòng 8 (28/12/2026: professional review toàn diện `/demo-cuon`)
+
+### I.1. Kết luận review
+
+Không có lỗi Critical (crash/mất dữ liệu) trong snapshot được review, nhưng có các mục Required về đúng-đắn/trải nghiệm đã được sửa trong vòng này (bên dưới). Lưu ý: reviewer đọc snapshot lúc đang dọn mã chết nên báo “unit suite đỏ” — tại thời điểm chốt vòng này toàn bộ suite xanh (60/60).
+
+### I.2. Đã sửa theo review
+
+| Mục | Sửa |
+|---|---|
+| Chuyển chế độ mất chỗ (seam/vùng cuối → cảnh 01; vào cinema từ bản đọc bằng ref cũ) | Cinema→đọc: dùng `lastBeatRef` khi không có cảnh hiện tại, riêng vùng cuối cuộn tới thẻ kết. Đọc→cinema: suy vị trí từ DOM bản đọc (thẻ kết chứa điểm giữa viewport → p=0,97; ngược lại cảnh chứa/gần nhất). Thêm ca E2E E6c |
+| Feedforward overshoot khi dừng/đảo chiều (~12/~21 khung) | `estimateTargetVel` EMA bất đối xứng (bắt 90ms, nhả 30ms) + tăng ω×1,7 khi đang nhả. Mô phỏng khép kín: dừng 11,9→**5,9 khung**, đảo chiều 21,4→**11,2 khung**; có unit test mô phỏng tương ứng |
+| Resize để lại `prevTarget` cũ gây vọt vận tốc | Cả hai đường resize/ResizeObserver đều reset `prevTarget` + `targetVel=0` |
+| Mã chết sau các vòng bỏ overlay/zoom/damping | Xóa `beatMotion/seamOpacity/endCardOpacity/frameToProgress/ease*/lerp`, field `enter/exit/layout/size/peakOpacity/fadeFromP/fadeToP/endInertFromP/replayLabel`, `CINEMA_TIER_NAMES`, `CinemaSeam` type, cặp CSS nút tối bị shadow hoàn toàn; gộp doc comment trùng ở `cinemaMath` |
+| Theo dõi decode viết-mà-không-đọc + giải mã đôi | Xóa `kickDecode/decodeReady/decodePending`; `ensureBitmap` là đường giải mã duy nhất (đếm `decodedCount` chỉ khi thực sự insert vào LRU); bọc try/catch đồng bộ quanh `createImageBitmap` |
+| Khung hỏng tạm thời thành lỗ vĩnh viễn | Thử lại đúng một lần khi focus tới gần (không tính thêm vào tỉ lệ lỗi khi hỏng lần hai); chặn đệ quy vô hạn ở nhánh `Image` undefined |
+| Live region chỉ gắn ở cinema + thông báo chỉ có số cảnh | Live region gắn ở cả hai chế độ; thông báo gồm số + tên cảnh; chuyển chế độ có thông báo “Chế độ chiếu phim/Bản đọc tĩnh”; reset dedup khi rời cảnh để vào lại cùng cảnh vẫn đọc lại |
+| Một nấc bánh xe tải cả phim; 3G vẫn eager | Ngưỡng eager `p>0,005 → p>0,02` và không eager khi `effectiveType=3g` (cửa sổ + khung chìa vẫn tải quanh focus) |
+| TS ↔ manifest trôi cấu hình không ai bắt | Thêm unit test đọc `manifest.json` đối chiếu `CINEMA_SOURCE`/`CINEMA_TIERS`/danh sách still |
+| Cadence chỉ ghi mà không cổng | E15 đo thêm `exactPct` (khung vẽ so với tiến độ hiện tại) và cổng ≥75% — thực đo **100%** |
+| Poster tải cả ở bản đọc/no-JS | Chỉ render poster khi cinema |
+| Landmark + vùng chạm rail | Root là `<main>`; nút rail cao 34→44px (giữ nguyên hình đường ray) |
+| Store bị tạo lại mỗi lần chuyển chế độ (giải mã lại 431 khung; headless crash 2 lần liên tiếp ở ca chuyển chế độ) | Frame store được tái dùng qua các lần chuyển (chỉ tạo lại khi đổi tier, dispose khi unmount); thêm `retryAll()` để người dùng chủ động bật lại cinema sau fatal |
+
+### I.3. Giữ nguyên có chủ đích (trade-off đã cân nhắc)
+
+- **Giữ tham chiếu mọi `<img>` đã tải**: là nguồn dự phòng khi bitmap bị LRU đuổi; bỏ tham chiếu sẽ tạo lỗ vĩnh viễn. Bộ nhớ bị chặn bởi LRU bitmap (giới hạn theo tier) + cache giải mã do browser tự tiết dưới áp lực. Đã ghi chú tại khai báo field.
+- **Ngưỡng chọn tier theo pixel thiết bị** và tier đóng băng lúc mount: đánh đổi dung lượng/độ nét đã chốt từ đầu; đổi ngưỡng là thay đổi sản phẩm, không phải lỗi.
+- **Không `<h1>` hiển thị trong cinema**: thiết kế đã chốt (phim thuần hình); bù bằng live-region gắn thường trực + thông báo có tên cảnh.
+- **Backing store cố định theo tier + CSS cover-scale**: hai lượt xử lý trên GPU được chấp nhận cho demo; khớp backing theo stage×DPR là tối ưu tiếp theo nếu cần (xem H.4).
+- Tách god-hook `useCinemaEngine` thành các hàm thuần nhỏ (estimator đã tách + có test trong vòng này; bàn phím/blend-gating vẫn trong hook) — làm tiếp khi chạm vào các phần đó lần nữa, không refactor đại trà trong vòng sửa lỗi.
+
+### I.4. Kiểm chứng vòng 8
+
+- `tsc --noEmit`: sạch; `eslint`: 0 lỗi (2 warning cũ trong script e2e); `vitest`: **60/60 ĐẠT** (gồm test estimator/overshoot khép kín và test manifest); `verify-cuon-assets.mjs`: ĐẠT; `next build`: OK.
+- `e2e-demo-cuon.mjs`: **64/64 ĐẠT** (thêm E6c; E15: `exactPct=100%`, `backwardSteps=0`, `uniqueFrames=108`, hội tụ khung 430 dưới CPU throttle 4× — median rAF 55,5ms trong headless-throttle vẫn chỉ là số tham khảo).
+- JS riêng route `/demo-cuon`: 9,97 KB gzip. Hai lần chạy E2E trước khi sửa store-reuse bị “Target crashed” ở ca chuyển chế độ; sau khi tái dùng store, chạy trọn xanh.
+- Chưa đo thiết bị/GPU thật; các số cadence là headless (đã ghi rõ ở H.3).
+
+---
+
+## PHỤ LỤC K — Vòng 10 (29/12/2026: hết khựng trên GPU thật — decode ngoài main thread + hòa khung mọi tốc độ)
+
+### K.1. Chẩn đoán trên Chrome có GPU thật (Intel UHD, màn 144Hz)
+
+- Dùng Chrome headed (không headless) đo trên chính máy người dùng: khi cuộn bánh xe 12 nấc/130ms, rAF 144Hz bị hụt vsync liên tục — **87/257 khung giãn >12ms**, có khung 20–28ms (mất 2–4 nhịp); lúc idle thì 0 khung hụt.
+- Nguyên nhân không phải GPU vẽ canvas (A/B tắt hẳn `drawImage` vẫn hụt vsync) mà là **`createImageBitmap(HTMLImageElement)` chặn main thread ~7–8ms mỗi khung** (đo sync 7,7ms; `img.decode()` ~6ms). Cứ mỗi khung mới đi qua vùng LRU là một lần khựng.
+- `createImageBitmap(Blob)` chỉ chặn đồng bộ ~0,1ms, phần decode chạy ngoài main thread (~7,6ms async).
+- CTX profiler xác nhận `createImageBitmap` chiếm ~30% thời gian CPU lúc cuộn; callback rAF tối đa 20,4ms.
+
+### K.2. Đã sửa
+
+- `src/components/demo/engine/frameStore.ts`: tải khung bằng `fetch` → `Blob` → `createImageBitmap(Blob)`; giữ Blob trong bộ nhớ thay `<img>`; giải mã trước cửa sổ quanh vị trí đang hiển thị (một nửa cache phía trước, 1/5 phía sau, giới hạn đồng thời, tự lấp tiếp khi xong); LRU đuổi theo `demand` thực; có fallback `HTMLImageElement` từ object URL (thu hồi URL khi đuổi/dispose) và abort fetch khi dispose.
+- `src/components/demo/engine/useCinemaEngine.ts`: hòa khung phân số `lo + lo+1` ở **mọi tốc độ** (bỏ ngưỡng 2–55 khung/s; trước đây lúc chậm dần <2 khung/s tắt hòa → bước nhảy nửa khung khi dừng, lúc nhanh >55 tắt hòa → nhảy 2–5 khung).
+- `src/data/demo-cuon.ts`: `springOmega` 16 → 12 (không tắt vận tốc giữa các nấc bánh xe cách ~130ms), bỏ `decodeRadius`/`blendBelowFrameVel`.
+
+### K.3. Kết quả đo lại (Chrome headed, Intel UHD, 144Hz)
+
+| Kịch bản | Trước | Sau |
+|---|---|---|
+| Cuộn 12 nấc/130ms: rAF giãn >12ms | 87/257 khung (có khung 20–28ms) | **0–1 khung**, không quá 20ms |
+| Callback rAF tối đa / trung bình | 20,4ms / 1,40ms | **2,5ms / 0,18ms** |
+| Callback >4ms | 75 lần | **0 lần** |
+| Tier `hd`/`md`/`sm`, chậm–vừa–nhanh | — | rAF 6,9ms, không bước lùi khung, 0 (tối đa 1) khung hụt |
+
+- `tsc --noEmit`: sạch; `eslint`: 0 lỗi (2 warning cũ trong script e2e); `vitest`: **60/60 ĐẠT**; `verify-cuon-assets.mjs`: ĐẠT; `next build`: OK; `e2e-demo-cuon.mjs`: **64/64 ĐẠT**.
+- Giới hạn còn lại: khung lẻ nội suy vẫn mềm hơn khung thật (~45% Laplacian) → có thể còn nhấp nháy nét mềm/nét ở 24Hz; muốn hết phải bỏ khung nội suy (chỉ dùng 216 khung thật + hòa khung) hoặc sinh lại asset bằng phương pháp tốt hơn.
+

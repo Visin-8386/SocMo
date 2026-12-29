@@ -2,17 +2,11 @@
  * Toán học thuần cho trang demo /demo-cuon (không phụ thuộc DOM) — có test Vitest.
  * Mọi hàm ở đây đều tất định và không đọc trạng thái toàn cục.
  */
-import type { CinemaSeam } from "./types";
-
 export function clamp01(v: number): number {
   if (!Number.isFinite(v)) return 0;
   if (v < 0) return 0;
   if (v > 1) return 1;
   return v;
-}
-
-export function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
 }
 
 /** Một đoạn ánh xạ tuyến tính giữa tiến độ cuộn và khung hình. */
@@ -24,12 +18,13 @@ export interface ProgressSegment {
 }
 
 /**
- * Tiến độ p ∈ [0,1] → chỉ số khung nguyên trong [0, frameCount - 1].
+ * Tiến độ p ∈ [0,1] → vị trí khung dạng thực (float) trong [0, frameCount - 1].
  * Không truyền `segments`: ánh xạ tuyến tính p × (frameCount - 1).
- * Có `segments` (đã sắp theo fromP): ánh xạ tuyến tính từng đoạn — mỗi cảnh có
- * thời lượng đọc riêng trên runway thay vì ăn theo số khung của clip.
+ * Có `segments` (đã sắp theo fromP): ánh xạ tuyến tính từng đoạn.
+ * Dùng cho hòa khung phân số (fractional blending) khi cuộn chậm;
+ * `progressToFrame` bên dưới là bản nguyên làm tròn của hàm này.
  */
-export function progressToFrame(
+export function progressToFrameFloat(
   p: number,
   frameCount: number,
   segments?: readonly ProgressSegment[],
@@ -37,9 +32,9 @@ export function progressToFrame(
   if (frameCount <= 1) return 0;
   const x = clamp01(p);
   const maxFrame = frameCount - 1;
-  if (!segments || segments.length === 0) return Math.round(x * maxFrame);
+  const clampFrame = (f: number) => Math.max(0, Math.min(maxFrame, f));
+  if (!segments || segments.length === 0) return clampFrame(x * maxFrame);
 
-  const clampFrame = (f: number) => Math.max(0, Math.min(maxFrame, Math.round(f)));
   for (const s of segments) {
     if (x >= s.fromP && x < s.toP) {
       const span = s.toP - s.fromP;
@@ -55,45 +50,73 @@ export function progressToFrame(
   return clampFrame(prev.toFrame);
 }
 
-/** Chỉ số khung → tiến độ p ∈ [0,1] (nghịch đảo của progressToFrame). */
-export function frameToProgress(
-  frame: number,
+export function progressToFrame(
+  p: number,
   frameCount: number,
   segments?: readonly ProgressSegment[],
 ): number {
-  if (frameCount <= 1) return 0;
-  const f = Math.max(0, Math.min(frameCount - 1, frame));
-  if (!segments || segments.length === 0) return clamp01(f / (frameCount - 1));
+  return Math.round(progressToFrameFloat(p, frameCount, segments));
+}
 
-  // Bỏ các đoạn giữ nguyên một khung (title card) khi tìm nghịch đảo
-  const moving = segments.filter((s) => s.toFrame > s.fromFrame);
-  for (let i = 0; i < moving.length; i += 1) {
-    const s = moving[i];
-    const isLast = i === moving.length - 1;
-    if (f >= s.fromFrame && (f < s.toFrame || (isLast && f === s.toFrame))) {
-      const t = (f - s.fromFrame) / (s.toFrame - s.fromFrame);
-      return clamp01(s.fromP + t * (s.toP - s.fromP));
-    }
+export interface SpringState {
+  cur: number;
+  vel: number;
+}
+
+/**
+ * Một bước lò xo tới hạn (critically damped) bám theo đích đang di chuyển:
+ *  gia tốc = ω²·(target − cur) + 2ω·(ffGain·targetVel − vel).
+ * Khác damping mũ bậc nhất (vọt–rê–dừng theo từng nấc bánh xe), lò xo cho vận tốc
+ * liên tục: tăng tốc dần, giữ vận tốc theo đích, hãm dần — không overshoot khi
+ * xuất phát từ trạng thái nghỉ. `targetVel` (feedforward) giúp bám đích đang trượt
+ * với trễ ~0 ở tốc độ không đổi. Tích phân semi-implicit, chia nhỏ bước ≤ 8ms.
+ *
+ * `ffGain` < 1 đánh đổi một trễ hằng định nhỏ (~35ms) khi đang cuộn để triệt overshoot
+ * khi dừng: với ffGain=1, cur luôn ở phía trước đích một nhịp và khi tay dừng, đà thừa
+ * vọt quá đích ~4–12 khung rồi quay lại (giật khi dừng); ffGain≈0,65 cho cur tiếp cận
+ * đích từ phía sau nên dừng êm mà trễ tăng thêm không đáng kể.
+ */
+export function springStep(
+  state: SpringState,
+  target: number,
+  targetVel: number,
+  dt: number,
+  omega: number,
+  ffGain = 1,
+): SpringState {
+  if (!(dt > 0) || !(omega > 0)) return state;
+  const total = Math.min(dt, 0.05);
+  const steps = Math.max(1, Math.min(16, Math.ceil(total / 0.008)));
+  const h = total / steps;
+  let { cur, vel } = state;
+  for (let i = 0; i < steps; i += 1) {
+    const acc = omega * omega * (target - cur) + 2 * omega * (ffGain * targetVel - vel);
+    vel += acc * h;
+    cur += vel * h;
   }
-  return 0;
+  return { cur, vel };
 }
 
-/** Damping độc lập tần số quét: cur tiến về target với hằng số thời gian tau (giây). */
-export function damp(cur: number, target: number, dt: number, tau: number): number {
-  if (!(dt > 0) || !(tau > 0)) return cur;
-  const step = Math.min(dt, 0.05);
-  const alpha = 1 - Math.exp(-step / tau);
-  return cur + (target - cur) * alpha;
+export interface TargetVelEstimate {
+  vel: number;
+  /** Đích đang dừng lại hoặc đảo chiều so với vận tốc trước đó. */
+  releasing: boolean;
 }
 
-export function easeOutCubic(t: number): number {
-  const x = clamp01(t);
-  return 1 - Math.pow(1 - x, 3);
-}
-
-export function easeInCubic(t: number): number {
-  const x = clamp01(t);
-  return x * x * x;
+/**
+ * Ước lượng vận tốc đích từ vận tốc tức thời (đạo hàm tiến độ cuộn) bằng EMA bất đối xứng:
+ * bắt chậm (τ=90ms) khi tăng tốc để không vọt theo từng nấc bánh xe, nhưng nhả nhanh
+ * (τ=30ms) khi đích dừng/đảo chiều để lò xo hãm kịp — EMA đối xứng gây overshoot
+ * ~12 khung khi dừng đột ngột và ~21 khung khi đảo chiều ở vận tốc 0,5 p/s.
+ */
+export function estimateTargetVel(prevVel: number, instVel: number, dt: number): TargetVelEstimate {
+  if (!(dt > 0)) return { vel: prevVel, releasing: false };
+  const clamped = Math.max(-2.5, Math.min(2.5, instVel));
+  const releasing =
+    (clamped === 0 && prevVel !== 0) || clamped * prevVel < 0 || Math.abs(clamped) < Math.abs(prevVel) * 0.8;
+  const tau = releasing ? 0.03 : 0.09;
+  const a = 1 - Math.exp(-dt / tau);
+  return { vel: prevVel + (clamped - prevVel) * a, releasing };
 }
 
 export interface BeatSpan {
@@ -104,7 +127,7 @@ export interface BeatSpan {
 }
 
 /**
- * Cảnh đang chứa tiến độ p (nửa khoảng [fromP, toP)). Trả về null ở title card,
+ * Cảnh đang chứa tiến độ p (nửa khoảng [fromP, toP)). Trả về null ở dải seam,
  * dải seam, vùng thẻ kết hoặc trước cảnh đầu.
  */
 export function beatAt(p: number, spans: readonly BeatSpan[]): BeatSpan | null {
@@ -114,47 +137,7 @@ export function beatAt(p: number, spans: readonly BeatSpan[]): BeatSpan | null {
   return null;
 }
 
-export interface EnvelopeOptions {
-  /** Tỉ lệ đầu cảnh dùng cho pha vào (0..1). */
-  enter: number;
-  /** Tỉ lệ đầu cảnh bắt đầu pha ra (0..1). */
-  exit: number;
-  isFirst?: boolean;
-  isLast?: boolean;
-}
-
-export interface BeatMotion {
-  opacity: number;
-  /** Độ lệch dọc (px): +22 khi bắt đầu vào, 0 khi giữ, −14 khi ra. */
-  y: number;
-}
-
-/** q ∈ [0,1] là tiến độ cục bộ trong cảnh. Trả opacity + translateY cho lớp chữ. */
-export function beatMotion(q: number, opts: EnvelopeOptions): BeatMotion {
-  const x = clamp01(q);
-  const enterEnd = Math.max(0.0001, Math.min(0.9999, opts.enter));
-  const exitStart = Math.max(0, Math.min(0.9999, opts.exit));
-  if (!opts.isFirst && x < enterEnd) {
-    const t = easeOutCubic(x / enterEnd);
-    return { opacity: t, y: (1 - t) * 22 };
-  }
-  if (!opts.isLast && x > exitStart) {
-    const span = Math.max(0.0001, 1 - exitStart);
-    const t = easeInCubic((x - exitStart) / span);
-    return { opacity: 1 - t, y: -t * 14 };
-  }
-  return { opacity: 1, y: 0 };
-}
-
-/** Độ mờ lớp phủ tối che cú cắt cứng ở giữa phim. */
-export function seamOpacity(p: number, seam: Pick<CinemaSeam, "fromP" | "toP" | "peakOpacity">): number {
-  if (p <= seam.fromP || p >= seam.toP) return 0;
-  const t = (p - seam.fromP) / (seam.toP - seam.fromP);
-  const s = Math.sin(Math.PI * t);
-  return seam.peakOpacity * s * s;
-}
-
-/** Độ mờ title card: 1 trước fadeFromP, giảm tuyến tính tới 0 tại fadeToP, sau đó 0. */
+/** Hàm cửa sổ tuyến tính dùng cho gợi ý cuộn: 1 trước fadeFromP, 0 sau fadeToP. */
 export function windowFadeOut(p: number, fadeFromP: number, fadeToP: number): number {
   if (fadeToP <= fadeFromP) return p < fadeToP ? 1 : 0;
   return 1 - clamp01((p - fadeFromP) / (fadeToP - fadeFromP));
@@ -164,13 +147,6 @@ export function windowFadeOut(p: number, fadeFromP: number, fadeToP: number): nu
 export function hintOpacity(p: number, holdUntilP: number, goneByP: number): number {
   if (p < holdUntilP) return 1;
   return windowFadeOut(p, holdUntilP, goneByP);
-}
-
-/** Độ mờ thẻ kết: vào dần trong `enter` đầu vùng của nó, sau đó giữ 1. */
-export function endCardOpacity(p: number, fromP: number, enter = 0.35): number {
-  if (p <= fromP) return 0;
-  const q = (p - fromP) / Math.max(0.0001, 1 - fromP);
-  return easeOutCubic(q / enter);
 }
 
 /** Tỉ lệ lấp đầy của một đốt trên ray tiến độ (0..1). */
