@@ -353,6 +353,7 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
         tier,
         frameCount: FRAME_COUNT,
         assetFrameStep: CINEMA_DELIVERY.assetStep,
+        frameDivisor: dims.frameDivisor,
         assetVersion: CINEMA_ASSET_VERSION,
         pad: dims.pad,
         cacheSize: dims.cacheSize,
@@ -403,11 +404,21 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       }
     };
 
+    // Tier sm tải ít khung hơn (frameDivisor 2): ánh xạ liên tục trục logic 216 khung
+    // sang trục ảnh thật (108 khung) để hòa phân số trải đều cả khoảng, không bị
+    // "giữ khung rồi nhảy" — vẫn mượt ở mọi tốc độ cuộn.
+    const sourceStep = dims.frameDivisor;
+    const sourceCount = Math.ceil(FRAME_COUNT / sourceStep);
+    const lastSource = sourceCount - 1;
+
     const draw = () => {
-      const fFloat = progressToFrameFloat(rt.cur, FRAME_COUNT, CINEMA_SEGMENTS);
-      const lo = Math.max(0, Math.min(FRAME_COUNT - 1, Math.floor(fFloat)));
-      const frac = fFloat - lo;
-      const nearest = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(fFloat)));
+      const fFloatLogical = progressToFrameFloat(rt.cur, FRAME_COUNT, CINEMA_SEGMENTS);
+      const nearest = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(fFloatLogical)));
+      const sf = lastSource > 0 ? (fFloatLogical * lastSource) / (FRAME_COUNT - 1) : 0;
+      const sLo = Math.max(0, Math.min(lastSource, Math.floor(sf)));
+      const frac = sLo >= lastSource ? 0 : Math.min(1, Math.max(0, sf - sLo));
+      const lo = sLo * sourceStep;
+      const hiFrame = Math.min(FRAME_COUNT - 1, (sLo + 1) * sourceStep);
       // Focus tải/decode nhìn trước theo vận tốc đích (~0,35 s): cuộn nhanh thì khung
       // sắp tới vẫn được chuẩn bị trước khi tay tới nơi.
       const predictedP = clamp01(rt.target + rt.targetVel * CINEMA_TUNING.lookaheadSec);
@@ -416,19 +427,19 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       if (!resLo) return;
 
       // Hòa khung phân số ở MỌI tốc độ (không còn cắt theo frameVel): mỗi nhịp vsync vẽ
-      // chồng khung lo với khung lo+1 theo alpha = frac, nên vị trí ảnh biến thiên liên tục
+      // chồng khung lo với khung kế tiếp theo alpha = frac, nên vị trí ảnh biến thiên liên tục
       // kể cả khi chậm dần tới dừng (trước đây dưới 2 khung/s tắt hòa → bước nhảy nửa
       // khung lúc dừng) và khi cuộn nhanh trên màn 60Hz (trước đây trên 55 khung/s tắt
       // hòa → bước nhảy 2–5 khung thất thường). Chỉ cần cả hai khung kề đều có sẵn đúng.
       const exactLo = resLo.exact && resLo.frame === lo;
-      const wantBlend = exactLo && frac > 0.001 && lo < FRAME_COUNT - 1;
+      const wantBlend = exactLo && frac > 0.001 && sLo < lastSource;
       let resHi: ReturnType<CinemaFrameStore["resolve"]> = null;
       if (wantBlend) {
-        const r = store.resolve(lo + 1, false);
-        if (r && r.exact && r.frame === lo + 1) resHi = r;
+        const r = store.resolve(hiFrame, false);
+        if (r && r.exact && r.frame === hiFrame) resHi = r;
       }
 
-      if (resHi) {
+      if (resHi && resHi.source !== resLo.source) {
         const blendKey = lo * 10000 + Math.round(frac * 1000);
         if (blendKey === rt.drawnKey) return;
         if (!renderer.draw(resLo.source, 1)) return;
@@ -549,10 +560,12 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
 
     const onScroll = () => {
       // Tải toàn bộ chỉ khi người dùng đã cuộn đủ sâu (tránh một nấc bánh xe đầu tiên
-      // kéo cả ~18MB), và không tải dồn trên mạng 3G — cửa sổ + khung chìa đã đủ dùng.
+      // kéo cả bộ ảnh), và không tải dồn trên mạng 3G/2G — cửa sổ trượt đã đủ dùng.
+      // (Bản cũ: điều kiện chỉ loại "3g" nên mạng "2g"/"slow-2g" lại bật eager.)
       if (readRaw() > 0.02) {
-        const conn = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
-        if (conn?.effectiveType !== "3g") store.setEager(true);
+        const conn = (navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
+        const slow = conn?.effectiveType === "3g" || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g";
+        if (!conn || (!slow && !conn.saveData)) store.setEager(true);
       }
       kick();
     };

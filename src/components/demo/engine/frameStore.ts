@@ -23,6 +23,8 @@ export interface FrameStoreOptions {
   frameCount: number;
   /** Bước chỉ số file asset cho mỗi khung runtime (2 = chỉ tải khung thật chẵn f-000, f-002, …). */
   assetFrameStep?: number;
+  /** Số khung logic trên một khung tải thật (2 = tier sm dùng 108 khung 12 fps phủ 216 khung logic). */
+  frameDivisor?: number;
   /** Phiên bản asset: gắn `?v=` vào URL để không trúng cache cũ của service worker/CDN. */
   assetVersion?: number;
   pad?: number;
@@ -52,6 +54,8 @@ export interface FrameStoreStats {
   inFlight: number;
   decoded: number;
   eager: boolean;
+  /** Tổng byte ảnh đã tải xong (chỉ dùng cho debug/đo băng thông thực tế). */
+  bytes: number;
 }
 
 const STATE_NONE = 0;
@@ -66,10 +70,17 @@ function closeSource(source: CanvasImageSource): void {
 
 export class CinemaFrameStore {
   private readonly opts: Required<FrameStoreOptions>;
+  /** Tổng số khung logic (trục p/cảnh, 216). */
+  private readonly logicalTotal: number;
+  /** Tổng số khung tải thật (logicalTotal / frameDivisor). */
   private readonly total: number;
+  private readonly divisor: number;
+  private readonly keyStepEffective: number;
+  private readonly windowBackEffective: number;
+  private readonly windowForwardEffective: number;
   private readonly state: Uint8Array;
   // Blob WebP đã tải (chưa giải mã): giữ suốt phiên cinema để tạo lại bitmap khi bị LRU
-  // đuổi. Nén nên nhẹ (~18MB cho md) hơn nhiều so với bitmap đã giải mã.
+  // đuổi. Nén nên nhẹ (~5MB cho md) hơn nhiều so với bitmap đã giải mã.
   private readonly blobs: Array<Blob | null>;
   private readonly lru: FrameLRU<CanvasImageSource>;
   /** URL object cho fallback HTMLImageElement (khi không có createImageBitmap) để thu hồi. */
@@ -81,6 +92,8 @@ export class CinemaFrameStore {
   private disposed = false;
   private active = false;
   private eager = false;
+  private keyDelayPassed = false;
+  private keyTimer: ReturnType<typeof setTimeout> | null = null;
   private fatal = false;
   private focus = 0;
   private demand = 0;
@@ -88,6 +101,7 @@ export class CinemaFrameStore {
   private inFlight = 0;
   private failedCount = 0;
   private decodedCount = 0;
+  private loadedBytes = 0;
   private readonly bitmapFailed = new Set<number>();
   private readonly retryTried = new Set<number>();
 
@@ -95,6 +109,7 @@ export class CinemaFrameStore {
     this.opts = {
       assetVersion: 1,
       assetFrameStep: 1,
+      frameDivisor: 1,
       pad: 3,
       concurrency: CINEMA_TUNING.concurrency,
       cacheSize: 16,
@@ -103,7 +118,12 @@ export class CinemaFrameStore {
       windowForward: CINEMA_TUNING.windowForward,
       ...options,
     };
-    this.total = options.frameCount;
+    this.logicalTotal = Math.max(1, options.frameCount);
+    this.divisor = Math.max(1, Math.floor(this.opts.frameDivisor));
+    this.total = Math.ceil(this.logicalTotal / this.divisor);
+    this.keyStepEffective = Math.max(1, Math.round(this.opts.keyStep / this.divisor));
+    this.windowBackEffective = Math.max(1, Math.round(this.opts.windowBack / this.divisor));
+    this.windowForwardEffective = Math.max(1, Math.round(this.opts.windowForward / this.divisor));
     this.state = new Uint8Array(this.total);
     this.blobs = new Array<Blob | null>(this.total).fill(null);
     this.lru = new FrameLRU<CanvasImageSource>(this.opts.cacheSize, (source) => this.releaseSource(source));
@@ -117,7 +137,20 @@ export class CinemaFrameStore {
   setActive(active: boolean): void {
     if (this.disposed) return;
     this.active = active;
-    if (active) this.pump();
+    if (active) {
+      if (!this.eager && !this.keyDelayPassed && this.keyTimer === null) {
+        this.keyTimer = setTimeout(() => {
+          this.keyTimer = null;
+          if (this.disposed) return;
+          this.keyDelayPassed = true;
+          this.pump();
+        }, CINEMA_TUNING.keyPrefetchDelayMs);
+      }
+      this.pump();
+    } else if (this.keyTimer !== null) {
+      clearTimeout(this.keyTimer);
+      this.keyTimer = null;
+    }
   }
 
   /**
@@ -127,7 +160,14 @@ export class CinemaFrameStore {
   setEager(eager: boolean): void {
     if (this.disposed || this.eager === eager) return;
     this.eager = eager;
-    if (eager) this.pump();
+    if (eager) {
+      this.keyDelayPassed = true;
+      if (this.keyTimer !== null) {
+        clearTimeout(this.keyTimer);
+        this.keyTimer = null;
+      }
+      this.pump();
+    }
   }
 
   /**
@@ -149,7 +189,7 @@ export class CinemaFrameStore {
   }
 
   setFocus(frame: number): void {
-    const next = Math.min(this.total - 1, Math.max(0, frame));
+    const next = Math.min(this.total - 1, Math.max(0, Math.floor(frame / this.divisor)));
     if (next === this.focus) return;
     if (next > this.focus) this.direction = 1;
     else if (next < this.focus) this.direction = -1;
@@ -165,7 +205,8 @@ export class CinemaFrameStore {
    */
   resolve(frame: number, advanceDemand = true): ResolvedFrame | null {
     if (this.disposed) return null;
-    const target = Math.min(this.total - 1, Math.max(0, frame));
+    const logicalFrame = Math.min(this.logicalTotal - 1, Math.max(0, frame));
+    const target = Math.min(this.total - 1, Math.max(0, Math.floor(logicalFrame / this.divisor)));
     if (advanceDemand) {
       if (target > this.demand) this.direction = 1;
       else if (target < this.demand) this.direction = -1;
@@ -173,12 +214,18 @@ export class CinemaFrameStore {
       this.ensureAround(target);
     }
     const exact = this.lru.get(target);
-    if (exact !== undefined) return { source: exact, frame: target, exact: true };
+    if (exact !== undefined) return { source: exact, frame: logicalFrame, exact: true };
 
     // Bitmap gần nhất trong LRU (không dùng HTMLImageElement: drawImage ảnh chưa decode
     // có thể kéo decode đồng bộ vào đúng nhịp vẽ → hụt vsync).
     const nearLru = this.nearestLru(target);
-    if (nearLru) return { source: nearLru.source, frame: nearLru.frame, exact: false };
+    if (nearLru) {
+      return {
+        source: nearLru.source,
+        frame: Math.min(this.logicalTotal - 1, nearLru.frame * this.divisor),
+        exact: false,
+      };
+    }
     return null;
   }
 
@@ -205,12 +252,17 @@ export class CinemaFrameStore {
       inFlight: this.inFlight,
       decoded: this.decodedCount,
       eager: this.eager,
+      bytes: this.loadedBytes,
     };
   }
 
   dispose(): void {
     this.disposed = true;
     this.active = false;
+    if (this.keyTimer !== null) {
+      clearTimeout(this.keyTimer);
+      this.keyTimer = null;
+    }
     for (const controller of this.controllers) controller.abort();
     this.controllers.clear();
     this.lru.clear();
@@ -233,7 +285,7 @@ export class CinemaFrameStore {
 
   private urlFor(frame: number): string {
     const base = this.opts.baseUrl.replace(/\/+$/, "");
-    const assetIndex = frame * this.opts.assetFrameStep;
+    const assetIndex = frame * this.opts.assetFrameStep * this.divisor;
     return `${base}/${this.opts.tier}/f-${String(assetIndex).padStart(this.opts.pad, "0")}.webp?v=${this.opts.assetVersion}`;
   }
 
@@ -271,8 +323,8 @@ export class CinemaFrameStore {
       }
     }
     if (!this.eager) {
-      const back = this.direction > 0 ? this.opts.windowBack : this.opts.windowForward;
-      const fwd = this.direction > 0 ? this.opts.windowForward : this.opts.windowBack;
+      const back = this.direction > 0 ? this.windowBackEffective : this.windowForwardEffective;
+      const fwd = this.direction > 0 ? this.windowForwardEffective : this.windowBackEffective;
       const lo = Math.max(0, this.focus - back);
       const hi = Math.min(this.total - 1, this.focus + fwd);
       let near = -1;
@@ -286,7 +338,8 @@ export class CinemaFrameStore {
         }
       }
       if (near >= 0) return near;
-      for (let f = 0; f < this.total; f += this.opts.keyStep) {
+      if (!this.keyDelayPassed) return -1;
+      for (let f = 0; f < this.total; f += this.keyStepEffective) {
         if (this.state[f] === STATE_NONE) return f;
       }
       return -1;
@@ -342,6 +395,7 @@ export class CinemaFrameStore {
         if (this.state[frame] === STATE_FAILED) return;
         this.state[frame] = STATE_LOADED;
         this.blobs[frame] = blob;
+        this.loadedBytes += blob.size;
         // Blob đã có quanh vị trí đang hiển thị → giải mã bitmap ngay (không chặn main thread).
         const rel = (frame - this.demand) * this.direction;
         if (rel >= -this.decodeBehind && rel <= this.decodeAhead) this.ensureAround(this.demand);

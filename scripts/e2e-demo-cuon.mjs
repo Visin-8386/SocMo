@@ -40,6 +40,7 @@ const MIME = {
 };
 
 const FRAME_COUNT = 216;
+const SM_FRAME_COUNT = FRAME_COUNT / 2; // tier sm: frameDivisor 2 → 108 khung 12 fps
 const LAST_FRAME = FRAME_COUNT - 1;
 const RUNWAY_MOBILE_SVH = 500;
 const TIER_BY_VIEWPORT = { desktop: "md", mobile: "sm" };
@@ -238,20 +239,20 @@ async function waitMode(page, mode, timeout = 15000) {
   });
 }
 
-async function waitFramesLoaded(page, timeout = 60000) {
+async function waitFramesLoaded(page, timeout = 60000, want = FRAME_COUNT) {
   try {
     await page.waitForFunction(
-      (want) => {
+      (w) => {
         const dbg = typeof window.__cinemaDebug === "function" ? window.__cinemaDebug() : null;
-        return Boolean(dbg && dbg.store && dbg.store.loaded === want && dbg.store.inFlight === 0);
+        return Boolean(dbg && dbg.store && dbg.store.loaded === w && dbg.store.inFlight === 0);
       },
-      FRAME_COUNT,
+      want,
       { timeout },
     );
   } catch (e) {
     const d = await readDebug(page).catch(() => null);
     const mode = await page.evaluate(() => document.querySelector(".cinema")?.getAttribute("data-mode")).catch(() => null);
-    throw new Error(`waitFramesLoaded timeout: want=${FRAME_COUNT} mode=${mode} dbg=${JSON.stringify(d)} ${String(e).slice(0, 120)}`);
+    throw new Error(`waitFramesLoaded timeout: want=${want} mode=${mode} dbg=${JSON.stringify(d)} ${String(e).slice(0, 120)}`);
   }
 }
 
@@ -961,7 +962,7 @@ async function main() {
       const d = await waitSettled(smPage, p, 1);
       if (!d) smErrors.push(`not settled at ${p}`);
     }
-    await waitFramesLoaded(smPage);
+    await waitFramesLoaded(smPage, 60000, SM_FRAME_COUNT);
     await smPage.waitForTimeout(300);
     const e9 = await smPage.evaluate(() => {
       const c = document.querySelector(".cinema-canvas");
@@ -969,8 +970,8 @@ async function main() {
       return { cw: c.width, ch: c.height, tier: dbg.tier, store: dbg.store };
     });
     check(
-      "E9 ép tier sm: canvas 640×360, cache LRU ≤ 24, đủ 216 khung, không lỗi",
-      e9.cw === 640 && e9.ch === 360 && e9.tier === "sm" && e9.store.cache <= 24 && e9.store.loaded === 216 && e9.store.failed === 0 && smErrors.length === 0,
+      "E9 ép tier sm: canvas 640×360, cache LRU ≤ 24, đủ 108 khung (12 fps), không lỗi",
+      e9.cw === 640 && e9.ch === 360 && e9.tier === "sm" && e9.store.cache <= 24 && e9.store.loaded === SM_FRAME_COUNT && e9.store.failed === 0 && smErrors.length === 0,
       JSON.stringify({ ...e9, errors: smErrors }),
     );
     await smCtx.close();
@@ -1209,14 +1210,14 @@ async function main() {
     await waitInitialBatch(mPage);
     const m0 = await readDebug(mPage);
     await scrollToProgress(mPage, 0.03);
-    await waitFramesLoaded(mPage);
+    await waitFramesLoaded(mPage, 60000, SM_FRAME_COUNT);
     const mCanvas = await mPage.evaluate(() => {
       const c = document.querySelector(".cinema-canvas");
       const sec = document.querySelector(".cinema");
       return { cw: c.width, ch: c.height, secH: sec.offsetHeight, vh: window.innerHeight, vw: window.innerWidth, sw: document.documentElement.scrollWidth };
     });
     check(
-      "MOBILE touch: tier sm (nạp lười rồi đủ 216), canvas 640×360, runway ~500svh, không tràn ngang",
+      "MOBILE touch: tier sm (nạp lười rồi đủ 108 khung 12 fps), canvas 640×360, runway ~500svh, không tràn ngang",
       m0?.tier === TIER_BY_VIEWPORT.mobile && mCanvas.cw === 640 && mCanvas.ch === 360 && Math.abs(mCanvas.secH - (RUNWAY_MOBILE_SVH / 100) * mCanvas.vh) < 4 && mCanvas.sw <= mCanvas.vw + 1,
       JSON.stringify({ tier: m0?.tier, ...mCanvas }),
     );

@@ -309,6 +309,24 @@ describe("dữ liệu cảnh khớp nguồn", () => {
     expect(CINEMA_DELIVERY.frameCount * CINEMA_DELIVERY.assetStep).toBe(CINEMA_SOURCE.frameCount + 1);
     expect(progressToFrame(1, CINEMA_DELIVERY.frameCount, CINEMA_SEGMENTS)).toBe(CINEMA_DELIVERY.frameCount - 1);
   });
+
+  it("frameDivisor từng tier: sm chỉ tải 108 khung thật (bước 4), vẫn phủ hết trục logic 216 khung", () => {
+    expect(CINEMA_TIERS.hd.frameDivisor).toBe(1);
+    expect(CINEMA_TIERS.md.frameDivisor).toBe(1);
+    expect(CINEMA_TIERS.sm.frameDivisor).toBe(2);
+    for (const tier of ["hd", "md", "sm"] as const) {
+      const divisor = CINEMA_TIERS[tier].frameDivisor;
+      const loaded = Math.ceil(CINEMA_DELIVERY.frameCount / divisor);
+      expect(loaded, tier).toBe(divisor === 2 ? 108 : 216);
+      for (const logical of [0, 1, 107, 214, 215]) {
+        const compact = Math.min(loaded - 1, Math.floor(logical / divisor));
+        const asset = compact * CINEMA_DELIVERY.assetStep * divisor;
+        expect(asset, `${tier}@${logical}`).toBeGreaterThanOrEqual(0);
+        expect(asset).toBeLessThanOrEqual(CINEMA_SOURCE.frameCount - 1);
+        expect(asset % 2).toBe(0);
+      }
+    }
+  });
 });
 
 describe("manifest.json khớp hằng số TS (chống trôi cấu hình)", () => {
