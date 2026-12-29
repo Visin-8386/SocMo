@@ -172,6 +172,18 @@ html.curtain-seen .opening-curtain {
   }
 }
 
+/* ---------- Trạm Kiểm Duyệt phủ toàn màn hình: có fallback cho trình duyệt điện thoại cũ không biết dvh ---------- */
+.thepass-fullscreen-shell {
+  height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: contain;
+}
+
+.thepass-fullscreen-iframe {
+  height: 100vh;
+  height: 100dvh;
+}
+
 /* Tôn trọng reduced-motion cho cuộn mượt, marquee, curtain và mask reveal. */
 @media (prefers-reduced-motion: reduce) {
   html {

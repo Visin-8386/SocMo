@@ -44,6 +44,10 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const fullscreenRef = useRef(false);
+  // Chỉ true khi trình duyệt thực sự đã vào fullscreen gốc cho khung game.
+  // Tránh trường hợp trình duyệt bắn fullscreenchange rỗng (hoặc request bị chặn)
+  // làm lớp phủ fixed bị đóng ngay khi vừa bấm bắt đầu trên điện thoại.
+  const nativeFullscreenRef = useRef(false);
 
   const setFullscreenState = useCallback((on: boolean) => {
     if (fullscreenRef.current === on) return;
@@ -56,27 +60,39 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
   }, [onResult]);
 
   // Khóa cuộn trang chính + cho phép thoát bằng Esc khi game đang phủ toàn màn hình.
+  // Khóa cả html, body và chặn overscroll để trên iOS Safari trang phía sau không
+  // trôi theo khi ngón tay miết trong iframe.
   useEffect(() => {
     if (!fullscreen) return;
     const root = document.documentElement;
-    const prevOverflow = root.style.overflow;
-    const prevGutter = root.style.scrollbarGutter;
+    const body = document.body;
+    const prev = {
+      rootOverflow: root.style.overflow,
+      rootGutter: root.style.scrollbarGutter,
+      bodyOverflow: body.style.overflow,
+      bodyOverscroll: body.style.overscrollBehavior,
+    };
     root.style.overflow = "hidden";
     // html có scrollbar-gutter: stable — tạm bỏ để lớp phủ phủ kín cả dải thanh cuộn cũ.
     root.style.scrollbarGutter = "auto";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       setFullscreenState(false);
+      nativeFullscreenRef.current = false;
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      root.style.overflow = prevOverflow;
-      root.style.scrollbarGutter = prevGutter;
+      root.style.overflow = prev.rootOverflow;
+      root.style.scrollbarGutter = prev.rootGutter;
+      body.style.overflow = prev.bodyOverflow;
+      body.style.overscrollBehavior = prev.bodyOverscroll;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [fullscreen, setFullscreenState]);
@@ -85,12 +101,21 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
   // thì cũng trả khung game về trạng thái nhúng bình thường.
   useEffect(() => {
     const onFullscreenChange = () => {
-      if (!document.fullscreenElement && fullscreenRef.current) {
+      if (document.fullscreenElement === shellRef.current) {
+        nativeFullscreenRef.current = true;
+        return;
+      }
+      if (!document.fullscreenElement && nativeFullscreenRef.current) {
+        nativeFullscreenRef.current = false;
         setFullscreenState(false);
       }
     };
     document.addEventListener("fullscreenchange", onFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", onFullscreenChange);
+    };
   }, [setFullscreenState]);
 
   // Đồng bộ trạng thái toàn màn hình cho game (hiện/ẩn nút "✕ Thoát" và thanh tiêu đề dính).
@@ -125,7 +150,16 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
           // nếu trình duyệt chặn (vd. iOS) thì lớp phủ fixed vẫn phủ kín màn hình.
           const shell = shellRef.current;
           if (shell && typeof shell.requestFullscreen === "function" && !document.fullscreenElement) {
-            shell.requestFullscreen().catch(() => {});
+            try {
+              const req = shell.requestFullscreen();
+              if (req && typeof req.then === "function") {
+                req.then(() => { nativeFullscreenRef.current = true; }).catch(() => {});
+              } else {
+                nativeFullscreenRef.current = true;
+              }
+            } catch {
+              nativeFullscreenRef.current = false;
+            }
           }
         }
         return;
@@ -134,6 +168,7 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
       if (data.type === "thepass:exit") {
         if (fullscreenRef.current) {
           setFullscreenState(false);
+          nativeFullscreenRef.current = false;
           if (document.fullscreenElement) {
             document.exitFullscreen().catch(() => {});
           }
@@ -164,7 +199,11 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
       role={fullscreen ? "dialog" : undefined}
       aria-modal={fullscreen ? true : undefined}
       aria-label={fullscreen ? "Trạm Kiểm Duyệt Cửa Bếp — đang mở toàn màn hình" : undefined}
-      className={fullscreen ? "fixed inset-0 z-[260] flex flex-col bg-linen" : undefined}
+      className={
+        fullscreen
+          ? "thepass-fullscreen-shell fixed inset-0 z-[260] flex flex-col overflow-hidden bg-linen"
+          : undefined
+      }
     >
       <div
         className={
@@ -181,8 +220,14 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
           allow="fullscreen"
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="block w-full border-0"
-          style={{ height: fullscreen ? "100dvh" : `${height}px` }}
+          onLoad={() => {
+            iframeRef.current?.contentWindow?.postMessage(
+              { type: "thepass:fullscreen", on: fullscreenRef.current },
+              window.location.origin,
+            );
+          }}
+          className={fullscreen ? "thepass-fullscreen-iframe block w-full border-0" : "block w-full border-0"}
+          style={fullscreen ? undefined : { height: `${height}px` }}
         />
       </div>
       {!fullscreen ? (

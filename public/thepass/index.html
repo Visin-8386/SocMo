@@ -3311,6 +3311,19 @@ function start(m) {
   mode = m; shift = makeShift(size); idx = 0; total = 0; log = [];
   $('intro').hidden = $('result').hidden = true; $('game').hidden = false;
   postToParent({ type: 'thepass:start' });
+  // Mở game ở tab riêng (không nhúng iframe) cũng vào chế độ toàn màn hình khi bắt đầu ca.
+  if (!embedded && !document.documentElement.classList.contains('in-fs')) {
+    document.documentElement.classList.add('in-fs');
+    $('exitfs').hidden = false;
+    try {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req && !document.fullscreenElement) {
+        const p = req.call(el);
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } catch (e) {}
+  }
   next();
   $('game').scrollIntoView({ block: 'start' });
 }
@@ -3482,7 +3495,7 @@ function finish() {
     <table>${log.map((x) => `<tr><td><b>${x.name}</b><br>${x.why}</td><td style="white-space:nowrap">+${x.pts}</td></tr>`).join('')}</table>
     <button class="primary" id="again">Chơi ca mới</button> <button class="line" id="home" style="width:auto;display:inline-block">Đổi chế độ</button>`;
   $('again').onclick = () => start(mode);
-  $('home').onclick = () => { r.hidden = true; $('intro').hidden = false; showBest(); postToParent({ type: 'thepass:exit' }); };
+  $('home').onclick = () => { r.hidden = true; $('intro').hidden = false; showBest(); postToParent({ type: 'thepass:exit' }); if (!embedded) leaveStandaloneFs(); };
   r.scrollIntoView({ block: 'start' });
 }
 
@@ -3547,9 +3560,30 @@ $('sound').onclick = () => {
   sfx.tick();
 };
 // Nhận trạng thái toàn màn hình từ trang chính: hiện nút Thoát + giữ tiêu đề dính trên.
-$('exitfs').onclick = () => postToParent({ type: 'thepass:exit' });
+function leaveStandaloneFs() {
+  document.documentElement.classList.remove('in-fs');
+  $('exitfs').hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+function exitStandaloneGame() {
+  leaveStandaloneFs();
+  $('game').hidden = true; $('result').hidden = true; $('intro').hidden = false;
+  showBest();
+}
+$('exitfs').onclick = () => {
+  if (embedded) { postToParent({ type: 'thepass:exit' }); return; }
+  exitStandaloneGame();
+};
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && document.documentElement.classList.contains('in-fs')) postToParent({ type: 'thepass:exit' });
+  if (e.key === 'Escape' && document.documentElement.classList.contains('in-fs')) {
+    if (embedded) postToParent({ type: 'thepass:exit' }); else exitStandaloneGame();
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  // Ở tab riêng: người dùng thoát fullscreen hệ thống (nút Back/Esc) thì về màn giới thiệu.
+  if (!embedded && !document.fullscreenElement && document.documentElement.classList.contains('in-fs')) {
+    exitStandaloneGame();
+  }
 });
 window.addEventListener('message', (e) => {
   if (!embedded || e.origin !== window.location.origin || e.source !== window.parent) return;
