@@ -19,9 +19,21 @@ export function Providers({ children }: PropsWithChildren) {
     if (process.env.NODE_ENV !== "production") return;
     if (!("serviceWorker" in navigator)) return;
     const register = () => {
-      navigator.serviceWorker.register(withBasePath("/sw.js")).catch(() => {
-        /* offline là lớp dự phòng — lỗi thì trang vẫn chạy bình thường */
-      });
+      navigator.serviceWorker
+        .register(withBasePath("/sw.js"), { updateViaCache: "none" })
+        .then((registration) => {
+          // Kiểm tra bản worker mới mỗi lần quay lại tab để tránh kẹt bản cache cũ sau deploy.
+          const checkUpdate = () => {
+            if (document.visibilityState === "visible") {
+              registration.update().catch(() => {});
+            }
+          };
+          document.addEventListener("visibilitychange", checkUpdate);
+          registration.update().catch(() => {});
+        })
+        .catch(() => {
+          /* offline là lớp dự phòng — lỗi thì trang vẫn chạy bình thường */
+        });
     };
     if (document.readyState === "complete") {
       register();

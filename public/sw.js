@@ -8,7 +8,7 @@
  * Worker được phục vụ tại <base>/sw.js (vd /SocMo/sw.js) với scope là thư mục
  * chứa nó. Mọi đường dẫn trong file này tính tương đối theo scope để chạy được
  * cả ở gốc tên miền lẫn thư mục con (GitHub Pages). */
-const CACHE = "viet-nen-uoc-mo-v17";
+const CACHE = "viet-nen-uoc-mo-v18";
 
 const SCOPE = self.registration.scope;
 /** URL tuyệt đối cho một đường dẫn tương đối theo scope ("", "muc-01-hieu-minh", ...). */
@@ -110,7 +110,10 @@ self.addEventListener("fetch", function (event) {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      // `no-store`: GitHub Pages đặt Cache-Control max-age=600 cho HTML, nên fetch
+      // thường vẫn có thể trả bản trang chủ cũ (hiện phim cuộn trước rồi mới đổi)
+      // trong vài phút sau deploy. Bỏ qua HTTP cache để luôn lấy bản mới.
+      fetch(request, { cache: "no-store" })
         .then(function (response) {
           const copy = response.clone();
           caches.open(CACHE).then(function (cache) {
