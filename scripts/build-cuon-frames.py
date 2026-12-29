@@ -6,9 +6,9 @@ Restaurant Massimo FPV Flythrough 4K, cat tu giay 8 den giay 17).
 
 Dau ra (mac dinh public/media/cuon):
   poster.webp                 - khung 0 (1600x900, q=78) cho LCP / che cho
-  hd/f-000.webp ... f-430.webp   - 1280x720 WebP (man Retina / rong)
-  md/f-000.webp ... f-430.webp   - 1024x576 WebP (laptop man hinh thuong DPR 1)
-  sm/f-000.webp ... f-430.webp   - 640x360 WebP (dien thoai / mang cham)
+  hd/f-000.webp ... f-430.webp   - 1600x900 WebP (man Retina / rong)
+  md/f-000.webp ... f-430.webp   - 1280x720 WebP (laptop pho thong DPR 1)
+  sm/f-000.webp ... f-430.webp   - 854x480 WebP (dien thoai / mang cham)
   still/f-000.webp ... f-005.webp - 6 anh tinh cho che do doc (1280x720)
   manifest.json               - thong so ky thuat + kich thuoc + sha256
 
@@ -49,12 +49,12 @@ INTERPOLATION = 2
 FLOW_WIDTH, FLOW_HEIGHT = 960, 540
 
 # (ten tier, rong, cao, chat luong webp, ngan sach byte, do net unsharp, sigma blur)
-# Giam kich thuoc/chat luong so voi ban dau de cuon muot tren mang that (GitHub Pages):
-# runtime chi tai 216 khung that (chi so chan) — hd ~6,9 MB, md ~5,2 MB, sm ~2,6 MB.
+# uu tien net tren man hinh that (ban q55/1024 bi mo khi phong to toan man hinh):
+# runtime chi tai 216 khung that (chi so chan) — hd ~10,5 MB, md ~8,2 MB, sm ~2,5 MB.
 TIERS = [
-    ("hd", 1280, 720, 55, 15_000_000, 0.30, 1.0),
-    ("md", 1024, 576, 55, 12_000_000, 0.25, 1.0),
-    ("sm", 640, 360, 55, 8_000_000, 0.0, 0.0),
+    ("hd", 1600, 900, 64, 26_000_000, 0.42, 1.1),
+    ("md", 1280, 720, 64, 22_000_000, 0.42, 1.1),
+    ("sm", 854, 480, 64, 14_000_000, 0.30, 1.0),
 ]
 
 # Khung dai dien cho 6 canh (che do doc) - tinh theo khung NGUON trong doan da cat;
@@ -269,7 +269,7 @@ def main() -> int:
         problems.append(f"So anh still {len(stills)} != {len(STILL_SOURCE_FRAMES)}")
 
     manifest = {
-        "version": 3,
+        "version": 4,
         "source": {
             "file": os.path.basename(args.src),
             "width": width,

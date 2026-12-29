@@ -46,13 +46,13 @@ export const CINEMA_DELIVERY = {
   assetStep: 2,
 } as const;
 // Lưu ý: tier "sm" còn chia đôi số khung runtime (frameDivisor = 2 → 108 khung
-// thật, 12 fps, asset 0, 4, …, 428) để điện thoại / mạng chậm chỉ tải ~1,3 MB;
+// thật, 12 fps, asset 0, 4, …, 428) để điện thoại / mạng chậm chỉ tải ~2,4 MB;
 // engine vẫn hòa khung theo trục logic 216 khung nên ánh xạ cảnh/tiến độ giữ nguyên.
 
 /** Có tiền tố basePath để chạy được cả ở GitHub Pages dạng thư mục con (/SocMo). */
 export const CINEMA_ASSET_BASE = withBasePath("/media/cuon");
 /** Phiên bản bộ asset — đổi khi thay khung/still để không trúng cache cũ (SW, CDN). */
-export const CINEMA_ASSET_VERSION = 5;
+export const CINEMA_ASSET_VERSION = 6;
 
 /** URL đầy đủ (có version) cho một file tương đối trong public/media/cuon. */
 export function cuonAssetUrl(rel: string): string {
@@ -128,12 +128,13 @@ export const CINEMA_TUNING = {
 export type CinemaTier = "hd" | "md" | "sm";
 
 /**
- * Kích thước canvas theo tier (khớp manifest.json, v3 — giảm byte để cuộn mượt trên mạng thật):
- *  - hd: 1280×720 q=55 — màn Retina / rộng ≥ 1900 CSS px (bản cũ 1600×900 q=80 quá nặng).
- *  - md: 1024×576 q=55 — laptop phổ thông DPR 1 (bản cũ 1280×720 q=76 → 9,3 MB/216 khung).
- *  - sm: 640×360 q=55 — điện thoại / mạng chậm (bản cũ 852×480 q=72 → 4,8 MB/216 khung).
- * `bytes` là tổng của cả 431 asset trên đĩa; runtime chỉ tải khung thật (≈ một nửa):
- * hd 6,9 MB (216 khung, 24 fps) · md 5,2 MB (216 khung, 24 fps) · sm 1,3 MB
+ * Kích thước canvas theo tier (khớp manifest.json, v4 — nét trên màn hình thật,
+ * không phóng to từ ảnh nhỏ):
+ *  - hd: 1600×900 q=64 — màn Retina / rộng ≥ 1900 CSS px.
+ *  - md: 1280×720 q=64 — laptop phổ thông DPR 1 (gần 1:1 với viewport 1280–1366).
+ *  - sm: 854×480 q=64 — điện thoại / mạng chậm.
+ * `bytes` là tổng của cả 431 asset trên đĩa; runtime chỉ tải khung thật:
+ * hd 10,3 MB (216 khung, 24 fps) · md 8,1 MB (216 khung, 24 fps) · sm 2,4 MB
  * (108 khung, 12 fps — `frameDivisor: 2`, asset 0, 4, …, 428).
  * `cacheSize` là số bitmap giải mã giữ trong LRU (RAM ≈ cacheSize × width × height × 4 byte).
  */
@@ -141,9 +142,9 @@ export const CINEMA_TIERS: Record<
   CinemaTier,
   { width: number; height: number; pad: number; bytes: number; cacheSize: number; frameDivisor: number }
 > = {
-  hd: { width: 1280, height: 720, pad: 3, bytes: 12_825_738, cacheSize: 16, frameDivisor: 1 },
-  md: { width: 1024, height: 576, pad: 3, bytes: 9_674_218, cacheSize: 20, frameDivisor: 1 },
-  sm: { width: 640, height: 360, pad: 3, bytes: 4_792_072, cacheSize: 24, frameDivisor: 2 },
+  hd: { width: 1600, height: 900, pad: 3, bytes: 20_227_172, cacheSize: 16, frameDivisor: 1 },
+  md: { width: 1280, height: 720, pad: 3, bytes: 15_826_662, cacheSize: 20, frameDivisor: 1 },
+  sm: { width: 854, height: 480, pad: 3, bytes: 9_318_524, cacheSize: 24, frameDivisor: 2 },
 };
 
 /** Kích thước ảnh poster (khớp poster.webp) và ảnh tĩnh chế độ đọc (khớp still/*.webp). */

@@ -341,8 +341,8 @@ async function main() {
       return { cw: c.width, ch: c.height };
     });
     check(
-      "E1 cinema bật, canvas vẽ khung 0, tier md (1366×768 DPR 1), canvas 1024×576",
-      dbg0?.mode === "cinema" && dbg0?.tier === TIER_BY_VIEWPORT.desktop && dbg0?.frame === "0" && canvas0.cw === 1024 && canvas0.ch === 576,
+      "E1 cinema bật, canvas vẽ khung 0, tier md (1366×768 DPR 1), canvas 1280×720",
+      dbg0?.mode === "cinema" && dbg0?.tier === TIER_BY_VIEWPORT.desktop && dbg0?.frame === "0" && canvas0.cw === 1280 && canvas0.ch === 720,
       JSON.stringify({ mode: dbg0?.mode, tier: dbg0?.tier, frame: dbg0?.frame, ...canvas0 }),
     );
     check("E1 không lỗi console, không request lỗi", consoleErrors.length === 0 && failedRequests.length === 0, `console=${consoleErrors.slice(0, 3).join(" | ")} req=${failedRequests.slice(0, 3).join(" | ")}`);
@@ -789,7 +789,7 @@ async function main() {
     // E10: đổi kích thước viewport khi đang ở p≈0.5.
     // Vị trí cuộn tuyệt đối được giữ nguyên nên tiến độ đổi theo runway mới (500svh);
     // engine phải vẽ lại đúng khung của tiến độ mới, giữ tier md, không tràn ngang,
-    // và trên mobile khung phim thành dải crop phía trên (canvas 1024×576 vẫn nguyên).
+    // và trên mobile khung phim thành dải crop phía trên (canvas 1280×720 vẫn nguyên).
     const e10Before = await waitSettled(page, 0.5, 1);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(1100);
@@ -833,8 +833,8 @@ async function main() {
     const e10FrameOk = Boolean(e10Before) && Number(e10.frame) === frameForP(e10.p) && Math.abs(e10.p - e10.target) < 0.003;
     const fillsViewport = (r) => r.left <= 1 && r.top <= 1 && r.right >= e10.availW - 1 && r.bottom >= e10.innerHeight - 1;
     check(
-      "E10 resize sang 390×844: giữ tier md, vẽ lại khung theo p mới, canvas 1024×576, không tràn ngang",
-      e10FrameOk && Math.abs(e10.p - 0.5) > 0.02 && e10.cw === 1024 && e10.ch === 576 && e10.scrollWidth <= e10.innerWidth + 1 && e10.tier === "md" && e10.mode === "cinema",
+      "E10 resize sang 390×844: giữ tier md, vẽ lại khung theo p mới, canvas 1280×720, không tràn ngang",
+      e10FrameOk && Math.abs(e10.p - 0.5) > 0.02 && e10.cw === 1280 && e10.ch === 720 && e10.scrollWidth <= e10.innerWidth + 1 && e10.tier === "md" && e10.mode === "cinema",
       JSON.stringify({ frame: e10.frame, perfect: frameForP(e10.p), p: e10.p.toFixed(4), target: e10.target.toFixed(4), cw: e10.cw, ch: e10.ch, sw: e10.scrollWidth, iw: e10.innerWidth, tier: e10.tier }),
     );
     check(
@@ -970,8 +970,8 @@ async function main() {
       return { cw: c.width, ch: c.height, tier: dbg.tier, store: dbg.store };
     });
     check(
-      "E9 ép tier sm: canvas 640×360, cache LRU ≤ 24, đủ 108 khung (12 fps), không lỗi",
-      e9.cw === 640 && e9.ch === 360 && e9.tier === "sm" && e9.store.cache <= 24 && e9.store.loaded === SM_FRAME_COUNT && e9.store.failed === 0 && smErrors.length === 0,
+      "E9 ép tier sm: canvas 854×480, cache LRU ≤ 24, đủ 108 khung (12 fps), không lỗi",
+      e9.cw === 854 && e9.ch === 480 && e9.tier === "sm" && e9.store.cache <= 24 && e9.store.loaded === SM_FRAME_COUNT && e9.store.failed === 0 && smErrors.length === 0,
       JSON.stringify({ ...e9, errors: smErrors }),
     );
     await smCtx.close();
@@ -1217,8 +1217,8 @@ async function main() {
       return { cw: c.width, ch: c.height, secH: sec.offsetHeight, vh: window.innerHeight, vw: window.innerWidth, sw: document.documentElement.scrollWidth };
     });
     check(
-      "MOBILE touch: tier sm (nạp lười rồi đủ 108 khung 12 fps), canvas 640×360, runway ~500svh, không tràn ngang",
-      m0?.tier === TIER_BY_VIEWPORT.mobile && mCanvas.cw === 640 && mCanvas.ch === 360 && Math.abs(mCanvas.secH - (RUNWAY_MOBILE_SVH / 100) * mCanvas.vh) < 4 && mCanvas.sw <= mCanvas.vw + 1,
+      "MOBILE touch: tier sm (nạp lười rồi đủ 108 khung 12 fps), canvas 854×480, runway ~500svh, không tràn ngang",
+      m0?.tier === TIER_BY_VIEWPORT.mobile && mCanvas.cw === 854 && mCanvas.ch === 480 && Math.abs(mCanvas.secH - (RUNWAY_MOBILE_SVH / 100) * mCanvas.vh) < 4 && mCanvas.sw <= mCanvas.vw + 1,
       JSON.stringify({ tier: m0?.tier, ...mCanvas }),
     );
     // E14 (mobile): phim phủ kín viewport, thanh tua trong màn, không chữ phủ
