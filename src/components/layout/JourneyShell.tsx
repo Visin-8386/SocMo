@@ -74,7 +74,7 @@ export function useJourney(): JourneyContextValue {
 const blueprint = getCareerBlueprint(DEFAULT_CAREER_ID);
 
 /** Các tuyến không dùng khung Header/Footer/Sóc Mơ/Sổ tay của hành trình. */
-const BARE_ROUTES = new Set(["/demo-cuon"]);
+const BARE_ROUTES = new Set(["/", "/demo-cuon"]);
 
 /**
  * Khung dùng chung mọi trang: Header tiến độ, banner máy dùng chung, Sổ tay,

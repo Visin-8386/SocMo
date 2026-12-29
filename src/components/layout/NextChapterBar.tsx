@@ -34,7 +34,7 @@ export function NextChapterBar({ currentIndex }: { currentIndex: number }) {
           </div>
         </div>
         <Link
-          href={isLast ? "/#ban-do" : next.route}
+          href={isLast ? "/hanh-trinh#ban-do" : next.route}
           onClick={() => sound.paperRustle()}
           className="flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-medium text-paper transition-transform active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-hover"
         >

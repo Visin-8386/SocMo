@@ -68,7 +68,7 @@ export function HeroSection({ blueprint }: HeroSectionProps) {
                 <ArrowRight className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               </Link>
               <Link
-                href="/#ban-do"
+                href="/hanh-trinh#ban-do"
                 className="flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-ink bg-transparent px-7 text-base font-medium text-ink transition-transform active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-linen"
               >
                 <ArrowDown className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />

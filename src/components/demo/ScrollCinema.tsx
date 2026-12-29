@@ -33,7 +33,7 @@ function shortName(kicker: string, fallback: string): string {
  * viewport + thanh tua mảnh + nút quay lại / chuyển bản đọc. Mọi chữ truyện
  * (tiêu đề, lời dẫn, 6 cảnh, thẻ kết, phần sau) chỉ tồn tại ở bản đọc.
  */
-export function ScrollCinema() {
+export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -98,9 +98,13 @@ export function ScrollCinema() {
       ) : null}
 
       <header className="cinema-topbar">
-        <Link href="/" className="cinema-back" aria-label="Về trang chủ">
+        <Link
+          href={home ? "/hanh-trinh" : "/"}
+          className="cinema-back"
+          aria-label={home ? "Mở bản đồ hành trình" : "Về trang chủ"}
+        >
           <span aria-hidden="true">←</span>
-          <span className="cinema-back-text">Về trang chủ</span>
+          <span className="cinema-back-text">{home ? "Hành trình" : "Về trang chủ"}</span>
         </Link>
         {!isCinema ? <p className="cinema-topbar-label">{CINEMA_TOP_LABEL}</p> : null}
         <div className="cinema-topbar-right">
@@ -217,12 +221,15 @@ export function ScrollCinema() {
               </h2>
               <p className="cinema-body">{CINEMA_END.body}</p>
               <div className="cinema-cta-row">
-                {CINEMA_END.cta.map((cta) => (
-                  <Link key={cta.href} href={cta.href} className={`cinema-btn cinema-btn-${cta.variant}`}>
-                    {cta.label}
-                    {cta.variant === "primary" ? <ArrowRight aria-hidden="true" className="cinema-btn-icon" /> : null}
-                  </Link>
-                ))}
+                {CINEMA_END.cta.map((cta) => {
+                  const target = home && cta.href === "/" ? { ...cta, href: "/hanh-trinh", label: "Bản đồ hành trình" } : cta;
+                  return (
+                    <Link key={cta.href} href={target.href} className={`cinema-btn cinema-btn-${target.variant}`}>
+                      {target.label}
+                      {target.variant === "primary" ? <ArrowRight aria-hidden="true" className="cinema-btn-icon" /> : null}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           ) : null}

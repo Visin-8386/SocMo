@@ -20,6 +20,7 @@ const NEXT_STATIC_PATH = new URL("_next/static/", SCOPE).pathname;
 
 const PRECACHE = [
   "",
+  "hanh-trinh",
   "muc-01-hieu-minh",
   "muc-02-kham-pha",
   "muc-03-hanh-trang",
