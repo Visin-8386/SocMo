@@ -39,29 +39,29 @@ const MIME = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-const FRAME_COUNT = 431;
+const FRAME_COUNT = 216;
 const LAST_FRAME = FRAME_COUNT - 1;
 const RUNWAY_MOBILE_SVH = 500;
 const TIER_BY_VIEWPORT = { desktop: "md", mobile: "sm" };
 
 /** Đoạn ánh xạ p → khung (đơn điệu, phủ kín [0,1]). */
 const SEGMENTS = [
-  { fromP: 0, toP: 0.142, fromFrame: 0, toFrame: 60 },
-  { fromP: 0.142, toP: 0.416, fromFrame: 60, toFrame: 208 },
-  { fromP: 0.416, toP: 0.565, fromFrame: 208, toFrame: 272 },
-  { fromP: 0.565, toP: 0.693, fromFrame: 272, toFrame: 324 },
-  { fromP: 0.693, toP: 0.814, fromFrame: 324, toFrame: 372 },
-  { fromP: 0.814, toP: 0.858, fromFrame: 372, toFrame: 384 },
-  { fromP: 0.858, toP: 0.931, fromFrame: 384, toFrame: 408 },
-  { fromP: 0.931, toP: 1.0, fromFrame: 408, toFrame: LAST_FRAME },
+  { fromP: 0, toP: 0.142, fromFrame: 0, toFrame: 30 },
+  { fromP: 0.142, toP: 0.416, fromFrame: 30, toFrame: 104 },
+  { fromP: 0.416, toP: 0.565, fromFrame: 104, toFrame: 136 },
+  { fromP: 0.565, toP: 0.693, fromFrame: 136, toFrame: 162 },
+  { fromP: 0.693, toP: 0.814, fromFrame: 162, toFrame: 186 },
+  { fromP: 0.814, toP: 0.858, fromFrame: 186, toFrame: 192 },
+  { fromP: 0.858, toP: 0.931, fromFrame: 192, toFrame: 204 },
+  { fromP: 0.931, toP: 1.0, fromFrame: 204, toFrame: LAST_FRAME },
 ];
 const BEATS = [
-  { fromP: 0, toP: 0.142, fromFrame: 0, toFrame: 60 },
-  { fromP: 0.142, toP: 0.416, fromFrame: 60, toFrame: 208 },
-  { fromP: 0.416, toP: 0.565, fromFrame: 208, toFrame: 272 },
-  { fromP: 0.565, toP: 0.693, fromFrame: 272, toFrame: 324 },
-  { fromP: 0.693, toP: 0.814, fromFrame: 324, toFrame: 372 },
-  { fromP: 0.858, toP: 0.931, fromFrame: 384, toFrame: 408 },
+  { fromP: 0, toP: 0.142, fromFrame: 0, toFrame: 30 },
+  { fromP: 0.142, toP: 0.416, fromFrame: 30, toFrame: 104 },
+  { fromP: 0.416, toP: 0.565, fromFrame: 104, toFrame: 136 },
+  { fromP: 0.565, toP: 0.693, fromFrame: 136, toFrame: 162 },
+  { fromP: 0.693, toP: 0.814, fromFrame: 162, toFrame: 186 },
+  { fromP: 0.858, toP: 0.931, fromFrame: 192, toFrame: 204 },
 ];
 const END_FROM_P = 0.931;
 const SEAM_MID = (0.814 + 0.858) / 2;
@@ -340,8 +340,8 @@ async function main() {
       return { cw: c.width, ch: c.height };
     });
     check(
-      "E1 cinema bật, canvas vẽ khung 0, tier md (1366×768 DPR 1), canvas 1280×720",
-      dbg0?.mode === "cinema" && dbg0?.tier === TIER_BY_VIEWPORT.desktop && dbg0?.frame === "0" && canvas0.cw === 1280 && canvas0.ch === 720,
+      "E1 cinema bật, canvas vẽ khung 0, tier md (1366×768 DPR 1), canvas 1024×576",
+      dbg0?.mode === "cinema" && dbg0?.tier === TIER_BY_VIEWPORT.desktop && dbg0?.frame === "0" && canvas0.cw === 1024 && canvas0.ch === 576,
       JSON.stringify({ mode: dbg0?.mode, tier: dbg0?.tier, frame: dbg0?.frame, ...canvas0 }),
     );
     check("E1 không lỗi console, không request lỗi", consoleErrors.length === 0 && failedRequests.length === 0, `console=${consoleErrors.slice(0, 3).join(" | ")} req=${failedRequests.slice(0, 3).join(" | ")}`);
@@ -410,7 +410,7 @@ async function main() {
     check("E1 gợi ý cuộn hiện ở p=0", hint0 > 0.99, `hint=${hint0}`);
     await shot(page, "demo-cuon-desktop-p000");
 
-    // Cuộn nhẹ → eager: tải toàn bộ 431 khung (giữ p trong vùng gợi ý cuộn còn hiện)
+    // Cuộn nhẹ → eager: tải toàn bộ 216 khung thật (giữ p trong vùng gợi ý cuộn còn hiện)
     await scrollToProgress(page, 0.03);
     await waitFramesLoaded(page);
     const dbgEager = await waitSettled(page, 0.03, 1);
@@ -418,13 +418,13 @@ async function main() {
     const hintAt006 = await page.evaluate(() => Number(document.querySelector(".cinema-hint")?.style.opacity || "0"));
     const loadedBytes = servedMediaBytes();
     check(
-      "E1 eager: cuộn qua 0,02 → tải đủ 431 khung, gợi ý cuộn còn hiện tới p<0,04",
-      Boolean(dbgEager) && dbgEager?.store?.eager === true && dbgEager?.store?.loaded === 431 && dbgEager?.store?.failed === 0 && dbgEager?.store?.cache <= 20 && hintAt006 > 0.99,
+      "E1 eager: cuộn qua 0,02 → tải đủ 216 khung, gợi ý cuộn còn hiện tới p<0,04",
+      Boolean(dbgEager) && dbgEager?.store?.eager === true && dbgEager?.store?.loaded === 216 && dbgEager?.store?.failed === 0 && dbgEager?.store?.cache <= 20 && hintAt006 > 0.99,
       JSON.stringify({ frame: dbgEager?.frame, store: dbgEager?.store, hintAt006 }),
     );
     check(
-      "E1 ngân sách byte media (tier md, đủ 431 khung + poster): ≤ 26 MiB",
-      loadedBytes > 0 && loadedBytes <= 26 * 1024 * 1024,
+      "E1 ngân sách byte media (tier md, đủ 216 khung + poster): ≤ 14 MiB",
+      loadedBytes > 0 && loadedBytes <= 14 * 1024 * 1024,
       `${(loadedBytes / 1048576).toFixed(2)} MiB (${loadedBytes} byte), ${media.frames} khung, ${served.length} file media đã phục vụ`,
     );
     await scrollToProgress(page, 0.2);
@@ -788,7 +788,7 @@ async function main() {
     // E10: đổi kích thước viewport khi đang ở p≈0.5.
     // Vị trí cuộn tuyệt đối được giữ nguyên nên tiến độ đổi theo runway mới (500svh);
     // engine phải vẽ lại đúng khung của tiến độ mới, giữ tier md, không tràn ngang,
-    // và trên mobile khung phim thành dải crop phía trên (canvas 1280×720 vẫn nguyên).
+    // và trên mobile khung phim thành dải crop phía trên (canvas 1024×576 vẫn nguyên).
     const e10Before = await waitSettled(page, 0.5, 1);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(1100);
@@ -832,8 +832,8 @@ async function main() {
     const e10FrameOk = Boolean(e10Before) && Number(e10.frame) === frameForP(e10.p) && Math.abs(e10.p - e10.target) < 0.003;
     const fillsViewport = (r) => r.left <= 1 && r.top <= 1 && r.right >= e10.availW - 1 && r.bottom >= e10.innerHeight - 1;
     check(
-      "E10 resize sang 390×844: giữ tier md, vẽ lại khung theo p mới, canvas 1280×720, không tràn ngang",
-      e10FrameOk && Math.abs(e10.p - 0.5) > 0.02 && e10.cw === 1280 && e10.ch === 720 && e10.scrollWidth <= e10.innerWidth + 1 && e10.tier === "md" && e10.mode === "cinema",
+      "E10 resize sang 390×844: giữ tier md, vẽ lại khung theo p mới, canvas 1024×576, không tràn ngang",
+      e10FrameOk && Math.abs(e10.p - 0.5) > 0.02 && e10.cw === 1024 && e10.ch === 576 && e10.scrollWidth <= e10.innerWidth + 1 && e10.tier === "md" && e10.mode === "cinema",
       JSON.stringify({ frame: e10.frame, perfect: frameForP(e10.p), p: e10.p.toFixed(4), target: e10.target.toFixed(4), cw: e10.cw, ch: e10.ch, sw: e10.scrollWidth, iw: e10.innerWidth, tier: e10.tier }),
     );
     check(
@@ -969,8 +969,8 @@ async function main() {
       return { cw: c.width, ch: c.height, tier: dbg.tier, store: dbg.store };
     });
     check(
-      "E9 ép tier sm: canvas 852×480, cache LRU ≤ 24, đủ 431 khung, không lỗi",
-      e9.cw === 852 && e9.ch === 480 && e9.tier === "sm" && e9.store.cache <= 24 && e9.store.loaded === 431 && e9.store.failed === 0 && smErrors.length === 0,
+      "E9 ép tier sm: canvas 640×360, cache LRU ≤ 24, đủ 216 khung, không lỗi",
+      e9.cw === 640 && e9.ch === 360 && e9.tier === "sm" && e9.store.cache <= 24 && e9.store.loaded === 216 && e9.store.failed === 0 && smErrors.length === 0,
       JSON.stringify({ ...e9, errors: smErrors }),
     );
     await smCtx.close();
@@ -984,12 +984,13 @@ async function main() {
     await f5Page.route("**/media/cuon/md/**", (route) => {
       const m = /f-(\d+)\.webp/.exec(route.request().url());
       const idx = m ? Number(m[1]) : -1;
-      if (idx >= 0 && idx % 40 === 7) return route.abort();
+      // Chỉ khung chẵn được tải (runtime = idx/2); hỏng ~1/19 ≈ 5,3% → ~11 khung.
+      if (idx >= 0 && idx % 2 === 0 && (idx / 2) % 19 === 7) return route.abort();
       return route.continue();
     });
     await f5Page.goto(demoUrl + "?debug=1", { waitUntil: "networkidle", timeout: 60000 });
     await waitMode(f5Page, "cinema");
-    const pFrame20 = (20 / 60) * 0.142; // khung 20 nằm giữa cảnh 01
+    const pFrame20 = (20 / 30) * 0.142; // khung 20 nằm giữa cảnh 01 (runtime 0–30)
     await scrollToProgress(f5Page, pFrame20);
     const e11aDbg = await waitSettled(f5Page, pFrame20, 1);
     await f5Page.waitForTimeout(1500);
@@ -1050,7 +1051,7 @@ async function main() {
     const s2Cdp = await s2Ctx.newCDPSession(s2Page);
     await s2Cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await s2Page.waitForTimeout(400);
-    const s2 = await s2Page.evaluate(async (segments) => {
+    const s2 = await s2Page.evaluate(async ({ segments, lastFrame }) => {
       const section = document.querySelector(".cinema");
       const stage = document.querySelector(".cinema-sticky");
       const total = section.offsetHeight - stage.offsetHeight;
@@ -1123,7 +1124,7 @@ async function main() {
       while (performance.now() - tEnd < 8000) {
         await new Promise((r) => setTimeout(r, 120));
         d = window.__cinemaDebug();
-        if (d && Math.abs(d.p - d.target) < 1e-5 && d.frame === "430") break;
+        if (d && Math.abs(d.p - d.target) < 1e-5 && d.frame === String(lastFrame)) break;
       }
       return {
         samples,
@@ -1142,9 +1143,9 @@ async function main() {
         exactPct,
         framePairs: framePairs.length,
       };
-    }, SEGMENTS);
+    }, { segments: SEGMENTS, lastFrame: LAST_FRAME });
     check(
-      "E15 CPU throttle 4× (headless, tham khảo một phần): cuộn liên tục hết runway — hội tụ khung 430, chuỗi khung đơn điệu không lùi, đúng khung ≥75% số mẫu, không lỗi trang",
+      "E15 CPU throttle 4× (headless, tham khảo một phần): cuộn liên tục hết runway — hội tụ khung cuối, chuỗi khung đơn điệu không lùi, đúng khung ≥75% số mẫu, không lỗi trang",
       s2.samples >= 20 && s2.uniqueFrames > 50 && s2.backwardSteps === 0 && s2.exactPct >= 75 && Number(s2.endFrame) === LAST_FRAME && s2.endP >= 0.999 && s2Errors.length === 0,
       JSON.stringify({ ...s2, errors: s2Errors }),
     );
@@ -1215,8 +1216,8 @@ async function main() {
       return { cw: c.width, ch: c.height, secH: sec.offsetHeight, vh: window.innerHeight, vw: window.innerWidth, sw: document.documentElement.scrollWidth };
     });
     check(
-      "MOBILE touch: tier sm (nạp lười rồi đủ 431), canvas 852×480, runway ~500svh, không tràn ngang",
-      m0?.tier === TIER_BY_VIEWPORT.mobile && mCanvas.cw === 852 && mCanvas.ch === 480 && Math.abs(mCanvas.secH - (RUNWAY_MOBILE_SVH / 100) * mCanvas.vh) < 4 && mCanvas.sw <= mCanvas.vw + 1,
+      "MOBILE touch: tier sm (nạp lười rồi đủ 216), canvas 640×360, runway ~500svh, không tràn ngang",
+      m0?.tier === TIER_BY_VIEWPORT.mobile && mCanvas.cw === 640 && mCanvas.ch === 360 && Math.abs(mCanvas.secH - (RUNWAY_MOBILE_SVH / 100) * mCanvas.vh) < 4 && mCanvas.sw <= mCanvas.vw + 1,
       JSON.stringify({ tier: m0?.tier, ...mCanvas }),
     );
     // E14 (mobile): phim phủ kín viewport, thanh tua trong màn, không chữ phủ

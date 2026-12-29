@@ -20,10 +20,10 @@ import {
   CINEMA_ASSET_BASE,
   CINEMA_ASSET_VERSION,
   CINEMA_BEATS,
+  CINEMA_DELIVERY,
   CINEMA_END,
   CINEMA_HINT,
   CINEMA_SEGMENTS,
-  CINEMA_SOURCE,
   CINEMA_TIERS,
   CINEMA_TUNING,
 } from "@/data/demo-cuon";
@@ -50,7 +50,7 @@ const SPANS: BeatSpan[] = CINEMA_BEATS.map((beat, index) => ({
   toP: beat.toP,
 }));
 
-const FRAME_COUNT = CINEMA_SOURCE.frameCount;
+const FRAME_COUNT = CINEMA_DELIVERY.frameCount;
 const STORAGE_KEY = "demo-cuon:mode";
 
 export interface CinemaElements {
@@ -179,7 +179,7 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
   const pendingRef = useRef<PendingSwitch | null>(null);
   const apiRef = useRef<{ rt: Runtime; kick: () => void; store: CinemaFrameStore } | null>(null);
   // Frame store được tái dùng qua các lần chuyển Bản đọc ↔ chiếu phim (chỉ tạo lại khi
-  // đổi tier): tải/giải mã lại 431 khung mỗi lần chuyển gây khựng và tốn bộ nhớ.
+  // đổi tier): tải/giải mã lại toàn bộ khung mỗi lần chuyển gây khựng và tốn bộ nhớ.
   const storeRef = useRef<{ tier: CinemaTierName; store: CinemaFrameStore } | null>(null);
 
   /** Xoá mọi style đặt trực tiếp bởi engine để chế độ đọc hiển thị đúng CSS tĩnh. */
@@ -352,6 +352,7 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
         baseUrl: CINEMA_ASSET_BASE,
         tier,
         frameCount: FRAME_COUNT,
+        assetFrameStep: CINEMA_DELIVERY.assetStep,
         assetVersion: CINEMA_ASSET_VERSION,
         pad: dims.pad,
         cacheSize: dims.cacheSize,

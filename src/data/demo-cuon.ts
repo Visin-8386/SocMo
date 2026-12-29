@@ -16,9 +16,8 @@ import { withBasePath } from "@/lib/base-path";
 
 /**
  * Nguồn: Restaurant Massimo FPV Flythrough (4K, 24 fps), cắt [8 s, 17 s) = 216 khung
- * thật (khung 192…407 của video gốc). Để cuộn mượt hơn, giữa mỗi cặp khung thật được
- * nội suy 1 khung trung gian bằng optical flow → 431 khung, nhịp 48 khung/giây.
- * Khung thật nằm ở chỉ số chẵn (0, 2, …, 430), khung nội suy ở chỉ số lẻ.
+ * thật (khung 192…407 của video gốc). Bộ asset trên đĩa có 431 khung: khung thật ở
+ * chỉ số chẵn (0, 2, …, 430), khung nội suy optical-flow ở chỉ số lẻ (nhịp 48 fps).
  * Ảnh trong public/media/cuon sinh bởi scripts/build-cuon-frames.py.
  */
 export const CINEMA_SOURCE = {
@@ -34,10 +33,23 @@ export const CINEMA_SOURCE = {
   interpolation: 2,
 } as const;
 
+/**
+ * Bộ khung runtime thực sự tải và vẽ: CHỈ 216 khung thật (chỉ số chẵn của bộ 431).
+ * Khung nội suy optical-flow ở chỉ số lẻ vừa mềm/ghost hơn vừa gấp đôi số request và
+ * byte tải — trên mạng thật (GitHub Pages, ~5–12 Mbps, RTT 150–250ms) cuộn sẽ đứng
+ * hình vì không kịp tải. Engine tự nội suy liên tục bằng hòa khung phân số giữa hai
+ * khung thật kề nhau (frac 0..1) ở mọi tốc độ, nên hình vẫn mượt và nét hơn.
+ * `assetStep` = chỉ số file trên đĩa = frame runtime × 2 (f-000, f-002, … f-430).
+ */
+export const CINEMA_DELIVERY = {
+  frameCount: 216,
+  assetStep: 2,
+} as const;
+
 /** Có tiền tố basePath để chạy được cả ở GitHub Pages dạng thư mục con (/SocMo). */
 export const CINEMA_ASSET_BASE = withBasePath("/media/cuon");
 /** Phiên bản bộ asset — đổi khi thay khung/still để không trúng cache cũ (SW, CDN). */
-export const CINEMA_ASSET_VERSION = 4;
+export const CINEMA_ASSET_VERSION = 5;
 
 /** URL đầy đủ (có version) cho một file tương đối trong public/media/cuon. */
 export function cuonAssetUrl(rel: string): string {
@@ -50,9 +62,10 @@ export const CINEMA_RUNWAY_SVH = {
   mobile: 500,
 } as const;
 
-const LAST_FRAME = CINEMA_SOURCE.frameCount - 1;
+const LAST_FRAME = CINEMA_DELIVERY.frameCount - 1;
 
-export const CINEMA_END_FROM_FRAME = 408;
+/** Khung runtime (24 fps thật): khung asset 408 → runtime 204. */
+export const CINEMA_END_FROM_FRAME = 204;
 /** Vùng cuối phim chiếm ~7% cuối runway (p ∈ [0.931, 1]). */
 export const CINEMA_END_FROM_P = 0.931;
 
@@ -68,7 +81,7 @@ export const CINEMA_SEAM = {
 export const CINEMA_INTRO = {
   kicker: "Hồ sơ nghề · Đầu bếp",
   title: "Một chuyến đi qua căn bếp",
-  lede: "9 giây lướt xuyên một nhà bếp thật. Cuộn chuột hoặc vuốt nhẹ — từng khung hình trôi theo tay bạn, chậm hay nhanh tuỳ bạn.",
+  lede: "9 giây đi qua một nhà bếp thật. Cuộn chuột hoặc vuốt nhẹ; khung hình trôi theo tay bạn, chậm hay nhanh tuỳ bạn.",
   meta: "6 cảnh · không âm thanh · có bản đọc tĩnh",
 } as const;
 
@@ -95,11 +108,12 @@ export const CINEMA_TUNING = {
   feedforwardGain: 0.65,
   /** Dự đoán đích cuộn sau bao nhiêu giây để tải/decode trước (lookahead). */
   lookaheadSec: 0.35,
-  /** 431 khung (48 fps): bước khung "chìa" 24 ≈ 0,5 s, cửa sổ tải quanh vị trí hiện tại ±0,33/0,67 s. */
-  keyStep: 24,
-  windowBack: 16,
-  windowForward: 32,
-  concurrency: 6,
+  /** 216 khung thật (24 fps): bước khung "chìa" 8 ≈ 0,33 s, cửa sổ tải quanh vị trí hiện tại −0,33/+0,83 s. */
+  keyStep: 8,
+  windowBack: 8,
+  windowForward: 20,
+  /** Nhiều kết nối đồng thời hơn (HTTP/2): trên RTT ~150–250ms, 6 kết nối chỉ ~24–40 khung/s. */
+  concurrency: 10,
   maxFailRatio: 0.1,
   settleEpsilon: 0.0003,
 } as const;
@@ -107,19 +121,21 @@ export const CINEMA_TUNING = {
 export type CinemaTier = "hd" | "md" | "sm";
 
 /**
- * Kích thước canvas theo tier (khớp manifest.json):
- *  - hd: 1600×900 — màn Retina / rộng ≥ 1900 CSS px; thu nhỏ từ nguồn 4K + unsharp nhẹ, q=80.
- *  - md: 1280×720 — laptop phổ thông DPR 1; thu nhỏ từ nguồn 4K + unsharp nhẹ, q=76.
- *  - sm: 852×480 — 431 khung gọn nhẹ, q=72; điện thoại / mạng 3G.
- * `cacheSize` là số bitmap giải mã giữ trong LRU (RAM ≈ cacheSize × width × height × 4 byte).
+ * Kích thước canvas theo tier (khớp manifest.json, v3 — giảm byte để cuộn mượt trên mạng thật):
+ *  - hd: 1280×720 q=55 — màn Retina / rộng ≥ 1900 CSS px (bản cũ 1600×900 q=80 quá nặng).
+ *  - md: 1024×576 q=55 — laptop phổ thông DPR 1 (bản cũ 1280×720 q=76 → 9,3 MB/216 khung).
+ *  - sm: 640×360 q=55 — điện thoại / mạng chậm (bản cũ 852×480 q=72 → 4,8 MB/216 khung).
+ * `bytes` là tổng của cả 431 asset trên đĩa; runtime chỉ tải 216 khung thật (≈ một nửa:
+ * hd 6,9 MB · md 5,2 MB · sm 2,6 MB). `cacheSize` là số bitmap giải mã giữ trong LRU
+ * (RAM ≈ cacheSize × width × height × 4 byte).
  */
 export const CINEMA_TIERS: Record<
   CinemaTier,
   { width: number; height: number; pad: number; bytes: number; cacheSize: number }
 > = {
-  hd: { width: 1600, height: 900, pad: 3, bytes: 27_645_398, cacheSize: 16 },
-  md: { width: 1280, height: 720, pad: 3, bytes: 18_426_596, cacheSize: 20 },
-  sm: { width: 852, height: 480, pad: 3, bytes: 9_351_118, cacheSize: 24 },
+  hd: { width: 1280, height: 720, pad: 3, bytes: 12_825_738, cacheSize: 16 },
+  md: { width: 1024, height: 576, pad: 3, bytes: 9_674_218, cacheSize: 20 },
+  sm: { width: 640, height: 360, pad: 3, bytes: 4_792_072, cacheSize: 24 },
 };
 
 /** Kích thước ảnh poster (khớp poster.webp) và ảnh tĩnh chế độ đọc (khớp still/*.webp). */
@@ -133,7 +149,7 @@ export interface CinemaBeat {
   body: string;
   /** Một dòng cụ thể hơn: nghề đầu bếp dạy được gì ở cảnh này. */
   note: string;
-  /** Khoảng khung hình [fromFrame, toFrame). */
+  /** Khoảng khung runtime [fromFrame, toFrame) (216 khung thật). */
   fromFrame: number;
   toFrame: number;
   /** Khoảng tiến độ cuộn [fromP, toP). */
@@ -151,10 +167,12 @@ export interface CinemaSegment {
 }
 
 /**
- * Thứ tự cảnh + phân bổ tiến độ cuộn trên runway (nén theo số khung^0,724 — xem chú thích đầu tệp):
- *  01 [0, 0.142] khung 0–60 → 02 [0.142, 0.416] 60–208 → 03 [0.416, 0.565] 208–272
- *  → 04 [0.565, 0.693] 272–324 → 05 [0.693, 0.814] 324–372 → seam [0.814, 0.858]: 372 → 384
- *  → 06 [0.858, 0.931] 384–408 → phần cuối [0.931, 1] 408–430.
+ * Thứ tự cảnh + phân bổ tiến độ cuộn trên runway (nén theo số khung^0,724 — xem chú thích đầu tệp).
+ * `fromFrame`/`toFrame` tính theo KHUNG RUNTIME (216 khung thật, 24 fps):
+ *  01 [0, 0.142] khung 0–30 → 02 [0.142, 0.416] 30–104 → 03 [0.416, 0.565] 104–136
+ *  → 04 [0.565, 0.693] 136–162 → 05 [0.693, 0.814] 162–186 → seam [0.814, 0.858]: 186 → 192
+ *  → 06 [0.858, 0.931] 192–204 → phần cuối [0.931, 1] 204–215.
+ * (tương ứng khung asset 0–60–208–272–324–372–384–408–430, mỗi khung runtime = 2 khung asset).
  * Không còn vùng giữ khung đầu (title card đã bỏ): cuộn là hình chuyển ngay.
  * Không còn lớp chữ nào phủ lên phim: đây thuần là trục cuộn.
  */
@@ -162,11 +180,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
   {
     id: "01",
     kicker: "01 / QUẦY PASS",
-    title: "Món ăn bắt đầu từ phía sau cánh cửa",
-    body: "Mỗi đĩa thức ăn đi qua đây trước khi tới bàn. Người đầu bếp đứng giữa nhịp gọi món và ánh đèn vàng.",
-    note: "Học được gì: giữ nhịp phối hợp giữa các bộ phận.",
+    title: "Quầy ra món trước cửa bếp",
+    body: "Món xong đĩa đều đặt ở quầy này trước khi bưng ra bàn. Bếp trưởng gọi món và kiểm tra từng đĩa tại đây.",
+    note: "Học được gì: phối hợp giữa các vị trí trong bếp.",
     fromFrame: 0,
-    toFrame: 60,
+    toFrame: 30,
     fromP: 0,
     toP: 0.142,
     still: "still/f-000.webp",
@@ -176,11 +194,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
   {
     id: "02",
     kicker: "02 / KHU BẾP NÓNG",
-    title: "Nơi lửa, hơi nước và tiếng dao cùng lúc",
-    body: "Bếp nóng không có chỗ cho sự vội vàng. Tay nghề lớn lên từ những buổi đứng bếp hàng giờ, canh đúng lửa, đúng nhịp.",
-    note: "Học được gì: bình tĩnh canh lửa và làm chủ thời gian.",
-    fromFrame: 60,
-    toFrame: 208,
+    title: "Dãy bếp nóng",
+    body: "Chảo, nồi và lửa chạy cùng lúc. Đầu bếp đứng canh lửa, canh thời gian cho từng món.",
+    note: "Học được gì: canh lửa và sắp thời gian nấu.",
+    fromFrame: 30,
+    toFrame: 104,
     fromP: 0.142,
     toP: 0.416,
     still: "still/f-001.webp",
@@ -190,11 +208,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
   {
     id: "03",
     kicker: "03 / BÀN SƠ CHẾ",
-    title: "Mọi món ngon bắt đầu từ một lát cắt",
-    body: "Con dao đúng, thớt sạch, đôi tay điềm tĩnh. Ở đây, sự tỉ mỉ được tính bằng milimét.",
-    note: "Học được gì: kỹ thuật dao cơ bản — nền của mọi món.",
-    fromFrame: 208,
-    toFrame: 272,
+    title: "Bàn sơ chế",
+    body: "Rửa rau, cắt thịt, cân nguyên liệu trên bàn này trước khi đưa lên bếp. Dao đúng và thớt sạch là việc đầu tiên.",
+    note: "Học được gì: kỹ thuật cầm dao và cắt cơ bản.",
+    fromFrame: 104,
+    toFrame: 136,
     fromP: 0.416,
     toP: 0.565,
     still: "still/f-002.webp",
@@ -204,11 +222,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
   {
     id: "04",
     kicker: "04 / RA ĐĨA",
-    title: "Khi công việc trở thành tác phẩm",
-    body: "Một đĩa thức ăn hoàn thiện trước khi rời bếp. Đằng sau nó là cả một ê-kíp đã chuẩn bị từ nhiều giờ trước.",
-    note: "Học được gì: gu trình bày và lòng tự hào với sản phẩm.",
-    fromFrame: 272,
-    toFrame: 324,
+    title: "Bày món trước khi ra đĩa",
+    body: "Trước khi bưng ra, đầu bếp soi lại màu sắc, độ nóng và cách bày trên đĩa.",
+    note: "Học được gì: bày món gọn và kiểm tra thành phẩm.",
+    fromFrame: 136,
+    toFrame: 162,
     fromP: 0.565,
     toP: 0.693,
     still: "still/f-003.webp",
@@ -218,11 +236,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
   {
     id: "05",
     kicker: "05 / TỦ LẠNH & NGUYÊN LIỆU",
-    title: "Từng khay là một lời hứa",
-    body: "Giấy ghi chú dán kín cánh tủ inox: ngày nhập, hạn dùng, người phụ trách. An toàn thực phẩm nằm ở những chi tiết nhỏ nhất.",
-    note: "Học được gì: kỷ luật ghi chép, kiểm soát từng nguyên liệu.",
-    fromFrame: 324,
-    toFrame: 372,
+    title: "Tủ lạnh và giấy ghi hạn",
+    body: "Trên cánh tủ dán giấy ghi ngày nhập, hạn dùng và người phụ trách. Nhờ vậy bếp biết nguyên liệu nào phải dùng trước.",
+    note: "Học được gì: ghi chép và kiểm soát nguyên liệu.",
+    fromFrame: 162,
+    toFrame: 186,
     fromP: 0.693,
     toP: 0.814,
     still: "still/f-004.webp",
@@ -232,11 +250,11 @@ const BEAT_SEEDS: CinemaBeat[] = [
   {
     id: "06",
     kicker: "06 / BƯỚC RA ÁNH SÁNG",
-    title: "Phía cuối hành lang là một ca làm mới",
-    body: "Bếp khép lại phía sau, hành lang mở ra phía trước. Một ngày làm nghề luôn kết thúc bằng việc chuẩn bị cho ngày mai.",
-    note: "Học được gì: thói quen chuẩn bị cho ca làm tiếp theo.",
-    fromFrame: 384,
-    toFrame: 408,
+    title: "Ra khỏi bếp sau ca làm",
+    body: "Ca vừa xong, bếp đã dọn sẵn và chuẩn bị nguyên liệu cho ca tiếp theo.",
+    note: "Học được gì: dọn bếp và chuẩn bị cho ca sau.",
+    fromFrame: 192,
+    toFrame: 204,
     fromP: 0.858,
     toP: 0.931,
     still: "still/f-005.webp",
@@ -251,7 +269,7 @@ export const CINEMA_BEATS: CinemaBeat[] = BEAT_SEEDS;
  * Ánh xạ tiến độ cuộn p ↔ khung hình (tuyến tính từng đoạn, đơn điệu tăng):
  *  - mỗi cảnh trải đúng khoảng [fromP, toP] của nó (đã nén để độ dốc lệch ≤ ~2 lần);
  *  - dải seam nối khung cuối cảnh 05 tới khung đầu cảnh 06;
- *  - phần cuối trải từ khung 408 tới khung cuối 430.
+ *  - phần cuối trải từ khung runtime 204 tới khung cuối 215 (asset 408 → 430).
  */
 export const CINEMA_SEGMENTS: CinemaSegment[] = [
   ...CINEMA_BEATS.map((beat) => ({
@@ -273,8 +291,8 @@ export const CINEMA_END = {
   fromFrame: CINEMA_END_FROM_FRAME,
   fromP: CINEMA_END_FROM_P,
   kicker: "HẾT CHUYẾN ĐI",
-  title: "Bếp không chỉ là nơi nấu ăn.",
-  body: "Đó là nơi một người trẻ học cách kiên nhẫn, làm việc nhóm và yêu cái nghề mình chọn.",
+  title: "Một ca bếp đã xong.",
+  body: "Từ lúc nhận hàng, sơ chế đến lúc bưng đĩa, mỗi khâu đều cần cẩn thận. Đầu bếp lặp lại nhịp này mỗi ngày.",
   cta: [
     { href: "/muc-02-kham-pha", label: "Khám phá nghề Đầu bếp", variant: "primary" as const },
     { href: "/", label: "Về trang chủ", variant: "ghost" as const },
@@ -284,8 +302,8 @@ export const CINEMA_END = {
 /** Phần sau thẻ kết: chỉ là ghi chú/credits — không lặp lại CTA của thẻ kết. */
 export const CINEMA_OUTRO = {
   kicker: "SAU KHUNG HÌNH CUỐI",
-  title: "Bạn vừa đi qua một ca làm việc.",
-  body: "Nghề đầu bếp không chỉ có ánh đèn và món ngon. Nó bắt đầu từ sự chỉn chu ở những việc không ai nhìn thấy.",
-  note: `Trang demo kỹ thuật · ${CINEMA_SOURCE.frameCount} khung hình (nội suy ${CINEMA_SOURCE.fps} fps) từ một clip ${CINEMA_SOURCE.duration.toFixed(1)} giây · Không âm thanh · Dựng bằng canvas, không trình phát video`,
+  title: "Hết một ca làm việc.",
+  body: "Ngoài nấu món, đầu bếp còn rửa rau, lau quầy, ghi sổ và kiểm tra hạn nguyên liệu. Những việc đó chiếm phần lớn thời gian trong bếp.",
+  note: `Trang demo kỹ thuật · ${CINEMA_DELIVERY.frameCount} khung hình thật (${CINEMA_SOURCE.sourceFps} fps, hòa khung phân số khi cuộn) từ một clip ${CINEMA_SOURCE.duration.toFixed(1)} giây · Không âm thanh · Dựng bằng canvas, không trình phát video`,
   brand: "Việt Nên Ước Mơ — Hành trình hướng nghiệp",
 } as const;

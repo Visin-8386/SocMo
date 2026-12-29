@@ -14,6 +14,7 @@ import {
 } from "./cinemaMath";
 import {
   CINEMA_BEATS,
+  CINEMA_DELIVERY,
   CINEMA_END,
   CINEMA_HINT,
   CINEMA_SEAM,
@@ -80,21 +81,22 @@ describe("ánh xạ theo đoạn CINEMA_SEGMENTS (thời lượng đọc tách k
   });
 
   it("các mốc chính: giữ khung 0, biên cảnh, seam, phần cuối", () => {
+    // Khung runtime = khung thật (216 khung, 24 fps) — chỉ số asset chẵn / 2.
     expect(progressToFrame(0, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(0);
-    expect(progressToFrame(0.04, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(17);
+    expect(progressToFrame(0.04, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(8);
     expect(progressToFrame(CINEMA_BEATS[0].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(0);
-    expect(progressToFrame(CINEMA_BEATS[1].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(60);
-    expect(progressToFrame(CINEMA_BEATS[2].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(208);
-    expect(progressToFrame(CINEMA_BEATS[5].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(384);
-    expect(progressToFrame((CINEMA_BEATS[4].fromP + CINEMA_BEATS[4].toP) / 2, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(348);
-    expect(progressToFrame(CINEMA_END.fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(408);
-    expect(progressToFrame(1, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(430);
+    expect(progressToFrame(CINEMA_BEATS[1].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(30);
+    expect(progressToFrame(CINEMA_BEATS[2].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(104);
+    expect(progressToFrame(CINEMA_BEATS[5].fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(192);
+    expect(progressToFrame((CINEMA_BEATS[4].fromP + CINEMA_BEATS[4].toP) / 2, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(174);
+    expect(progressToFrame(CINEMA_END.fromP, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(204);
+    expect(progressToFrame(1, FRAME_COUNT, CINEMA_SEGMENTS)).toBe(215);
   });
 
   it("đơn điệu không giảm và không nhảy quá 1 khung mỗi bước nhỏ", () => {
-    let prev = progressToFrame(0, FRAME_COUNT, CINEMA_SEGMENTS);
+    let prev = progressToFrame(0, CINEMA_DELIVERY.frameCount, CINEMA_SEGMENTS);
     for (let i = 1; i <= 2000; i += 1) {
-      const cur = progressToFrame(i / 2000, FRAME_COUNT, CINEMA_SEGMENTS);
+      const cur = progressToFrame(i / 2000, CINEMA_DELIVERY.frameCount, CINEMA_SEGMENTS);
       expect(cur).toBeGreaterThanOrEqual(prev);
       expect(cur - prev).toBeLessThanOrEqual(1);
       prev = cur;
@@ -179,7 +181,7 @@ describe("progressToFrameFloat", () => {
   it("trả vị trí khung thực, làm tròn khớp progressToFrame", () => {
     expect(progressToFrameFloat(0.5, FRAME_COUNT)).toBe(215);
     const mid = (CINEMA_BEATS[0].fromP + CINEMA_BEATS[0].toP) / 2;
-    expect(progressToFrameFloat(mid, FRAME_COUNT, CINEMA_SEGMENTS)).toBeCloseTo(30, 10);
+    expect(progressToFrameFloat(mid, FRAME_COUNT, CINEMA_SEGMENTS)).toBeCloseTo(15, 10);
     for (const p of [0, 0.13, 0.37, 0.62, 0.88, 1]) {
       expect(Math.round(progressToFrameFloat(p, FRAME_COUNT, CINEMA_SEGMENTS))).toBe(
         progressToFrame(p, FRAME_COUNT, CINEMA_SEGMENTS),
@@ -296,10 +298,16 @@ describe("dữ liệu cảnh khớp nguồn", () => {
     for (const b of CINEMA_BEATS) {
       expect(b.fromFrame).toBeGreaterThanOrEqual(prev);
       expect(b.toFrame).toBeGreaterThan(b.fromFrame);
-      expect(b.toFrame).toBeLessThanOrEqual(CINEMA_SOURCE.frameCount);
+      expect(b.toFrame).toBeLessThanOrEqual(CINEMA_DELIVERY.frameCount);
       prev = b.toFrame;
     }
     expect(prev).toBe(CINEMA_END.fromFrame);
+  });
+
+  it("chỉ tải khung thật chẵn: 216 khung runtime phủ đúng 431 asset (bước 2)", () => {
+    expect(CINEMA_DELIVERY.assetStep).toBe(2);
+    expect(CINEMA_DELIVERY.frameCount * CINEMA_DELIVERY.assetStep).toBe(CINEMA_SOURCE.frameCount + 1);
+    expect(progressToFrame(1, CINEMA_DELIVERY.frameCount, CINEMA_SEGMENTS)).toBe(CINEMA_DELIVERY.frameCount - 1);
   });
 });
 

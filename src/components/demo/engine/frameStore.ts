@@ -21,6 +21,8 @@ export interface FrameStoreOptions {
   baseUrl: string;
   tier: "hd" | "md" | "sm";
   frameCount: number;
+  /** Bước chỉ số file asset cho mỗi khung runtime (2 = chỉ tải khung thật chẵn f-000, f-002, …). */
+  assetFrameStep?: number;
   /** Phiên bản asset: gắn `?v=` vào URL để không trúng cache cũ của service worker/CDN. */
   assetVersion?: number;
   pad?: number;
@@ -92,6 +94,7 @@ export class CinemaFrameStore {
   constructor(options: FrameStoreOptions) {
     this.opts = {
       assetVersion: 1,
+      assetFrameStep: 1,
       pad: 3,
       concurrency: CINEMA_TUNING.concurrency,
       cacheSize: 16,
@@ -230,7 +233,8 @@ export class CinemaFrameStore {
 
   private urlFor(frame: number): string {
     const base = this.opts.baseUrl.replace(/\/+$/, "");
-    return `${base}/${this.opts.tier}/f-${String(frame).padStart(this.opts.pad, "0")}.webp?v=${this.opts.assetVersion}`;
+    const assetIndex = frame * this.opts.assetFrameStep;
+    return `${base}/${this.opts.tier}/f-${String(assetIndex).padStart(this.opts.pad, "0")}.webp?v=${this.opts.assetVersion}`;
   }
 
   private countState(want: number): number {
@@ -288,17 +292,20 @@ export class CinemaFrameStore {
       return -1;
     }
     // Eager: khung trên đoạn demand→focus trước (chắc chắn sẽ hiện trong vài nhịp tới),
-    // rồi mở rộng từ focus theo chiều cuộn (lookahead), khung chìa sau cùng.
+    // rồi ưu tiên HẾT phía trước theo chiều cuộn (lookahead), chỉ tải phía sau khi phía
+    // trước đã có đủ. Xen kẽ trước/sau như bản cũ làm mất một nửa băng thông vào các khung
+    // đã cuộn qua, khiến khung sắp tới không kịp về khi cuộn nhanh trên mạng chậm.
     {
       const dir = this.focus >= this.demand ? 1 : -1;
       for (let f = this.demand; dir > 0 ? f <= this.focus : f >= this.focus; f += dir) {
         if (this.state[f] === STATE_NONE) return f;
       }
     }
-    for (let d = 0; d < this.total; d += 1) {
+    for (let d = 1; d < this.total; d += 1) {
       const ahead = this.focus + this.direction * d;
       if (ahead >= 0 && ahead < this.total && this.state[ahead] === STATE_NONE) return ahead;
-      if (d === 0) continue;
+    }
+    for (let d = 1; d < this.total; d += 1) {
       const behind = this.focus - this.direction * d;
       if (behind >= 0 && behind < this.total && this.state[behind] === STATE_NONE) return behind;
     }

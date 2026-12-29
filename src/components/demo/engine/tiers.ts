@@ -6,8 +6,8 @@
  *  2. reduced-motion / Save-Data / mạng 2G → chế độ đọc tĩnh (article).
  *  3. Màn nhỏ / con trỏ cảm ứng → tier "sm"; mạng 3G → "sm" (tiết kiệm byte).
  *  4. Còn lại chọn theo số pixel thiết bị (viewport × DPR):
- *       ≥ 1900 px thiết bị → "hd" (1600×900, màn Retina / rộng);
- *       ngược lại → "md" (1280×720, laptop phổ thông DPR 1).
+ *       ≥ 1900 px thiết bị → "hd" (1280×720, màn Retina / rộng);
+ *       ngược lại → "md" (1024×576, laptop phổ thông DPR 1).
  */
 import type { CinemaMode, CinemaTierName, TierEnv } from "./types";
 
