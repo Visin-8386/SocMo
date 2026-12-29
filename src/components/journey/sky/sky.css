@@ -1404,6 +1404,9 @@
   --t-soft: #fde0ec;
   --t-line: #f0c3d8;
   --t-stroke: #5b2c6e;
+  --t-cta-1: #ffc0d9;
+  --t-cta-2: #f57fae;
+  --t-cta-text: #4a0f2b;
   --t-dot: rgba(158, 53, 104, 0.13);
 }
 
@@ -1417,6 +1420,9 @@
   --t-soft: #ffefd9;
   --t-line: #c8e3f5;
   --t-stroke: #1e5c8a;
+  --t-cta-1: #ffc94f;
+  --t-cta-2: #f58a1f;
+  --t-cta-text: #3a1c04;
   --t-dot: rgba(30, 92, 138, 0.12);
 }
 
@@ -1430,6 +1436,9 @@
   --t-soft: #ffe8c2;
   --t-line: #f0d6a8;
   --t-stroke: #8a4713;
+  --t-cta-1: #ffd470;
+  --t-cta-2: #f4a536;
+  --t-cta-text: #4a2402;
   --t-dot: rgba(154, 75, 8, 0.13);
 }
 
@@ -1443,6 +1452,9 @@
   --t-soft: #fbe4c8;
   --t-line: #ecd1ad;
   --t-stroke: #7b4215;
+  --t-cta-1: #ffc36b;
+  --t-cta-2: #f08a30;
+  --t-cta-text: #421d04;
   --t-dot: rgba(150, 68, 12, 0.13);
 }
 
@@ -1456,6 +1468,9 @@
   --t-soft: #fde0f0;
   --t-line: #f2c7df;
   --t-stroke: #64337d;
+  --t-cta-1: #ffc6e4;
+  --t-cta-2: #f48cc4;
+  --t-cta-text: #4a0f3b;
   --t-dot: rgba(158, 52, 109, 0.13);
 }
 
@@ -1469,6 +1484,9 @@
   --t-soft: #d8ecff;
   --t-line: #c3dff5;
   --t-stroke: #1c4773;
+  --t-cta-1: #bfe4ff;
+  --t-cta-2: #7ec0f5;
+  --t-cta-text: #0d3456;
   --t-dot: rgba(28, 93, 148, 0.13);
 }
 
@@ -1482,6 +1500,9 @@
   --t-soft: #d2f3f5;
   --t-line: #b7e5ec;
   --t-stroke: #125c73;
+  --t-cta-1: #a5f0e6;
+  --t-cta-2: #4fd0c4;
+  --t-cta-text: #073f45;
   --t-dot: rgba(12, 109, 122, 0.13);
 }
 
@@ -1616,5 +1637,76 @@
 @media (prefers-reduced-motion: reduce) {
   .island-3d-canvas {
     transition: none !important;
+  }
+}
+/* ==========================================================================
+   Toàn bộ trang lấy tông đảo + đảo nổi nhịp lên xuống
+   ========================================================================== */
+
+:is(
+  .island-theme-anh-dao,
+  .island-theme-quan-an,
+  .island-theme-sa-mac,
+  .island-theme-mua-thu,
+  .island-theme-keo-ngot,
+  .island-theme-mua-dong,
+  .island-theme-bien
+) {
+  /* Override token Tailwind để MỌI utility (bg-paper, text-accent, border-hairline…)
+     trên toàn trang — kể cả Sổ tay, hộp thoại, Poster — tự mang màu đảo. */
+  --color-paper: var(--t-card);
+  --color-cream: var(--t-card);
+  --color-linen: var(--t-tint);
+  --color-hairline: var(--t-line);
+  --color-accent: var(--t-accent);
+  --color-accent-deep: var(--t-accent);
+  --color-accent-hover: var(--t-stroke);
+}
+
+/* Footer và dải "chặng tiếp theo" cũng theo màu đảo */
+footer.relative {
+  background: linear-gradient(180deg, var(--t-sky-mid, #c9ecff) 0%, var(--t-tint, #e4f6ff) 45%, var(--t-card, #f4fbff) 100%) !important;
+  border-top-color: var(--t-line, #ffffff) !important;
+}
+
+/* ---------- Đảo nổi lơ lửng ---------- */
+@keyframes island-levitate {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(-11px) rotate(0.6deg); }
+}
+
+.island-banner-art .island-3d-stage,
+.sky-stage-main .island-3d-stage,
+.sky-stage-castle,
+.sky-island-card .island-3d-stage,
+.sky-card-art img.sky-island-svg,
+footer .island-3d-stage,
+footer .sky-island-svg {
+  animation: island-levitate 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.sky-island-card:nth-child(2) .island-3d-stage,
+.sky-card-art img.sky-island-svg:nth-of-type(2) { animation-delay: -1.4s; animation-duration: 6.2s; }
+.sky-island-card:nth-child(3) .island-3d-stage { animation-delay: -2.8s; animation-duration: 5.2s; }
+.sky-island-card:nth-child(4) .island-3d-stage { animation-delay: -0.7s; animation-duration: 6.6s; }
+.sky-island-card:nth-child(5) .island-3d-stage { animation-delay: -3.5s; animation-duration: 5.9s; }
+.sky-stage-castle { animation-delay: -2.2s; animation-duration: 6.4s; }
+
+/* Tạm dừng nhịp nổi khi người dùng đang kéo xoay đảo 3D */
+.island-3d-stage:active,
+.island-3d-stage:focus-within {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-banner-art .island-3d-stage,
+  .sky-stage-main .island-3d-stage,
+  .sky-stage-castle,
+  .sky-island-card .island-3d-stage,
+  .sky-card-art img.sky-island-svg,
+  footer .island-3d-stage,
+  footer .sky-island-svg {
+    animation: none !important;
   }
 }

@@ -109,8 +109,8 @@ section[id] {
 /* ---------- Phong cách Sky Islands áp lên toàn bộ các trang chặng ---------- */
 .sky-page-shell {
   background:
-    radial-gradient(60% 30% at 85% 4%, rgba(255, 246, 205, 0.85) 0%, rgba(255, 246, 205, 0) 70%),
-    linear-gradient(180deg, #7acbff 0%, #b0e3ff 36%, #e2f6ff 78%, #f4fbff 100%);
+    radial-gradient(60% 30% at 85% 4%, var(--t-soft, rgba(255, 246, 205, 0.85)) 0%, transparent 70%),
+    linear-gradient(180deg, var(--t-sky-mid, #7acbff) 0%, var(--t-tint, #dff2ff) 42%, var(--t-tint, #dff2ff) 100%);
 }
 
 .sky-cloud-layer {
@@ -127,27 +127,33 @@ section[id] {
   animation: sky-drift 40s ease-in-out infinite alternate;
 }
 
+.sky-cloud-layer svg path {
+  fill: var(--t-card, #ffffff);
+}
+
 .sky-cloud-layer svg:nth-child(2) { animation-duration: 52s; animation-direction: alternate-reverse; opacity: 0.42; }
 .sky-cloud-layer svg:nth-child(3) { animation-duration: 46s; top: auto; bottom: 6%; opacity: 0.48; }
 
-/* Mỗi chặng là một vùng trời riêng, thẻ nổi trên mây */
+/* Mỗi chặng là một vùng trời riêng theo màu đảo, thẻ nổi trên mây */
 .sky-chapter {
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(244, 251, 255, 0.82) 18%, #f4fbff 100%);
+  background:
+    radial-gradient(75% 45% at 50% 0%, var(--t-sky-mid, #b0e3ff) 0%, transparent 60%),
+    linear-gradient(180deg, var(--t-tint, #f4fbff) 0%, var(--t-tint, #f4fbff) 62%, var(--t-card, #f4fbff) 100%);
 }
 
 .sky-chapter .rounded-3xl,
 .sky-chapter .rounded-2xl {
-  box-shadow: 0 10px 26px -14px rgba(20, 92, 142, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 26px -14px rgba(20, 60, 100, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* Nút cam kiểu đảo nổi cho CTA chính */
+/* Nút CTA chính lấy tông từ đảo đại diện */
 .sky-chapter .bg-ink.text-paper,
 .sky-chapter .bg-ink {
-  background: linear-gradient(180deg, #ffc94f 0%, #f58a1f 100%) !important;
-  color: #3a1c04 !important;
+  background: linear-gradient(180deg, var(--t-cta-1, #ffc94f) 0%, var(--t-cta-2, #f58a1f) 100%) !important;
+  color: var(--t-cta-text, #3a1c04) !important;
   border: 2px solid #ffffff !important;
-  box-shadow: 0 4px 0 #c25d06, 0 10px 20px rgba(168, 74, 4, 0.18);
+  box-shadow: 0 4px 0 var(--t-accent, #a94405), 0 10px 20px rgba(20, 60, 100, 0.16);
 }
 
 @media (prefers-reduced-motion: reduce) {

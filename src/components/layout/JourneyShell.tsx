@@ -33,6 +33,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SocCompanion } from "@/components/mascot/SocCompanion";
 import { StudentNamePrompt } from "@/components/journey/StudentNamePrompt";
 import { SkyCloudLayer } from "@/components/journey/sky/SkyCloudLayer";
+import type { IslandTheme } from "@/components/journey/sky/Island";
 import "@/components/journey/sky/sky.css";
 
 // Poster chỉ tải khi học sinh bấm tạo hồ sơ — tách khỏi luồng tải ban đầu.
@@ -79,6 +80,17 @@ const blueprint = getCareerBlueprint(DEFAULT_CAREER_ID);
 
 /** Các tuyến không dùng khung Header/Footer/Sóc Mơ/Sổ tay của hành trình. */
 const BARE_ROUTES = new Set(["/demo-cuon"]);
+
+/** Đảo đại diện của từng tuyến → chủ đạo màu áp lên TOÀN BỘ khung (nền, thẻ, sổ tay, footer…). */
+const ISLAND_BY_ROUTE: Record<string, IslandTheme> = {
+  "/": "quan-an",
+  "/hanh-trinh": "quan-an",
+  "/muc-01-hieu-minh": "anh-dao",
+  "/muc-02-kham-pha": "quan-an",
+  "/muc-03-ban-do-tuong-lai": "sa-mac",
+  "/muc-04-hanh-trang": "mua-thu",
+  "/muc-05-hanh-dong": "keo-ngot",
+};
 
 /**
  * Khung dùng chung mọi trang: Header tiến độ, banner máy dùng chung, Sổ tay,
@@ -397,6 +409,7 @@ export function JourneyShell({ children }: PropsWithChildren) {
   // Tuyến "trần" (không Header/Sóc Mơ/Sổ tay/Footer): trang tự dựng toàn bộ khung hình.
   // Chỉ thêm tuyến vào đây khi trang đó chủ động render <main id="main-content"> riêng.
   const normalizedPath = pathname && pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
+  const islandTheme: IslandTheme = ISLAND_BY_ROUTE[normalizedPath || "/"] ?? "quan-an";
   if (normalizedPath && BARE_ROUTES.has(normalizedPath)) {
     return (
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
@@ -407,7 +420,9 @@ export function JourneyShell({ children }: PropsWithChildren) {
 
   return (
     <JourneyContext.Provider value={contextValue}>
-      <div className="sky-page-shell min-h-screen bg-paper text-ink">
+      <div
+        className={`sky-page-shell min-h-screen bg-paper text-ink island-theme-${islandTheme}`}
+      >
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[300] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-paper"
@@ -439,7 +454,7 @@ export function JourneyShell({ children }: PropsWithChildren) {
           <div key={journeyEpoch}>{children}</div>
         </main>
 
-        <Footer blueprint={blueprint} />
+        <Footer blueprint={blueprint} islandTheme={islandTheme} />
 
         {/* Trang đảo nổi đã có Sóc 3D lớn trong Hero: không thêm sóc đồng hành trùng lặp. */}
         {normalizedPath !== "/" && normalizedPath !== "/hanh-trinh" ? (

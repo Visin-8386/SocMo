@@ -23,7 +23,7 @@ export function SharedDeviceBanner({
   if (!visible) return null;
 
   return (
-    <div className="relative z-40 border-b-2 border-white/80 bg-gradient-to-r from-[#fff4d6] via-[#fff9ea] to-[#e3f4ff] text-ink">
+    <div className="relative z-40 border-b-2 border-[var(--t-line,#ffffff)] bg-gradient-to-r from-[var(--t-soft,#fff4d6)] via-[var(--t-card,#fff9ea)] to-[var(--t-tint,#e3f4ff)] text-ink">
       <div className="mx-auto flex w-full max-w-wide flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-5 lg:px-8">
         <p className="flex min-w-0 flex-1 items-center gap-2 text-[13px] leading-snug sm:text-sm">
           <MonitorSmartphone className="h-4 w-4 shrink-0 text-honey" strokeWidth={1.5} aria-hidden="true" />

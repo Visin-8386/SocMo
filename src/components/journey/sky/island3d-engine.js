@@ -928,7 +928,7 @@ export function createIslandEngine() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 300);
   const controls = new OrbitControls(camera, canvas);
@@ -1023,10 +1023,9 @@ export function createIslandEngine() {
   resize();
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
-  const clock = new THREE.Clock();
+  const startedAt = performance.now();
   renderer.setAnimationLoop(() => {
-    const t = clock.elapsedTime;
-    clock.getDelta();
+    const t = (performance.now() - startedAt) / 1000;
     if (X) for (const f of X.anim) f(t, 0);
     controls.update();
     renderer.render(scene, camera);

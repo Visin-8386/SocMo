@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { ArrowUpRight, BookOpenText } from "lucide-react";
 import type { CareerBlueprint } from "@/types/career";
-import { Island } from "@/components/journey/sky/Island";
+import { Island, type IslandTheme } from "@/components/journey/sky/Island";
 
 interface FooterProps {
   blueprint: CareerBlueprint;
+  islandTheme?: IslandTheme;
 }
 
 /**
  * Footer "bầu trời về nhà": giữ nguyên các đường dẫn chặng và khe mở rộng
  * cho Chủ đề nghề 02, 03 (Multi-Career Engine), nhưng chuyển sang tông đảo nổi.
  */
-export function Footer({ blueprint }: FooterProps) {
+export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
   return (
     <footer className="relative z-[2] overflow-hidden border-t-[3px] border-white/80 bg-gradient-to-b from-[#c9ecff] via-[#e4f6ff] to-[#f4fbff] text-ink">
       <div className="mx-auto w-full max-w-wide px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-12 sm:px-5 lg:px-8 lg:pt-16">
@@ -30,7 +31,7 @@ export function Footer({ blueprint }: FooterProps) {
             </p>
           </div>
           <div className="w-[min(210px,42vw)] shrink-0" aria-hidden="true">
-            <Island theme="mua-dong" />
+            <Island theme={islandTheme} />
           </div>
         </div>
 

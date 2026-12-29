@@ -16,7 +16,7 @@ export function NextChapterBar({ currentIndex }: { currentIndex: number }) {
   const isLast = !next;
 
   return (
-    <div className="border-t-2 border-white/80 bg-gradient-to-b from-[#eaf8ff] to-[#f4fbff]">
+    <div className="border-t-2 border-[var(--t-line,#ffffff)] bg-gradient-to-b from-[var(--t-tint,#eaf8ff)] to-[var(--t-card,#f4fbff)]">
       <div className="mx-auto flex w-full max-w-wide flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-5 lg:px-8">
         <div className="flex min-w-0 items-center gap-3.5">
           <span className="squirrel-bob shrink-0 text-accent" aria-hidden="true">
