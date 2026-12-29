@@ -8,7 +8,7 @@
  * Worker được phục vụ tại <base>/sw.js (vd /SocMo/sw.js) với scope là thư mục
  * chứa nó. Mọi đường dẫn trong file này tính tương đối theo scope để chạy được
  * cả ở gốc tên miền lẫn thư mục con (GitHub Pages). */
-const CACHE = "viet-nen-uoc-mo-v15";
+const CACHE = "viet-nen-uoc-mo-v16";
 
 const SCOPE = self.registration.scope;
 /** URL tuyệt đối cho một đường dẫn tương đối theo scope ("", "muc-01-hieu-minh", ...). */

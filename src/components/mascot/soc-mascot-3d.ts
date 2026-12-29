@@ -377,45 +377,73 @@ class SocMascot3D extends HTMLElement {
     this.dragOffset = { x: 0, y: 0 }; this.lastDropAt = 0; this.suppressMenuUntil = 0;
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? .25 : 1;
     this.tabIndex = 0;
-    this.addEventListener('pointerdown', e => {
-      if (this.drag) return;
-      const r = this.getBoundingClientRect();
-      this.drag = {
-        id: e.pointerId, x: e.clientX, y: e.clientY, yaw: this.yaw,
-        ox: this.dragOffset.x, oy: this.dragOffset.y,
-        baseLeft: r.left - this.dragOffset.x, baseTop: r.top - this.dragOffset.y,
-        w: r.width, h: r.height, rotate: e.shiftKey || e.button === 2, moved: false,
-      };
-      if (this.drag.rotate) this.suppressMenuUntil = performance.now() + 600;
-      try { this.setPointerCapture(e.pointerId); } catch { /* pointer tổng hợp/WebView không có active pointer */ }
-    });
-    this.addEventListener('pointermove', e => {
+    // Lắng nghe trên window thay vì chỉ trên host: vẫn kéo được khi capture thất bại
+    // hoặc con trỏ đi ra ngoài khung sóc, và chỉ xử lý đúng pointerId đang giữ.
+    const onWinMove = e => {
       const d = this.drag; if (!d || e.pointerId !== d.id) return;
+      const r = this.getBoundingClientRect();
+      const w = this.clientWidth || r.width, h = this.clientHeight || r.height;
       const dx = e.clientX - d.x, dy = e.clientY - d.y;
-      if (d.rotate) { if (Math.abs(dx) > 5) d.moved = true; this.yaw = d.yaw + dx * .012; return; }
-      if (!d.moved && Math.hypot(dx, dy) <= 5) return;
+      d.x = e.clientX; d.y = e.clientY;
+      if (Math.hypot(dx, dy) <= 5) return;
       if (!d.moved) {
         d.moved = true; this.dataset.dragging = 'true'; delete this.dataset.landed;
         this.style.transition = 'none';
-        this.dispatchEvent(new CustomEvent('socdragstart', { bubbles: true }));
+        // Bạn đồng hành gộp phần bù cũ vào khung bao trong sự kiện này (cùng khung hình);
+        // nếu không có bạn đồng hành (bản standalone) thì cứ cộng dồn phần bù như cũ.
+        const start = { folded: false };
+        this.dispatchEvent(new CustomEvent('socdragstart', { bubbles: true, detail: start }));
+        if (start.folded) { d.ox = 0; d.oy = 0; }
       }
-      const ox = Math.max(12 - d.baseLeft, Math.min(innerWidth - 12 - d.baseLeft - d.w, d.ox + dx));
-      const oy = Math.max(68 - d.baseTop, Math.min(innerHeight - 8 - d.baseTop - d.h, d.oy + dy));
+      if (d.rotate) { this.yaw += dx * .012; return; }
+      // Đo lại gốc mỗi lần di chuyển: chịu được đổi tỉ lệ (0.78 -> 1), resize hay giật khung bao.
+      // 1.15 khoảng dự phòng cho scale 1.07 + nghiêng tối đa 10 độ lúc nhấc.
+      const baseLeft = r.left - this.dragOffset.x, baseTop = r.top - this.dragOffset.y;
+      const bw = w * 1.15, bh = h * 1.15;
+      const ox = Math.max(12 - baseLeft, Math.min(innerWidth - 12 - baseLeft - bw, this.dragOffset.x + dx));
+      const oy = Math.max(68 - baseTop, Math.min(innerHeight - 8 - baseTop - bh, this.dragOffset.y + dy));
       this.dragOffset = { x: ox, y: oy }; this.applyDragOffset();
       this.style.rotate = `${Math.max(-10, Math.min(10, dx * .05))}deg`;
+    };
+    const onWinUp = e => { if (this.drag?.id === e.pointerId) endDrag(false); };
+    const onWinCancel = e => { if (this.drag?.id === e.pointerId) endDrag(true); };
+    this.addEventListener('pointerdown', e => {
+      if (this.drag || (e.button !== 0 && e.button !== 2)) return;
+      const rotate = e.shiftKey || e.button === 2;
+      this.drag = {
+        id: e.pointerId, x: e.clientX, y: e.clientY, yaw: this.yaw,
+        ox: this.dragOffset.x, oy: this.dragOffset.y, rotate, moved: false,
+      };
+      if (rotate) this.suppressMenuUntil = Number.MAX_SAFE_INTEGER;
+      try { this.setPointerCapture(e.pointerId); } catch { /* pointer tổng hợp/WebView không có active pointer */ }
+      window.addEventListener('pointermove', onWinMove);
+      window.addEventListener('pointerup', onWinUp);
+      window.addEventListener('pointercancel', onWinCancel);
     });
     const endDrag = cancelled => {
       const d = this.drag; if (!d) return;
       this.drag = null;
+      window.removeEventListener('pointermove', onWinMove);
+      window.removeEventListener('pointerup', onWinUp);
+      window.removeEventListener('pointercancel', onWinCancel);
+      if (d.rotate) {
+        window.setTimeout(() => { this.suppressMenuUntil = 0; }, 200);
+        if (d.moved) {
+          delete this.dataset.dragging;
+          this.style.transition = 'scale .2s ease,filter .2s ease,rotate .2s ease';
+          this.dispatchEvent(new CustomEvent('socdragcancel', { bubbles: true, detail: { ...this.dragOffset } }));
+        } else if (!cancelled) this.next();
+        return;
+      }
       if (d.moved) {
         this.style.transition = 'scale .2s ease,filter .2s ease,rotate .2s ease';
         delete this.dataset.dragging;
         this.style.rotate = '';
         if (cancelled) {
-          // Bị ngắt (cuộn cảm ứng, mất focus...): trả sóc về chỗ cũ để bạn đồng hành
-          // không bị kẹt ở chế độ thủ công khi người dùng không kịp thả.
+          // Bị ngắt (cuộn cảm ứng, mất capture...): trả sóc về phần bù cũ và báo lại
+          // đúng phần bù để bạn đồng hành không bị lệch khi nhảy tiếp.
           this.dragOffset = { x: d.ox, y: d.oy }; this.applyDragOffset();
-          this.dispatchEvent(new CustomEvent('socdragcancel', { bubbles: true }));
+          this.dispatchEvent(new CustomEvent('socdragcancel', { bubbles: true, detail: { ...this.dragOffset } }));
         } else {
           this.dataset.landed = 'true';
           window.setTimeout(() => delete this.dataset.landed, 360);
@@ -424,9 +452,12 @@ class SocMascot3D extends HTMLElement {
         }
       } else if (!cancelled) this.next();
     };
-    this.addEventListener('pointerup', e => { if (this.drag?.id === e.pointerId) endDrag(false); });
-    this.addEventListener('pointercancel', e => { if (this.drag?.id === e.pointerId) endDrag(true); });
-    this.addEventListener('contextmenu', e => { if (this.drag?.rotate || performance.now() < this.suppressMenuUntil) e.preventDefault(); });
+    this.endDrag = endDrag;
+    this.addEventListener('contextmenu', e => {
+      if (this.drag?.rotate || performance.now() < this.suppressMenuUntil) {
+        e.preventDefault(); this.suppressMenuUntil = 0;
+      }
+    });
     this.addEventListener('dblclick', e => {
       e.stopPropagation();
       if (performance.now() - this.lastDropAt < 280) return;
@@ -461,11 +492,13 @@ class SocMascot3D extends HTMLElement {
   }
   disconnectedCallback() {
     if (!this.renderer) return;
+    this.endDrag?.(true);
     this.renderer.setAnimationLoop(null); removeEventListener('pointermove', this.onMove); this.ro.disconnect(); this.io.disconnect();
   }
   // Dùng thuộc tính `translate` riêng (đứng trước rotate/scale trong chuỗi biến đổi)
   // để nghiêng/phóng to quanh tâm hiện tại của sóc, không quanh vị trí gốc.
   applyDragOffset() { this.style.translate = `${this.dragOffset.x}px ${this.dragOffset.y}px`; }
+  foldDragOffset() { this.dragOffset = { x: 0, y: 0 }; this.applyDragOffset(); }
   // Gộp phần bù kéo vào vị trí của khung chứa mà không đổi hình ảnh thấy được
   // (dùng ngay trước khi khung chứa nhảy đi chỗ khác).
   clearDragOffset() {
@@ -475,21 +508,9 @@ class SocMascot3D extends HTMLElement {
     this.applyDragOffset();
   }
   resetDrag() {
-    this.dragOffset = { x: 0, y: 0 }; this.yaw = 0;
-    delete this.dataset.dragging; delete this.dataset.landed;
-    this.style.rotate = '';
-    this.style.transition = 'translate .42s cubic-bezier(.2,.9,.3,1),scale .2s ease,filter .2s ease';
-    this.applyDragOffset();
+    this.clearDragOffset(); this.yaw = 0;
   }
-  clampDrag() {
-    if (!this.dragOffset.x && !this.dragOffset.y) return;
-    const r = this.getBoundingClientRect(), baseLeft = r.left - this.dragOffset.x, baseTop = r.top - this.dragOffset.y;
-    this.dragOffset = {
-      x: Math.max(12 - baseLeft, Math.min(innerWidth - 12 - baseLeft - r.width, this.dragOffset.x)),
-      y: Math.max(68 - baseTop, Math.min(innerHeight - 8 - baseTop - r.height, this.dragOffset.y)),
-    };
-    this.applyDragOffset();
-  }
+  cancelDrag() { this.endDrag?.(true); }
   talk(seconds = Infinity) { this.play('talk'); this.talkFor = seconds; }
   stop() { if (this.state === 'talk') this.play('idle'); }
   play(name) {

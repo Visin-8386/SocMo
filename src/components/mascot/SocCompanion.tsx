@@ -104,7 +104,11 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
   const draggingRef = useRef(false);
   /** Phần bù kéo còn nằm trên <soc-mascot-3d> sau khi thả (đã gộp vào hình ảnh thấy được). */
   const dropOffsetRef = useRef<Point>({ x: 0, y: 0 });
+  const deferredHopRef = useRef<number | null>(null);
+  const snapTimerRef = useRef<number | null>(null);
   const [grabbing, setGrabbing] = useState(false);
+  /** Đặt khung bao về đúng vị trí thấy được trong một khung hình, trước khi bắt đầu cú nhảy. */
+  const [snapping, setSnapping] = useState(false);
   const [rest, setRest] = useState<Point | null>(null);
   const [hop, setHop] = useState<Hop | null>(null);
   const [peeked, setPeeked] = useState(false);
@@ -119,6 +123,12 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
   }, []);
 
   const clearTimers = useCallback(() => {
+    if (deferredHopRef.current !== null) window.clearTimeout(deferredHopRef.current);
+    deferredHopRef.current = null;
+    if (snapTimerRef.current !== null) window.clearTimeout(snapTimerRef.current);
+    snapTimerRef.current = null;
+    // Nếu timer bị hủy giữa chừng (resize/hop mới), không để snapping kẹt ở true mãi.
+    setSnapping(false);
     if (hopEndTimerRef.current !== null) window.clearTimeout(hopEndTimerRef.current);
     hopEndTimerRef.current = null;
     if (popTimerRef.current !== null) window.clearTimeout(popTimerRef.current);
@@ -403,6 +413,8 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
 
   const goTo = useCallback(
     (dest: Dest, instant = false) => {
+      if (deferredHopRef.current !== null) window.clearTimeout(deferredHopRef.current);
+      deferredHopRef.current = null;
       if (draggingRef.current && !instant) return;
       const from = posRef.current;
       const next = dest.point;
@@ -463,13 +475,24 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const onDragStart = () => {
-      // Chốt khung bao tại đúng vị trí đang thấy để dừng quán tính nhảy/cuộn,
-      // giúp thân sóc đi sát con trỏ ngay từ đầu thay vì bị kéo theo lò xo cũ.
-      const r = wrapRef.current?.getBoundingClientRect();
-      const current = r ? { x: r.left, y: r.top } : posRef.current;
+    const onDragStart = (event: Event) => {
+      // Chốt khung bao tại đúng góc trên-trái đang thấy của thân sóc (không phải
+      // khung bao chưa scale ở điểm đậu góc 0.78), rồi đưa inner về scale 1 trong
+      // cùng một render: hai đổi này triệt tiêu nhau nên không có cú giật lúc nắm.
+      const wrap = wrapRef.current;
+      const hostRect = wrap?.querySelector("soc-mascot-3d")?.getBoundingClientRect();
+      const current = hostRect ? { x: hostRect.left, y: hostRect.top } : posRef.current;
+      if (wrap && current) {
+        // Gộp phần bù kéo cũ vào khung bao *trong cùng một lệnh gọi sự kiện*:
+        // đổi cả hai transform trước khi React commit để không có khung hình tụt về gốc.
+        wrap.style.transform = `translateX(${current.x}px) translateY(${current.y}px)`;
+        animate(wrap, { x: current.x, y: current.y }, { duration: 0 });
+        apiRef.current?.foldDragOffset();
+        (event as CustomEvent<{ folded: boolean }>).detail.folded = true;
+      }
       draggingRef.current = true;
       setGrabbing(true);
+      setSnapping(false);
       clearTimers();
       hoppingRef.current = false;
       pendingRef.current = null;
@@ -480,24 +503,36 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
         ridePointRef.current = current;
         setRest(current);
       }
+      // Khi nhấc lên, sóc vươn về kích thước thật (inner scale = 1) để phần
+      // translate của host đi đúng 1:1 với con trỏ, kể cả từ điểm đậu góc 0.78.
+      // Giữ rideElRef để sau khi thả/hủy sóc tiếp tục bám mép khối hiện tại.
       setBaseScale(1);
       setPeekedBoth(false);
-      rideElRef.current = null;
     };
     const onDrop = (event: Event) => {
       draggingRef.current = false;
       setGrabbing(false);
       const detail = (event as CustomEvent<Point>).detail;
       dropOffsetRef.current = detail ? { x: detail.x, y: detail.y } : { x: 0, y: 0 };
-      apiRef.current?.play("jump");
+      if (rideElRef.current?.isConnected) {
+        rideTopRef.current = rideElRef.current.getBoundingClientRect().top;
+      }
+      // Vẫy tay tại chỗ thay vì nhảy lên khỏi điểm vừa đặt.
+      apiRef.current?.play("wave");
     };
-    const onCancel = () => {
+    const onCancel = (event: Event) => {
       draggingRef.current = false;
       setGrabbing(false);
-      dropOffsetRef.current = { x: 0, y: 0 };
+      const detail = (event as CustomEvent<Point>).detail;
+      dropOffsetRef.current = detail ? { x: detail.x, y: detail.y } : { x: 0, y: 0 };
+      if (rideElRef.current?.isConnected) {
+        rideTopRef.current = rideElRef.current.getBoundingClientRect().top;
+      }
+      // Không hoàn baseScale 0.78: khung bao đã chốt tại góc trên-trái thấy được
+      // và inner đang ở scale 1, nên đứng yên đúng chỗ thay vì lệch thêm (0.11w, 0.22h).
     };
     const onResume = () => {
-      // Nhấp đúp (tuỳ chọn): engine trượt về vị trí gốc, khung bao đã đúng nên chỉ xoá phần bù.
+      // Nhấp đúp (tuỳ chọn): engine đưa sóc về vị trí gốc ngay, khung bao đã đúng nên chỉ xoá phần bù.
       dropOffsetRef.current = { x: 0, y: 0 };
     };
     el.addEventListener("socdragstart", onDragStart);
@@ -512,26 +547,38 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
     };
   }, [clearTimers, setPeekedBoth]);
 
-  // Gộp phần bù kéo vào khung bao ngay tại vị trí đang thấy (cùng một khung hình),
-  // để cú nhảy tiếp theo xuất phát từ đúng chỗ sóc đứng sau khi thả, không giật về gốc.
-  const flushDropOffset = useCallback(() => {
+  // Gộp phần bù kéo vào khung bao tại đúng vị trí đang thấy. Dùng một khung render
+  // với transition duration 0 để đồng bộ cả DOM lẫn MotionValue trước khi nhảy tiếp.
+  const flushDropOffset = useCallback((): Point | null => {
     const off = dropOffsetRef.current;
-    if (!off.x && !off.y) return;
+    if (!off.x && !off.y) return null;
     const wrap = wrapRef.current;
     dropOffsetRef.current = { x: 0, y: 0 };
-    if (!wrap) return;
+    if (!wrap) return null;
     const r = wrap.getBoundingClientRect();
-    const w = wrap.offsetWidth || 160;
-    const h = wrap.offsetHeight || 160;
+    const host = wrap.querySelector("soc-mascot-3d");
+    const w = (host?.clientWidth || wrap.offsetWidth || 160) * 1.15;
+    const h = (host?.clientHeight || wrap.offsetHeight || 160) * 1.15;
+    // Cùng biên (kể cả hệ số 1.15 cho scale/rotate) với engine để không giật khi gộp.
     const visual: Point = {
-      x: Math.max(14, Math.min(window.innerWidth - w - 14, r.left + off.x)),
-      y: Math.max(76, Math.min(window.innerHeight - h - 8, r.top + off.y)),
+      x: Math.max(12, Math.min(window.innerWidth - 12 - w, r.left + off.x)),
+      y: Math.max(68, Math.min(window.innerHeight - 8 - h, r.top + off.y)),
     };
+    // Đồng bộ DOM + MotionValue ngay trong khung hiện tại trước khi bỏ phần bù,
+    // tránh một khung hình sóc tụt về vị trí gốc chờ React commit.
+    wrap.style.transform = `translateX(${visual.x}px) translateY(${visual.y}px)`;
     animate(wrap, { x: visual.x, y: visual.y }, { duration: 0 });
+    setSnapping(true);
     apiRef.current?.clearDragOffset();
     posRef.current = visual;
     ridePointRef.current = visual;
     setRest(visual);
+    if (snapTimerRef.current !== null) window.clearTimeout(snapTimerRef.current);
+    snapTimerRef.current = window.setTimeout(() => {
+      snapTimerRef.current = null;
+      setSnapping(false);
+    }, 60);
+    return visual;
   }, []);
 
   const measureHome = useCallback((): Dest => {
@@ -568,13 +615,37 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
     rideElRef.current = null;
     if (popTimerRef.current !== null) window.clearTimeout(popTimerRef.current);
     popTimerRef.current = null;
-    dropOffsetRef.current = { x: 0, y: 0 };
+    apiRef.current?.cancelDrag();
+    if (flags.reducedMotion) {
+      apiRef.current?.resetDrag();
+      dropOffsetRef.current = { x: 0, y: 0 };
+      goTo(measureHome(), true);
+      return;
+    }
+    // Gộp phần bù kéo vào khung bao trước khi xoá nó, để sang trang mới không giật về gốc.
+    flushDropOffset();
     apiRef.current?.resetDrag();
-    setPeekedBoth(false);
-    if (flags.reducedMotion) return;
-    const t = window.setTimeout(() => apiRef.current?.play("wave"), 450);
+    dropOffsetRef.current = { x: 0, y: 0 };
+    const t = window.setTimeout(() => {
+      setPeekedBoth(false);
+      apiRef.current?.play("wave");
+    }, 450);
     return () => window.clearTimeout(t);
-  }, [pathname, setPeekedBoth, flags.reducedMotion]);
+  }, [pathname, setPeekedBoth, flags.reducedMotion, flushDropOffset, goTo, measureHome]);
+
+  // Reduced-motion không đăng ký listener resize ở effect cuộn: tự đưa sóc về góc an toàn
+  // nếu viewport thu nhỏ sau khi người dùng đã kéo đặt sóc.
+  useEffect(() => {
+    if (!flags.reducedMotion) return;
+    const onResize = () => {
+      if (!dropOffsetRef.current.x && !dropOffsetRef.current.y) return;
+      apiRef.current?.resetDrag();
+      dropOffsetRef.current = { x: 0, y: 0 };
+      goTo(measureHome(), true);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [flags.reducedMotion, goTo, measureHome]);
 
   // Hoàn thành chặng mới -> nhảy mừng rồi thả tim.
   useEffect(() => {
@@ -673,8 +744,18 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
         rideTopRef.current = activeTop;
         measureTopRef.current = activeTop;
         // Điểm xuất phát là đúng chỗ người dùng vừa đặt, rồi mới nhảy tới đoạn mới.
-        flushDropOffset();
-        goTo(active ? measurePerch(active, activeIndex) : measureHome());
+        const flushed = flushDropOffset();
+        const dest = active ? measurePerch(active, activeIndex) : measureHome();
+        if (flushed) {
+          // Chờ một nhịp để khung bao kịp gộp phần bù trước khi bắt đầu cung nhảy.
+          if (deferredHopRef.current !== null) window.clearTimeout(deferredHopRef.current);
+          deferredHopRef.current = window.setTimeout(() => {
+            deferredHopRef.current = null;
+            goTo(dest);
+          }, 60);
+        } else {
+          goTo(dest);
+        }
       } else if (active && !hoppingRef.current && rideElRef.current === active) {
         // Đang đậu yên ở khối này mà trang cuộn tiếp: bám theo mép khối trôi
         // (điểm đậu tính lúc kích hoạt sẽ lệch khỏi khối nếu không bám theo).
@@ -700,6 +781,8 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
       rafId = requestAnimationFrame(update);
     };
     const onResize = () => {
+      // Đang nắm kéo: không di chuyển khung bao (engine đo gốc theo DOM nên vẫn theo đúng chuột).
+      if (draggingRef.current) return;
       flushDropOffset();
       activePerchRef.current = "home";
       goTo(measureHome());
@@ -732,8 +815,9 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
     const yKeys: number[] = [from.y];
     const yTimes: number[] = [0];
     const ds = hop.dest.scale ?? 1;
-    const squashY: number[] = [ds];
-    const squashX: number[] = [ds];
+    // Bắt đầu từ tỉ lệ hiện tại để sóc đang đậu góc 0.78 không phình đột ngột lúc nhảy.
+    const squashY: number[] = [baseScale];
+    const squashX: number[] = [baseScale];
     const tilts: number[] = [0];
     const innerTimes: number[] = [0];
     const lean = to.x >= from.x ? 1 : -1;
@@ -770,6 +854,9 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
     outerAnimate = { x: 0, y: 0, opacity: 0 };
     outerTransition = { duration: 0.2 };
   }
+  // Khi đang nắm hoặc vừa gộp phần bù: dừng quán tính lò xo ngay lập tức.
+  // Không áp dụng lên cú nhảy (hop) để transition keyframes luôn chạy đủ cung.
+  if ((snapping && !hop) || grabbing) outerTransition = { duration: 0 };
 
   return (
     <motion.div

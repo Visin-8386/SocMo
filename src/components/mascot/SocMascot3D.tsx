@@ -22,7 +22,7 @@ interface SocMascot3DProps {
   initialState?: SocMascotState;
   onStateChange?: (state: string) => void;
   label?: string;
-  /** Nhận handle điều khiển (play/talk/stop/resetDrag/clearDragOffset/clampDrag) sau khi engine nạp xong — cho bạn đồng hành toàn trang. */
+  /** Nhận handle điều khiển (play/talk/stop/resetDrag/clearDragOffset/cancelDrag) sau khi engine nạp xong — cho bạn đồng hành toàn trang. */
   apiRef?: RefObject<MascotApi | null>;
   /** Bạn đồng hành thuần trang trí (nằm trong cây aria-hidden): hạ tabIndex của
    *  custom element xuống -1 để không còn phần tử focusable trong cây ẩn. */
@@ -34,8 +34,9 @@ export interface MascotApi {
   talk: (seconds?: number) => void;
   stop: () => void;
   resetDrag: () => void;
+  foldDragOffset: () => void;
   clearDragOffset: () => void;
-  clampDrag: () => void;
+  cancelDrag: () => void;
 }
 
 type SocMascotElement = HTMLElement & MascotApi;
@@ -83,9 +84,14 @@ export function SocMascot3D({
         if (cancelled || !hostRef.current) return;
         element = document.createElement("soc-mascot-3d") as SocMascotElement;
         element.setAttribute("size", String(size));
-        element.setAttribute("aria-label", label);
-        element.setAttribute("role", "img");
-        element.setAttribute("title", label);
+        if (decorative) {
+          // Mascot trang trí: ẩn khỏi cây accessibility thay vì role="img" không có tên.
+          element.setAttribute("aria-hidden", "true");
+        } else {
+          element.setAttribute("aria-label", label);
+          element.setAttribute("role", "img");
+          element.setAttribute("title", label);
+        }
         stateHandler = (event: Event) => {
           const detail = (event as CustomEvent<string>).detail;
           if (typeof detail === "string") onStateChangeRef.current?.(detail);
@@ -122,6 +128,9 @@ export function SocMascot3D({
       if (timerHandle !== undefined) window.clearTimeout(timerHandle);
       if (waveTimer !== null) window.clearTimeout(waveTimer);
       if (element && stateHandler) element.removeEventListener("statechange", stateHandler);
+      // Nếu đang kéo lúc unmount, kết thúc drag trước khi tháo phần tử để sự kiện
+      // socdragcancel vẫn kịp nổi lên bạn đồng hành (không bị kẹt draggingRef).
+      element?.cancelDrag?.();
       element?.remove();
       elementRef.current = null;
       readyRef.current = false;
