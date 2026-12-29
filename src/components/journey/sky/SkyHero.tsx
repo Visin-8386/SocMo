@@ -38,7 +38,7 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
             <h1 className="sky-hero-title">
               <span className="sky-title-line1">Hành trình trở thành</span>
               <span className="sky-title-line2">
-                ĐẬU BẾP
+                ĐẦU BẾP
                 <svg className="sky-title-hat" viewBox="0 0 64 64" aria-hidden="true">
                   <path d="M15 34 C6 34 4 22 12 18 C12 8 26 4 32 12 C40 4 54 8 52 18 C60 22 58 34 49 34 Z" fill="#ffffff" stroke="#245b8c" strokeWidth="3" />
                   <rect x="16" y="33" width="32" height="14" rx="5" fill="#fff3df" stroke="#245b8c" strokeWidth="3" />
