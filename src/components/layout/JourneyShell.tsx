@@ -79,7 +79,7 @@ export function useJourney(): JourneyContextValue {
 const blueprint = getCareerBlueprint(DEFAULT_CAREER_ID);
 
 /** Các tuyến không dùng khung Header/Footer/Sóc Mơ/Sổ tay của hành trình. */
-const BARE_ROUTES = new Set(["/demo-cuon"]);
+const BARE_ROUTES = new Set(["/", "/demo-cuon"]);
 
 /** Đảo đại diện của từng tuyến → chủ đạo màu áp lên TOÀN BỘ khung (nền, thẻ, sổ tay, footer…). */
 const ISLAND_BY_ROUTE: Record<string, IslandTheme> = {
