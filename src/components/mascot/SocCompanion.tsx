@@ -73,8 +73,9 @@ function obstacleWeight(el: Element): number {
  *   vào ô nhập/ghi chú -> sóc mở điệu bộ "đọc"; mắt sóc nhìn theo con trỏ (engine có sẵn).
  * - Sang trang mới: vẫy chào. Giữa trang: bóng đèn "idea"; gần cuối trang: thả tim.
  *   Hoàn thành chặng: nhảy mừng. Để yên lâu: ngủ gật (engine có sẵn).
- * Chỉ bật từ màn >=768px và khi không giảm chuyển động; màn nhỏ hơn/reduced-motion:
- * sóc đứng yên ở góc an toàn dưới-phải, chỉ phản ứng theo trang/cuộn mốc.
+ * Chỉ bật trên màn >=768px có con trỏ chính xác: điện thoại / màn hẹp / cảm ứng ẩn hẳn
+ * (Sóc Mơ SVG tĩnh trong nội dung thay thế, không tải Three.js). Reduced-motion vẫn hiện
+ * Sóc Mơ tĩnh ở góc an toàn dưới-phải, không chạy hiệu ứng nhảy.
  */
 export function SocCompanion({ completedCount }: { completedCount: number }) {
   const pathname = usePathname();
@@ -692,7 +693,7 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
 
   // Cuộn: tìm điểm đậu mới + mốc giữa/cuối trang (chỉ khi đủ điều kiện perch).
   useEffect(() => {
-    if (flags.reducedMotion) return;
+    if (flags.reducedMotion || flags.narrow || flags.coarsePointer) return;
     let rafId = 0;
     let scheduled = false;
 
@@ -796,7 +797,10 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
-  }, [pathname, flags.reducedMotion, goTo, measureHome, measurePerch, flushDropOffset]);
+  }, [pathname, flags.reducedMotion, flags.narrow, flags.coarsePointer, goTo, measureHome, measurePerch, flushDropOffset]);
+
+  // Điện thoại / màn hẹp / cảm ứng: ẩn hẳn sóc đồng hành để không che nội dung và không tải 3D.
+  if (flags.mounted && (flags.narrow || flags.coarsePointer)) return null;
 
   // Quỹ đạo nhảy: x đi thẳng theo thời gian; y lên xuống theo từng cung hop.
   let outerAnimate: { x: number | number[]; y: number | number[]; opacity: number };

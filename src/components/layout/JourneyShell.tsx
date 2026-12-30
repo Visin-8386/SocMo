@@ -411,11 +411,8 @@ export function JourneyShell({ children }: PropsWithChildren) {
   const normalizedPath = pathname && pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
   const islandTheme: IslandTheme = ISLAND_BY_ROUTE[normalizedPath || "/"] ?? "quan-an";
   if (normalizedPath && BARE_ROUTES.has(normalizedPath)) {
-    return (
-      <main id="main-content" tabIndex={-1} className="focus:outline-none">
-        {children}
-      </main>
-    );
+    // Trang tự render <main id="main-content"> riêng (ScrollCinema) — không bọc thêm <main> lồng nhau.
+    return <>{children}</>;
   }
 
   return (

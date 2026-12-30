@@ -254,9 +254,9 @@ export function Section05ActionPlan() {
                   <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
                     Ngày {String(selectedTask.day).padStart(2, "0")} · ~{selectedTask.minutes} phút
                   </p>
-                  <h3 className="mt-2 font-display text-[24px] font-medium leading-tight text-ink">
+                  <h2 className="mt-2 font-display text-[24px] font-medium leading-tight text-ink">
                     {selectedTask.title}
-                  </h3>
+                  </h2>
                   <p className="mt-3 text-[15px] leading-[1.7] text-ink">{selectedTask.body}</p>
                   {selectedTask.warning ? (
                     <p className="mt-4 flex items-start gap-2.5 rounded-2xl border border-honey/50 bg-[#FEF3DC] px-4 py-3 text-[13.5px] leading-relaxed text-honey-deep">
@@ -396,9 +396,9 @@ export function Section05ActionPlan() {
               <NotebookPen className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Trang sổ tay · Kế hoạch của em
             </p>
-            <h3 className="mt-2 font-display text-2xl font-medium text-ink">
+            <h2 className="mt-2 font-display text-2xl font-medium text-ink">
               Viết vào là bắt đầu có thật
-            </h3>
+            </h2>
 
             <div className="mt-6 space-y-6">
               {planFields.map((field) => {
@@ -454,10 +454,10 @@ export function Section05ActionPlan() {
               <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Hồ sơ ước mơ
             </p>
-            <h3 className="mt-3 font-display text-[28px] font-medium leading-[1.15]">
+            <h2 className="mt-3 font-display text-[28px] font-medium leading-[1.15]">
               Gom cả hành trình
               <span className="block italic text-accent-dark">thành một tờ hồ sơ.</span>
-            </h3>
+            </h2>
             <p className="mt-4 text-[15px] leading-[1.7] text-parchment">
               Hình mẫu của em, môi trường yêu thích, hai kỹ năng ưu tiên, lối đi đã chọn,
               kế hoạch ba tháng và thử thách 7 ngày, tất cả nằm gọn trên một trang A4 để in,

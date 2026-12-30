@@ -108,8 +108,12 @@ async function measureOverflow(page) {
         const overflowX = style.overflowX;
         if (overflowX === "hidden" || overflowX === "clip" || overflowX === "auto" || overflowX === "scroll") {
           const nr = node.getBoundingClientRect();
-          if (nr.right <= vw + 1 && nr.left >= -1) clipped = true;
-          break;
+          // Chính ancestor này cũng tràn khung (vd <svg> nền trời đặt lệch) thì leo tiếp lên
+          // cha ngoài cùng mới biết có bị cắt hay không.
+          if (nr.right <= vw + 1 && nr.left >= -1) {
+            clipped = true;
+            break;
+          }
         }
         node = node.parentElement;
       }

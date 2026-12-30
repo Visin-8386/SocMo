@@ -13,6 +13,8 @@ export interface MediaFlags {
   reducedMotion: boolean;
   /** Màn hình đang có con trỏ hover thật: (hover: hover) and (pointer: fine). */
   canHover: boolean;
+  /** Chiều ngang dưới 768px (điện thoại / tablet dọc). */
+  narrow: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export function useMediaFlags(): MediaFlags {
     coarsePointer: false,
     reducedMotion: false,
     canHover: false,
+    narrow: false,
   });
 
   useEffect(() => {
@@ -33,6 +36,7 @@ export function useMediaFlags(): MediaFlags {
     const mqCoarse = window.matchMedia("(pointer: coarse)");
     const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mqHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const mqNarrow = window.matchMedia("(max-width: 767px)");
 
     const sync = () => {
       setFlags({
@@ -41,11 +45,12 @@ export function useMediaFlags(): MediaFlags {
         coarsePointer: mqCoarse.matches,
         reducedMotion: mqReduced.matches,
         canHover: mqHover.matches,
+        narrow: mqNarrow.matches,
       });
     };
 
     sync();
-    const queries = [mqFine, mqCoarse, mqReduced, mqHover];
+    const queries = [mqFine, mqCoarse, mqReduced, mqHover, mqNarrow];
     queries.forEach((mq) => mq.addEventListener("change", sync));
     return () => queries.forEach((mq) => mq.removeEventListener("change", sync));
   }, []);

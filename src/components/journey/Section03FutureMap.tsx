@@ -55,9 +55,9 @@ export function Section03FutureMap() {
       />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
         {/* 3.1 Lộ trình */}
-        <h3 className="mt-12 font-display text-2xl font-medium">
+        <h2 className="mt-12 font-display text-2xl font-medium">
           3.1 <span className="italic text-accent">Ba lối đi</span> sau THCS
-        </h3>
+        </h2>
 
         <div
           className="mt-5 flex flex-wrap gap-1.5"
@@ -122,9 +122,9 @@ export function Section03FutureMap() {
                   <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
                     {route.duration}
                   </p>
-                  <h4 className="mt-2 font-display text-[22px] font-medium leading-tight text-ink">
+                  <h3 className="mt-2 font-display text-[22px] font-medium leading-tight text-ink">
                     {route.title}
-                  </h4>
+                  </h3>
                   <p className="mt-1 text-[13px] font-medium text-ink-muted">{route.costLabel}</p>
                   <p className="mt-3 flex-1 text-[14.5px] leading-[1.65] text-ink-muted">{route.description}</p>
 
@@ -192,9 +192,9 @@ export function Section03FutureMap() {
         </div>
 
         {/* 3.2 Bậc thang sự nghiệp */}
-        <h3 className="mt-16 font-display text-2xl font-medium">
+        <h2 className="mt-16 font-display text-2xl font-medium">
           3.2 <span className="italic text-accent">Năm bậc thang</span> sự nghiệp
-        </h3>
+        </h2>
         <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink-muted">
           Chạm từng bậc để xem vai trò và khoảng thời gian ước tính. Đây là khung tham khảo
           của ngành, không phải cam kết thời gian cho bất kỳ cá nhân nào.
@@ -301,9 +301,9 @@ export function Section03FutureMap() {
                 <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
                   Bậc {activeLadder.stepNo} · {activeLadder.years}
                 </p>
-                <h4 className="mt-2 font-display text-[24px] font-medium leading-tight text-ink">
+                <h3 className="mt-2 font-display text-[24px] font-medium leading-tight text-ink">
                   {activeLadder.title}
-                </h4>
+                </h3>
                 <p className="mt-1 text-sm font-medium text-ink-muted">{activeLadder.role}</p>
                 <p className="mt-3 max-w-[72ch] text-[15px] leading-[1.7] text-ink-muted">
                   {activeLadder.description}
@@ -314,9 +314,9 @@ export function Section03FutureMap() {
         </div>
 
         {/* 3.3 Sticky notes */}
-        <h3 className="mt-16 font-display text-2xl font-medium">
+        <h2 className="mt-16 font-display text-2xl font-medium">
           3.3 Bí kíp nói chuyện với bố mẹ
-        </h3>
+        </h2>
         <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink-muted">
           Ba mẩu giấy nhớ dán trên tủ lạnh nhà mình. Đánh dấu đã đọc khi em đã nghiền ngẫm xong từng mẩu.
         </p>
@@ -339,7 +339,7 @@ export function Section03FutureMap() {
                     NOTE_TAPE_TONES[note.tone],
                   )}
                 />
-                <h4 className="font-display text-[19px] font-medium leading-snug text-ink">{note.title}</h4>
+                <h3 className="font-display text-[19px] font-medium leading-snug text-ink">{note.title}</h3>
                 <p className="mt-2.5 flex-1 text-[14px] leading-[1.65] text-ink">{note.body}</p>
                 <button
                   type="button"

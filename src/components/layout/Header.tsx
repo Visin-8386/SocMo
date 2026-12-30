@@ -57,6 +57,8 @@ export function Header({
   //   khi cuộn xuống cuối trang ((i + scrollFraction) * 25).
   // - Ở trang chủ: sóc đứng ở chặng chưa làm đầu tiên, nhích nhẹ theo nhịp cuộn.
   const currentChapterIndex = blueprint.chapters.findIndex((c) => c.route === normalizedPath);
+  // Trên trang một chặng, pill mobile hiển thị đúng chặng đang đứng thay vì chặng chưa làm đầu tiên.
+  const pillChapter = currentChapterIndex >= 0 ? statuses[currentChapterIndex] ?? nextChapter : nextChapter;
   const firstIncompleteIndex = Math.max(
     0,
     statuses.findIndex((s) => !s.done) === -1 ? blueprint.chapters.length - 1 : statuses.findIndex((s) => !s.done),
@@ -84,7 +86,7 @@ export function Header({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={withBasePath("/avatar-soc.png")}
+            src={withBasePath("/avatar-soc-sm.png")}
             alt=""
             width={36}
             height={36}
@@ -170,8 +172,8 @@ export function Header({
               <MascotSocMo variant="run" size={24} title="" />
             </span>
             <span className="min-w-0 flex-1 text-left">
-              <span className="hidden truncate text-[12px] font-medium leading-tight text-ink min-[360px]:block">
-                {nextChapter ? `${nextChapter.no} · ${nextChapter.label}` : "5 chặng"}
+              <span className="hidden text-[11px] font-medium leading-[1.2] text-ink min-[360px]:block">
+                {pillChapter ? `${pillChapter.no} · ${pillChapter.label}` : "5 chặng"}
               </span>
               <span className="relative mt-1 block h-1.5 overflow-hidden rounded-full border border-hairline bg-linen" aria-hidden="true">
                 <motion.span

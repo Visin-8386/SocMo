@@ -1023,16 +1023,71 @@ export function createIslandEngine() {
   resize();
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
+
+  // Tối ưu vòng lặp render:
+  // - Dừng hẳn setAnimationLoop khi canvas ngoài viewport hoặc tab bị ẩn.
+  // - Reduced-motion: không chạy loop; vẽ một khung tĩnh và chỉ vẽ lại khi OrbitControls đổi.
   const startedAt = performance.now();
-  renderer.setAnimationLoop(() => {
+  let running = false;
+  let inView = true;
+  let pageVisible = document.visibilityState !== "hidden";
+  let io = null;
+  let onVisibility = null;
+  let onControlsChange = null;
+
+  const tick = () => {
     const t = (performance.now() - startedAt) / 1000;
     if (X) for (const f of X.anim) f(t, 0);
     controls.update();
     renderer.render(scene, camera);
-  });
+  };
+
+  const syncLoop = () => {
+    const shouldRun = inView && pageVisible && !reduced;
+    if (shouldRun && !running) {
+      running = true;
+      renderer.setAnimationLoop(tick);
+    } else if (!shouldRun && running) {
+      running = false;
+      renderer.setAnimationLoop(null);
+    }
+  };
+
+  if (reduced) {
+    controls.autoRotate = false;
+    controls.enableDamping = false;
+    if (X) for (const f of X.anim) f(0, 0);
+    renderer.render(scene, camera);
+    onControlsChange = () => {
+      if (X) for (const f of X.anim) f(0, 0);
+      renderer.render(scene, camera);
+    };
+    controls.addEventListener("change", onControlsChange);
+  } else {
+    if (typeof IntersectionObserver === "function") {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = entries.some((entry) => entry.isIntersecting);
+          syncLoop();
+        },
+        { threshold: 0 },
+      );
+      io.observe(canvas);
+    }
+    onVisibility = () => {
+      pageVisible = document.visibilityState !== "hidden";
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    syncLoop();
+  }
 
   return () => {
     renderer.setAnimationLoop(null);
+    running = false;
+    io?.disconnect();
+    if (onVisibility) document.removeEventListener("visibilitychange", onVisibility);
+    if (onControlsChange) controls.removeEventListener("change", onControlsChange);
     ro.disconnect();
     controls.dispose();
     disposeIsland();

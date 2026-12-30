@@ -4,6 +4,7 @@ import type { PropsWithChildren } from "react";
 import { OpeningCurtain } from "@/components/ui/OpeningCurtain";
 import { Providers } from "@/components/Providers";
 import { withBasePath } from "@/lib/base-path";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 /**
@@ -47,12 +48,21 @@ const SITE_DESCRIPTION =
 // nên phải tự gắn — nếu không, khi deploy ở thư mục con (/SocMo) các URL này sẽ 404.
 const OG_IMAGE = withBasePath("/og-cover.jpg");
 
+const WEBSITE_JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Viết nên ước mơ",
+  url: `${SITE_URL}${withBasePath("/")}`,
+  inLanguage: "vi",
+  description: SITE_DESCRIPTION,
+});
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100"),
+  metadataBase: new URL(SITE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   manifest: withBasePath("/manifest.webmanifest"),
-  appleWebApp: { capable: true, title: "Ước mơ đầu bếp", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Viết nên ước mơ", statusBarStyle: "default" },
   openGraph: {
     type: "website",
     locale: "vi_VN",
@@ -72,11 +82,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: withBasePath("/avatar-soc.png"), sizes: "512x512", type: "image/png" },
+      { url: withBasePath("/icon-192.png"), sizes: "192x192", type: "image/png" },
+      { url: withBasePath("/icon-512.png"), sizes: "512x512", type: "image/png" },
       { url: withBasePath("/favicon.svg"), type: "image/svg+xml" },
     ],
-    shortcut: withBasePath("/avatar-soc.png"),
-    apple: withBasePath("/avatar-soc.png"),
+    shortcut: withBasePath("/favicon.svg"),
+    apple: [{ url: withBasePath("/apple-touch-icon.png"), sizes: "180x180", type: "image/png" }],
   },
 };
 
@@ -96,6 +107,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
     >
       <body className="bg-paper font-sans text-ink antialiased">
         <script dangerouslySetInnerHTML={{ __html: CURTAIN_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: WEBSITE_JSON_LD }} />
         <OpeningCurtain />
         <Providers>{children}</Providers>
       </body>

@@ -19,6 +19,7 @@ import { useJourney } from "@/components/layout/JourneyShell";
 import { EditorialImageSlot } from "@/components/ui/EditorialImageSlot";
 import { IslandChapterBanner } from "./sky/IslandChapterBanner";
 import { useMediaFlags } from "@/hooks/useMediaFlags";
+import { withBasePath } from "@/lib/base-path";
 import { sound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,13 @@ const ENV_ART: Record<string, string> = {
   "env-bakery": "bakery",
   "env-school": "school",
   "env-small-eatery": "eatery",
+};
+
+const ENV_IMAGE: Record<string, string> = {
+  "env-fine-dining": "/media/careers/fine-dining.webp",
+  "env-bakery": "/media/careers/bakery.webp",
+  "env-school": "/media/careers/school.webp",
+  "env-small-eatery": "/media/careers/eatery.webp",
 };
 
 function FlipEnvironmentCard({
@@ -69,6 +77,7 @@ function FlipEnvironmentCard({
       aria-hidden={!reducedMotion ? flipped : undefined}
     >
       <EditorialImageSlot
+        src={ENV_IMAGE[env.id] ? withBasePath(ENV_IMAGE[env.id]) : undefined}
         art={ENV_ART[env.id]}
         alt={env.imageCaption}
         ratioClassName="aspect-[16/10]"
@@ -77,7 +86,7 @@ function FlipEnvironmentCard({
       />
       <div className="flex flex-1 flex-col p-5">
         <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">{env.subtitle}</p>
-        <h4 className="mt-1.5 font-display text-[22px] font-medium leading-tight text-ink">{env.title}</h4>
+        <h3 className="mt-1.5 font-display text-[22px] font-medium leading-tight text-ink">{env.title}</h3>
         <p className="mt-2.5 flex-1 text-[14px] leading-relaxed text-ink-muted">{env.frontText}</p>
         {isFavorite ? (
           <span className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#EAF0E4] px-3 py-1.5 text-[12px] font-medium text-herb">
@@ -114,7 +123,7 @@ function FlipEnvironmentCard({
       aria-hidden={!reducedMotion ? !flipped : undefined}
     >
       <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">{env.subtitle}</p>
-      <h4 className="mt-1.5 font-display text-[22px] font-medium leading-tight text-ink">{env.title}</h4>
+      <h3 className="mt-1.5 font-display text-[22px] font-medium leading-tight text-ink">{env.title}</h3>
 
       <ul className="mt-4 space-y-2.5">
         {env.pros.map((pro) => (
@@ -352,7 +361,7 @@ export function Section02ExploreCareer() {
                         <Clock3 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         {activeMoment.time} · {activeMoment.title.toUpperCase()}
                       </p>
-                      <h3 className="mt-3 font-display text-[26px] font-medium leading-tight">{activeMoment.title}</h3>
+                      <h2 className="mt-3 font-display text-[26px] font-medium leading-tight">{activeMoment.title}</h2>
                       <p className="mt-3 text-[15.5px] leading-[1.7] text-parchment">{activeMoment.detail}</p>
                       <ul className="mt-5 flex flex-wrap gap-2" aria-label="Từ khóa ca bếp">
                         {activeMoment.tags.map((tag) => (
@@ -476,9 +485,9 @@ export function Section02ExploreCareer() {
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
               2.2 / Truyện tranh lật trang
             </p>
-            <h3 className="mt-3 font-display text-[clamp(1.75rem,4.2vw,2.7rem)] font-medium leading-[1.12] text-ink">
+            <h2 className="mt-3 font-display text-[clamp(1.75rem,4.2vw,2.7rem)] font-medium leading-[1.12] text-ink">
               Hộp mẫu <span className="italic text-accent">biến mất</span>
-            </h3>
+            </h2>
             <p className="mt-3 text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
               Đêm đó, 22 giờ tan ca, Sóc Dẻ dặn ba hộp mẫu lưu phải để đủ 24 tiếng. Sáng hôm sau,
               chỉ còn lại hai hộp. Bếp trưởng ngồi tỉnh bơ bảo “vẫn đang lưu” — em có tin không?
@@ -496,9 +505,9 @@ export function Section02ExploreCareer() {
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
               2.3 / Môi trường làm việc
             </p>
-            <h3 className="mt-4 font-display text-[clamp(1.6rem,4vw,2.6rem)] font-medium leading-[1.12]">
+            <h2 className="mt-4 font-display text-[clamp(1.6rem,4vw,2.6rem)] font-medium leading-[1.12]">
               Cùng một nghề, <span className="italic text-accent">bốn thế giới khác nhau</span>
-            </h3>
+            </h2>
             <p className="mt-3 max-w-[62ch] text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
               Chạm vào thẻ để lật xem mặt sau: ưu điểm và hạn chế thật của từng môi trường.
               Chọn tối đa 2 môi trường khiến em tò mò nhất.
@@ -525,9 +534,9 @@ export function Section02ExploreCareer() {
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
               2.4 / Cơ hội &amp; thách thức
             </p>
-            <h3 className="mt-4 font-display text-[clamp(1.6rem,4vw,2.6rem)] font-medium leading-[1.12]">
+            <h2 className="mt-4 font-display text-[clamp(1.6rem,4vw,2.6rem)] font-medium leading-[1.12]">
               Nói thẳng, <span className="italic text-accent">không tô hồng</span>
-            </h3>
+            </h2>
 
             {/* Mobile: toggle tab có layoutId */}
             <div className="mt-6 lg:hidden">
@@ -597,9 +606,9 @@ export function Section02ExploreCareer() {
                 ] as const
               ).map((column) => (
                 <div key={column.title}>
-                  <h4 className={cn("font-mono text-[11px] uppercase tracking-[0.12em]", column.tone)}>
+                  <h3 className={cn("font-mono text-[11px] uppercase tracking-[0.12em]", column.tone)}>
                     {column.title}
-                  </h4>
+                  </h3>
                   <ul className="mt-3 divide-y divide-hairline border-y border-hairline">
                     {column.items.map((item, i) => (
                       <li key={item} className="flex gap-3 py-4 text-[15px] leading-relaxed text-ink">
@@ -616,9 +625,9 @@ export function Section02ExploreCareer() {
 
             {/* Phim ảnh vs Thực tế */}
             <div data-perch data-perch-side="left" className="mt-14">
-              <h4 className="font-display text-2xl font-medium text-ink">
+              <h3 className="font-display text-2xl font-medium text-ink">
                 Phim ảnh <span className="italic text-accent">vs</span> Thực tế
-              </h4>
+              </h3>
               <div className="mt-5 overflow-hidden rounded-3xl border border-hairline">
                 <div className="hidden grid-cols-2 bg-linen sm:grid" aria-hidden="true">
                   <p className="border-r border-hairline px-5 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">Trên phim</p>
@@ -657,10 +666,10 @@ export function Section02ExploreCareer() {
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
               2.5 / Mini-game
             </p>
-            <h3 className="mt-3 font-display text-[clamp(1.75rem,4.2vw,2.7rem)] font-medium leading-[1.12] text-ink">
+            <h2 className="mt-3 font-display text-[clamp(1.75rem,4.2vw,2.7rem)] font-medium leading-[1.12] text-ink">
               {blueprint.ui.inspectionTitle}{" "}
               <span className="italic text-accent">· {blueprint.ui.inspectionSubtitle}</span>
-            </h3>
+            </h2>
             <p className="mt-3 text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
               Bạn là Bếp trưởng đứng quầy ra món: soi đĩa, bắt lỗi rồi đóng dấu. Chơi hết một ca
               để tính hoàn thành chặng 02.

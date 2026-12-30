@@ -129,12 +129,11 @@
   }
 }
 
-/* Logo "Chef Journey" */
+/* Logo "Viết nên ước mơ" */
 .sky-logo-lockup {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  filter: drop-shadow(0 3px 0 rgba(132, 66, 15, 0.5));
 }
 
 .sky-logo-hat {
@@ -150,16 +149,14 @@
   font-size: clamp(1.65rem, 3.1vw, 2.5rem);
   line-height: 0.9;
   letter-spacing: -0.02em;
-  color: #ffcf54;
-  -webkit-text-stroke: 2px #8b4513;
-  paint-order: stroke fill;
-  text-shadow: 0 3px 0 #8b4513, 0 6px 12px rgba(58, 33, 8, 0.25);
+  color: #0d3a5c;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.65), 0 6px 12px rgba(20, 70, 115, 0.16);
 }
 
 .sky-logo-word span {
   display: block;
   font-size: 1.05em;
-  color: #fff4d2;
+  color: #7a3a06;
 }
 
 /* Tiêu đề lớn kiểu game */
@@ -174,10 +171,8 @@
 .sky-title-line1 {
   display: block;
   font-size: clamp(1.9rem, 4.2vw, 3.1rem);
-  color: #ffffff;
-  -webkit-text-stroke: 2px #245b8c;
-  paint-order: stroke fill;
-  text-shadow: 0 4px 0 #245b8c, 0 9px 18px rgba(20, 70, 115, 0.28);
+  color: #0d3a5c;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.55), 0 8px 16px rgba(20, 70, 115, 0.16);
 }
 
 .sky-title-line2 {
@@ -185,10 +180,8 @@
   margin-top: 2px;
   font-size: clamp(3.1rem, 7.6vw, 5.75rem);
   line-height: 0.95;
-  color: #ffd05a;
-  -webkit-text-stroke: 3px #9a4a0c;
-  paint-order: stroke fill;
-  text-shadow: 0 6px 0 #b85a10, 0 12px 22px rgba(90, 42, 6, 0.3);
+  color: #7a3a06;
+  text-shadow: 0 3px 0 rgba(255, 255, 255, 0.65), 0 10px 20px rgba(90, 42, 6, 0.2);
   transform: rotate(-1.2deg);
 }
 
@@ -1235,10 +1228,8 @@
   font-size: clamp(1.65rem, 3.6vw, 2.5rem);
   font-weight: 700;
   line-height: 1.15;
-  color: #ffffff;
-  -webkit-text-stroke: 1.5px #245b8c;
-  paint-order: stroke fill;
-  text-shadow: 0 3px 0 #245b8c, 0 8px 16px rgba(20, 70, 115, 0.25);
+  color: #0d3a5c;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6), 0 8px 16px rgba(20, 70, 115, 0.18);
 }
 
 .island-banner-lead {

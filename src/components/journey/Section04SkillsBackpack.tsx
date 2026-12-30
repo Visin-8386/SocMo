@@ -9,6 +9,7 @@ import { getPrioritySkills, skillReadinessPercent } from "@/lib/scoring";
 import { IslandChapterBanner } from "./sky/IslandChapterBanner";
 import { useJourney } from "@/components/layout/JourneyShell";
 import { sound } from "@/lib/sound";
+import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/utils";
 
 export const SKILL_LEVEL_META: Record<
@@ -56,99 +57,84 @@ function BackpackSvg({
   activeGroupId: string;
   percent: number;
 }) {
-  const pocketFor = (groupId: string) =>
-    GROUP_COLORS[groupId] && activeGroupId === groupId ? GROUP_COLORS[groupId] : "#C8E3F5";
-  const fillFor = (groupId: string) =>
-    activeGroupId === groupId ? `${GROUP_COLORS[groupId]}26` : "transparent";
-
-  const groupCenters: Record<string, number> = {
-    "group-foundation": 92,
-    "group-craft": 160,
-    "group-soft": 228,
-  };
   const LABEL_COLORS: Record<string, string> = {
     "group-foundation": "#7A4104",
     "group-craft": "#8C3704",
     "group-soft": "#1E561F",
   };
-  const labelColorFor = (groupId: string) => {
-    if (activeGroupId !== groupId) return "#446B87";
-    return LABEL_COLORS[groupId] ?? "#8C3704";
-  };
+
+  // Ba ngăn trên ảnh balo (toạ độ % theo khung ảnh 507×525).
+  const POCKETS = [
+    { id: "group-foundation", left: 12.6, width: 21.6 },
+    { id: "group-craft", left: 34.7, width: 29.8 },
+    { id: "group-soft", left: 65.2, width: 22 },
+  ];
 
   return (
-    <svg
-      viewBox="0 0 320 316"
-      className="mx-auto h-auto w-full max-w-[330px]"
+    <div
+      className="mx-auto w-full max-w-[330px]"
       role="img"
       aria-label={`${blueprint.ui.backpackLabel} 3 ngăn. Đang mở ngăn ${blueprint.skillGroups.find((g) => g.id === activeGroupId)?.title ?? ""}. Đã sẵn sàng ${percent} phần trăm.`}
     >
-      {/* Quai xách */}
-      <path d="M128 56 C128 28 192 28 192 56" fill="none" stroke="#143C5E" strokeWidth="3" strokeLinecap="round" />
-      {/* Thân balo */}
-      <rect x="58" y="54" width="204" height="190" rx="24" fill="#F4FBFF" stroke="#143C5E" strokeWidth="1.8" />
-      {/* Nắp balo */}
-      <path d="M58 96 C58 68 92 54 160 54 C228 54 262 68 262 96 Z" fill="#DFF2FF" stroke="#143C5E" strokeWidth="1.8" />
-      <line x1="58" y1="96" x2="262" y2="96" stroke="#143C5E" strokeWidth="1.8" />
-      {/* Đường chỉ khâu trang trí */}
-      <rect x="67" y="105" width="186" height="130" rx="17" fill="none" stroke="#C8E3F5" strokeWidth="1.2" strokeDasharray="4 4" />
-      {/* Ngăn trái — Kiến thức nền tảng (cuốn sách) */}
-      <path d="M58 96 L126 96 L126 244 L84 244 C69 244 58 233 58 218 Z" fill={fillFor("group-foundation")} stroke={pocketFor("group-foundation")} strokeWidth="2" />
-      <g stroke="#446B87" strokeWidth="1.7" strokeLinecap="round" fill="none">
-        <rect x="76" y="148" width="34" height="44" rx="4" fill="#FFFFFF" fillOpacity="0.55" />
-        <path d="M84 148 L84 192" stroke={GROUP_COLORS["group-foundation"]} strokeWidth="2" />
-        <path d="M90 162 L102 162 M90 172 L102 172 M90 182 L99 182" strokeWidth="1.4" />
-      </g>
-      {/* Ngăn giữa — Chuyên môn (nĩa, muỗng, dao) */}
-      <rect x="126" y="96" width="68" height="148" fill={fillFor("group-craft")} stroke={pocketFor("group-craft")} strokeWidth="2" />
-      <g stroke="#446B87" strokeWidth="1.7" strokeLinecap="round" fill="none">
-        {/* Nĩa */}
-        <path d="M140 148 L140 162 M146 148 L146 162 M152 148 L152 162" />
-        <path d="M140 162 C140 170 152 170 152 162" />
-        <path d="M146 170 L146 204" />
-        {/* Muỗng */}
-        <ellipse cx="168" cy="158" rx="7" ry="10" fill="#FFFFFF" fillOpacity="0.55" />
-        <path d="M168 168 L168 204" />
-        {/* Dao */}
-        <path d="M184 148 C190 158 190 176 184 188 L184 204" />
-        <path d="M184 188 L184 204" strokeWidth="3" />
-      </g>
-      {/* Ngăn phải — Kỹ năng mềm (hai người bạn) */}
-      <path d="M262 96 L194 96 L194 244 L236 244 C251 244 262 233 262 218 Z" fill={fillFor("group-soft")} stroke={pocketFor("group-soft")} strokeWidth="2" />
-      <g stroke="#446B87" strokeWidth="1.7" strokeLinecap="round" fill="none">
-        <circle cx="216" cy="162" r="9" fill="#FFFFFF" fillOpacity="0.55" />
-        <path d="M202 196 C206 182 226 182 230 196" />
-        <circle cx="240" cy="170" r="7" fill="#FFFFFF" fillOpacity="0.55" />
-        <path d="M228 202 C232 190 250 190 254 202" />
-      </g>
-      {/* Khóa kéo */}
-      <circle cx="160" cy="96" r="5" fill="#A94405" stroke="#F4FBFF" strokeWidth="1.5" />
-      <path d="M160 101 L160 112" stroke="#A94405" strokeWidth="2" strokeLinecap="round" />
-      {/* Nhãn 3 ngăn đặt DƯỚI balo cho hết chồng chữ */}
-      {blueprint.skillGroups.map((group) => {
-        const cx = groupCenters[group.id] ?? 160;
-        const isActive = group.id === activeGroupId;
-        return (
-          <g key={group.id}>
-            <line x1={cx} y1="246" x2={cx} y2="258" stroke={pocketFor(group.id)} strokeWidth="1.6" />
-            <text
-              x={cx}
-              y="274"
-              textAnchor="middle"
-              fontSize="10.5"
-              fontWeight={isActive ? 600 : 400}
-              fill={labelColorFor(group.id)}
-              style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.05em" }}
+      <div className="relative overflow-hidden rounded-[26px] border border-hairline bg-[#F4EBDD]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={withBasePath("/media/backpack.webp")}
+          alt=""
+          aria-hidden="true"
+          className="block h-auto w-full"
+          loading="lazy"
+        />
+        {POCKETS.map((pocket) => {
+          const isActive = pocket.id === activeGroupId;
+          const color = GROUP_COLORS[pocket.id] ?? "#C85A0A";
+          return (
+            <span
+              key={pocket.id}
+              aria-hidden="true"
+              className="absolute rounded-[14px] transition-all duration-300"
+              style={{
+                left: `${pocket.left}%`,
+                top: "52.5%",
+                width: `${pocket.width}%`,
+                height: "36.5%",
+                border: `2px solid ${isActive ? color : "transparent"}`,
+                backgroundColor: isActive ? `${color}1F` : "transparent",
+                boxShadow: isActive ? `0 0 0 4px ${color}22` : "none",
+              }}
+            />
+          );
+        })}
+      </div>
+      {/* Nhãn 3 ngăn đặt dưới ảnh balo, căn theo tâm từng ngăn */}
+      <div className="relative mt-2 h-4">
+        {POCKETS.map((pocket) => {
+          const group = blueprint.skillGroups.find((g) => g.id === pocket.id);
+          if (!group) return null;
+          const isActive = group.id === activeGroupId;
+          return (
+            <span
+              key={group.id}
+              className="absolute top-0 -translate-x-1/2 whitespace-nowrap font-mono text-[10.5px] uppercase tracking-[0.05em] transition-colors"
+              style={{
+                left: `${pocket.left + pocket.width / 2}%`,
+                color: isActive ? (LABEL_COLORS[group.id] ?? "#8C3704") : "#446B87",
+                fontWeight: isActive ? 600 : 400,
+              }}
             >
-              {group.shortTitle.toUpperCase()}
-            </text>
-          </g>
-        );
-      })}
+              {group.shortTitle}
+            </span>
+          );
+        })}
+      </div>
       {/* Thanh % sẵn sàng */}
-      <rect x="70" y="288" width="180" height="8" rx="4" fill="#C8E3F5" />
-      <rect x="70" y="288" width={Math.max(0, Math.min(180, (180 * percent) / 100))} height="8" rx="4" fill="#A94405" />
-    </svg>
+      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#C8E3F5]">
+        <div
+          className="h-full rounded-full bg-[#A94405] transition-[width] duration-500"
+          style={{ width: `${Math.max(0, Math.min(100, percent))}%` }}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -340,9 +326,9 @@ export function Section04SkillsBackpack() {
               <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
                 Ghi vào sổ tay · Ưu tiên rèn trước
               </p>
-              <h3 className="mt-2 font-display text-xl font-medium leading-snug text-ink">
+              <h2 className="mt-2 font-display text-xl font-medium leading-snug text-ink">
                 Hai kỹ năng đầu tiên nên mang theo luyện tập
-              </h3>
+              </h2>
               <ol className="mt-4 grid gap-3 sm:grid-cols-2">
                 {priorities.map((priority, index) => (
                   <li key={priority.skillId} className="rounded-2xl border border-hairline bg-paper p-4">

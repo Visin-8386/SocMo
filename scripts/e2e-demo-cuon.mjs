@@ -676,9 +676,9 @@ async function main() {
     );
     check(
       "E6 Bản đọc: nền giấy, topbar sticky nền đặc, mục lục 6 cảnh, skip link tới nội dung, không nút Xem lại, outro không lặp CTA",
-      e6a.bodyBg === "rgb(250, 247, 242)" &&
+      e6a.bodyBg === "rgb(223, 242, 255)" &&
         e6a.topbarPos === "sticky" &&
-        e6a.topbarBg === "rgb(250, 247, 242)" &&
+        e6a.topbarBg === "rgb(223, 242, 255)" &&
         e6a.topbarTop <= 1 &&
         e6a.tocDisplay !== "none" &&
         e6a.tocLinks.join(",") === "#canh-01,#canh-02,#canh-03,#canh-04,#canh-05,#canh-06" &&

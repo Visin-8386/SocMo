@@ -92,7 +92,11 @@ async function main() {
     await page.goto(journeyUrl, { waitUntil: "networkidle", timeout: 60000 });
     await page.waitForTimeout(1500);
     check("Trang tải, tiêu đề đúng", /Việt Nên Ước Mơ|Viết nên ước mơ/i.test(await page.title()));
-    check("Hero H1 + 2 CTA hiện", await page.getByRole("link", { name: "Bắt đầu hành trình" }).isVisible() && await page.getByRole("link", { name: /Xem bản đồ 5 chặng/ }).isVisible());
+    check(
+      "Hero H1 + CTA bắt đầu hiện",
+      (await page.getByRole("heading", { level: 1, name: /Hành trình trở thành.*ĐẦU BẾP/i }).isVisible()) &&
+        (await page.getByRole("link", { name: "Bắt đầu ngay" }).isVisible()),
+    );
     // Bản đồ 5 chặng ở trang chủ: đủ 5 thẻ link tới 5 trang riêng
     const mapCards = await page.locator("#ban-do a[href^='/muc-']").count();
     check("Trang chủ có bản đồ đủ 5 thẻ chặng liên kết", mapCards >= 5, `${mapCards} link (5 thẻ + nút đi tiếp)`);

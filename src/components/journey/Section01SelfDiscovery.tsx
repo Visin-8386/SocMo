@@ -178,13 +178,13 @@ export function Section01SelfDiscovery() {
                     transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                     className={pendingIndex !== null ? "pointer-events-none" : undefined}
                   >
-                    <h3
+                    <h2
                       ref={questionTitleRef}
                       tabIndex={-1}
                       className="mt-6 font-display text-[clamp(1.35rem,3.4vw,1.9rem)] font-medium leading-[1.25] text-ink focus:outline-none"
                     >
                       {question.question}
-                    </h3>
+                    </h2>
                     {question.context ? (
                       <p className="mt-2 text-sm leading-relaxed text-ink-muted">{question.context}</p>
                     ) : null}
@@ -259,9 +259,9 @@ export function Section01SelfDiscovery() {
                   <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
                     Hình mẫu của bạn
                   </p>
-                  <h3 className="mt-2 font-display text-3xl font-medium leading-tight text-ink">
+                  <h2 className="mt-2 font-display text-3xl font-medium leading-tight text-ink">
                     {archetype.title}
-                  </h3>
+                  </h2>
                   <p className="mt-1 font-display text-[17px] italic leading-snug text-accent">{archetype.tagline}</p>
                   <p className="mt-4 max-w-[62ch] text-[15px] leading-[1.65] text-ink-muted">
                     {archetype.description}
@@ -307,7 +307,7 @@ export function Section01SelfDiscovery() {
                   <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
                     Radar 5 tố chất
                   </p>
-                  <h3 className="mt-2 font-display text-2xl font-medium text-ink">Bản đồ sức mạnh của bạn</h3>
+                  <h2 className="mt-2 font-display text-2xl font-medium text-ink">Bản đồ sức mạnh của bạn</h2>
                   <div className="mt-4">
                     <RadarChartSvg traits={blueprint.traits} scores={radarScores} />
                   </div>
@@ -336,9 +336,9 @@ export function Section01SelfDiscovery() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-[62ch]">
               <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">1.2 / Điểm mạnh hiện có</p>
-              <h3 className="mt-3 font-display text-[clamp(1.5rem,4vw,2.3rem)] font-medium leading-[1.15] text-ink">
+              <h2 className="mt-3 font-display text-[clamp(1.5rem,4vw,2.3rem)] font-medium leading-[1.15] text-ink">
                 Những gì bạn đã có sẵn
-              </h3>
+              </h2>
               <p className="mt-2 text-[15px] leading-[1.65] text-ink-muted">
                 Chọn ít nhất 3 điểm mạnh có thật ở bạn. Chưa có nhiều cũng không sao, cứ chọn đúng những gì mình từng làm được.
               </p>

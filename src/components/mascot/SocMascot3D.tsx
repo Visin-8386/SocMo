@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { useMediaFlags } from "@/hooks/useMediaFlags";
+import { MascotSocMo } from "@/components/ui/MascotSocMo";
 
 export type SocMascotState =
   | "idle"
@@ -48,7 +50,58 @@ type SocMascotElement = HTMLElement & MascotApi;
  * tôn trọng prefers-reduced-motion, nắm kéo để di chuyển + Shift/đ chuột phải để xoay
  * + chạm để chơi (next()) + nhấp đúp để về vị trí gốc (tuỳ chọn).
  */
-export function SocMascot3D({
+export function SocMascot3D(props: SocMascot3DProps) {
+  const {
+    size = 340,
+    className,
+    autoWave = false,
+    initialState = "idle",
+    onStateChange,
+    label = "Sóc Dẻ 3D — nắm kéo để đặt sóc, Shift + kéo để xoay, nhấp để chơi cùng Sóc",
+    apiRef,
+    decorative = false,
+  } = props;
+  const flags = useMediaFlags();
+  // Màn hẹp / cảm ứng / giảm chuyển động: không tải engine Three.js — hiện Sóc Mơ SVG tĩnh.
+  const useStatic = flags.narrow || flags.coarsePointer || flags.reducedMotion;
+
+  if (!flags.mounted || useStatic) {
+    return (
+      <div
+        className={className}
+        aria-label={decorative ? undefined : label}
+        aria-hidden={decorative ? true : undefined}
+        role={decorative ? undefined : "img"}
+        style={{
+          width: `${size}px`,
+          maxWidth: "100%",
+          aspectRatio: "1",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "#8a4510",
+        }}
+      >
+        <MascotSocMo variant="chef" size={size} title="" className="h-full w-full" />
+      </div>
+    );
+  }
+
+  return (
+    <SocMascot3DEngine
+      size={size}
+      className={className}
+      autoWave={autoWave}
+      initialState={initialState}
+      onStateChange={onStateChange}
+      label={label}
+      apiRef={apiRef}
+      decorative={decorative}
+    />
+  );
+}
+
+function SocMascot3DEngine({
   size = 340,
   className,
   autoWave = false,

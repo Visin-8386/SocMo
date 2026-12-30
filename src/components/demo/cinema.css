@@ -1,10 +1,13 @@
 /*
- * CSS riêng cho trang demo /demo-cuon (tiền tố .cinema-*, không đụng globals.css).
+ * CSS riêng cho trải nghiệm cuộn phim (trang chủ "/" và trang demo "/demo-cuon",
+ * tiền tố .cinema-*, không đụng globals.css).
  *
  * Mặc định (data-mode="article") là BÀI VIẾT TĨNH đầy đủ — cũng là giao diện khi
  * không có JS / reduced-motion / Save-Data — dùng nền giấy + mực như các trang nội dung
  * của site. Khi JS nâng cấp thành data-mode="cinema", DOM chỉ còn khung phim toàn màn
  * hình cuộn theo tay (không chữ truyện, không thẻ kết) + topbar tối giản + thanh tua.
+ * Riêng trang chủ có thêm thẻ mở đầu/kết thúc dạng overlay (.cinema-home-*) với CTA
+ * dẫn sang bản đồ 5 chặng /hanh-trinh; trang /demo-cuon giữ nguyên không có overlay.
  */
 
 /* Nền trang theo chế độ: giấy cho bản đọc, tối cho rạp phim (kể cả rãnh thanh cuộn). */
@@ -52,9 +55,10 @@ html:has(.cinema-page[data-mode="cinema"]) {
   --cinema-bg: #dff2ff;
   --cinema-ink: #143c5e;
   --cinema-muted: #446b87;
-  --cinema-faint: #6e95b0;
-  --cinema-accent: #c85a0a;
-  --cinema-accent-deep: #a34706;
+  /* Đủ tương phản ≥ 4.5:1 trên nền #dff2ff cho nhãn/kicker/meta nhỏ. */
+  --cinema-faint: #3a6280;
+  --cinema-accent: #a34706;
+  --cinema-accent-deep: #8c3704;
   --cinema-hairline: rgba(20, 92, 142, 0.16);
 }
 
@@ -195,11 +199,8 @@ html:has(.cinema-page[data-mode="cinema"]) {
     margin-left: 0;
   }
 }
-/* Màn hẹp: nút về chỉ còn mũi tên. */
+/* Màn hẹp: vẫn giữ nhãn ngắn "Hành trình"/"Về trang chủ" để người dùng biết nút đi đâu. */
 @media (max-width: 520px) {
-  .cinema-back-text {
-    display: none;
-  }
   .cinema-back {
     padding: 0 12px;
   }
@@ -315,7 +316,7 @@ html:has(.cinema-page[data-mode="cinema"]) {
   flex: 0 0 auto;
 }
 
-/* Nút chỉ xuất hiện ở bản đọc — bảng màu giấy (không còn biến thể tối cho cinema). */
+/* Nút bản đọc — bảng màu giấy; overlay trang chủ (.cinema-home-*) tự đổi sang tông tối. */
 .cinema-btn-primary {
   background: #1c1917;
   color: #f4fbff;
@@ -453,7 +454,8 @@ html:has(.cinema-page[data-mode="cinema"]) {
 
 /* --------------------------------------------------- Chế độ CHIẾU PHIM
    Chỉ có phim toàn màn hình + topbar tối giản + gợi ý cuộn + thanh tua.
-   Mọi chữ truyện / thẻ kết / phần sau đều không được render ở chế độ này. */
+   Mọi chữ truyện / thẻ kết / phần sau đều không được render ở chế độ này;
+   riêng trang chủ có overlay .cinema-home-intro (đầu phim) và .cinema-home-end (cuối phim). */
 .cinema[data-mode="cinema"] {
   height: calc(var(--runway-desktop, 680) * 1svh);
 }
@@ -565,6 +567,95 @@ html:has(.cinema-page[data-mode="cinema"]) {
   to {
     transform: translateY(3px);
     opacity: 1;
+  }
+}
+
+/* Thẻ overlay chỉ dành cho trang chủ ở chế độ chiếu phim. */
+.cinema-home-intro,
+.cinema-home-end {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(600px, calc(100% - clamp(24px, 8vw, 120px)));
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid rgba(244, 251, 255, 0.22);
+  border-radius: 26px;
+  background: rgba(14, 11, 10, 0.62);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  color: var(--cinema-ink);
+}
+.cinema-home-end {
+  background: rgba(14, 11, 10, 0.84);
+}
+.cinema-home-kicker {
+  margin: 0;
+  font-family: var(--cinema-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffd08a;
+}
+.cinema-home-title {
+  margin: 10px 0 0;
+  font-family: var(--cinema-serif);
+  font-weight: 500;
+  font-size: clamp(2rem, 5.6vw, 3.4rem);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  color: #fff8ec;
+}
+.cinema-home-lede {
+  margin: 14px auto 0;
+  max-width: 46ch;
+  font-size: clamp(0.95rem, 1.6vw, 1.05rem);
+  line-height: 1.6;
+  color: #e6f1fb;
+}
+.cinema-home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+.cinema-home-intro .cinema-btn-primary,
+.cinema-home-end .cinema-btn-primary {
+  border-color: #ffffff;
+  background: linear-gradient(180deg, #ffc94f 0%, #ffa82b 55%, #f58a1f 100%);
+  color: #2a1403;
+  box-shadow: 0 4px 0 #c25d06;
+}
+.cinema-home-intro .cinema-btn-primary:hover,
+.cinema-home-end .cinema-btn-primary:hover {
+  background: linear-gradient(180deg, #ffd469 0%, #ffb545 55%, #ff962b 100%);
+}
+.cinema-home-ghost {
+  border-color: rgba(244, 251, 255, 0.5);
+  background: rgba(14, 11, 10, 0.35);
+  color: #fff8ec;
+}
+.cinema-home-ghost:hover {
+  border-color: #ffffff;
+  background: rgba(244, 251, 255, 0.14);
+  color: #ffffff;
+}
+
+@media (max-width: 520px) {
+  .cinema-home-intro,
+  .cinema-home-end {
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+  .cinema-home-actions .cinema-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 18px;
   }
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChefHat, Gamepad2, Star, Sparkles, ArrowRight, Clock3, MonitorSmartphone, Layers } from "lucide-react";
+import { ChefHat, Gamepad2, Star, Sparkles, ArrowRight, Clock3, MonitorSmartphone, Layers, MapPin, Lightbulb } from "lucide-react";
 import Link from "next/link";
 import { Island } from "./Island";
 import { Island3D } from "./Island3D";
@@ -13,7 +13,7 @@ interface SkyHeroProps {
   completedCount: number;
 }
 
-/** Hero "Chef Journey" + 3 thẻ tính năng theo phong cách đảo nổi. */
+/** Hero "Viết nên ước mơ" + 3 thẻ tính năng theo phong cách đảo nổi. */
 export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
   return (
     <section className="sky-world" aria-label="Trang mở đầu hành trình đầu bếp">
@@ -23,15 +23,15 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
         <div className="sky-hero-grid">
           {/* Cột trái: logo, tiêu đề, bảng gỗ, CTA */}
           <div>
-            <div className="sky-logo-lockup" aria-label="Chef Journey — Hành trình đầu bếp">
+            <div className="sky-logo-lockup">
               <svg className="sky-logo-hat" viewBox="0 0 64 64" aria-hidden="true">
-                <path d="M15 34 C6 34 4 22 12 18 C12 8 26 4 32 12 C40 4 54 8 52 18 C60 22 58 34 49 34 Z" fill="#ffffff" stroke="#8b4513" strokeWidth="3" />
-                <rect x="16" y="33" width="32" height="14" rx="5" fill="#fff3df" stroke="#8b4513" strokeWidth="3" />
-                <path d="M24 40 L40 40" stroke="#e4750b" strokeWidth="2.5" strokeLinecap="round" />
+                <path d="M15 34 C6 34 4 22 12 18 C12 8 26 4 32 12 C40 4 54 8 52 18 C60 22 58 34 49 34 Z" fill="#ffffff" stroke="#7a3a06" strokeWidth="3" />
+                <rect x="16" y="33" width="32" height="14" rx="5" fill="#fff3df" stroke="#7a3a06" strokeWidth="3" />
+                <path d="M24 40 L40 40" stroke="#c85a0a" strokeWidth="2.5" strokeLinecap="round" />
               </svg>
               <span className="sky-logo-word">
-                Chef
-                <span>Journey</span>
+                Viết nên
+                <span>ước mơ</span>
               </span>
             </div>
 
@@ -48,7 +48,7 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
 
             <div className="sky-wood-banner">
               <span className="sky-wood-strong">Khám phá · Trải nghiệm · Định hướng</span>
-              <span className="sky-wood-sub">Cùng Sóc Mơ chinh phục ước mơ của bạn! ❤️</span>
+              <span className="sky-wood-sub">Cùng Sóc Mơ chinh phục ước mơ của bạn</span>
             </div>
 
             <div>
@@ -117,7 +117,7 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
         {/* 3 thẻ tính năng dưới hero */}
         <div className="sky-features">
           <Link href="/muc-02-kham-pha" className="sky-card" onClick={() => sound.paperRustle()}>
-            <span className="sky-card-ribbon"><span aria-hidden="true">📍</span> Khám phá thế giới nghề bếp</span>
+            <span className="sky-card-ribbon"><MapPin size={16} aria-hidden="true" /> Khám phá thế giới nghề bếp</span>
             <div className="sky-card-art">
               <WorldOfKitchensArt />
             </div>
@@ -128,7 +128,7 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
           </Link>
 
           <Link href="/muc-02-kham-pha#thepass" className="sky-card" onClick={() => sound.paperRustle()}>
-            <span className="sky-card-ribbon"><span aria-hidden="true">🎮</span> Thử thách làm đầu bếp</span>
+            <span className="sky-card-ribbon"><Gamepad2 size={16} aria-hidden="true" /> Thử thách làm đầu bếp</span>
             <div className="sky-card-art">
               <CuttingBoardArt />
             </div>
@@ -139,7 +139,7 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
           </Link>
 
           <Link href="/muc-01-hieu-minh" className="sky-card" onClick={() => sound.paperRustle()}>
-            <span className="sky-card-ribbon"><span aria-hidden="true">💡</span> Khám phá tương lai</span>
+            <span className="sky-card-ribbon"><Lightbulb size={16} aria-hidden="true" /> Khám phá tương lai</span>
             <div className="sky-card-art">
               <FutureBubbleArt />
             </div>

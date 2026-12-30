@@ -27,11 +27,13 @@ function shortName(kicker: string, fallback: string): string {
 }
 
 /**
- * Trang demo "cuộn để bay qua căn bếp".
+ * Trải nghiệm "cuộn để bay qua căn bếp" — dùng cho trang chủ (`home`) và `/demo-cuon`.
  * SSR luôn ra chế độ đọc tĩnh (article) đầy đủ nội dung + CTA; sau khi hydrate,
  * engine nâng cấp thành rạp phim TOÀN MÀN HÌNH: chỉ còn khung phim cuộn kín
  * viewport + thanh tua mảnh + nút quay lại / chuyển bản đọc. Mọi chữ truyện
  * (tiêu đề, lời dẫn, 6 cảnh, thẻ kết, phần sau) chỉ tồn tại ở bản đọc.
+ * Riêng trang chủ có thêm overlay mở đầu/kết thúc (class `cinema-home-*`) dẫn sang
+ * bản đồ 5 chặng `/hanh-trinh`; `/demo-cuon` không render overlay này.
  */
 export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -53,6 +55,26 @@ export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
 
   const { mode, tier, activeIdx, atEnd, toggleMode, goToBeat, goToEnd } = useCinemaEngine(els);
   const isCinema = mode === "cinema";
+  const [nearTop, setNearTop] = useState(true);
+
+  // Trang chủ ở chế độ chiếu phim: thẻ mở đầu chỉ hiện khi còn ở đầu phim.
+  useEffect(() => {
+    if (!home || !isCinema) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      setNearTop(window.scrollY < 80);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    raf = requestAnimationFrame(update);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [home, isCinema]);
 
   // Thông báo cho trình đọc màn hình trong rạp phim: chỉ đổi khi đổi cảnh / tới cuối phim,
   // gộp nhịp (debounce) để cuộn nhanh qua nhiều cảnh không đọc dồn.
@@ -89,8 +111,16 @@ export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
     toggleMode();
   };
 
+  const topLabel = home ? "Viết nên ước mơ · Hành trình đầu bếp" : CINEMA_TOP_LABEL;
+  const endCtas = home
+    ? [
+        { href: "/hanh-trinh", label: "Mở bản đồ 5 chặng", variant: "primary" as const },
+        { href: "/muc-02-kham-pha", label: "Khám phá nghề Đầu bếp", variant: "ghost" as const },
+      ]
+    : CINEMA_END.cta;
+
   return (
-    <main className="cinema-page" data-mode={mode} style={rootStyle}>
+    <main id="main-content" className="cinema-page" data-mode={mode} style={rootStyle}>
       {!isCinema ? (
         <a className="cinema-skip" href="#cinema-beats">
           Bỏ qua phần mở đầu, đọc nội dung
@@ -106,7 +136,7 @@ export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
           <span aria-hidden="true">←</span>
           <span className="cinema-back-text">{home ? "Hành trình" : "Về trang chủ"}</span>
         </Link>
-        {!isCinema ? <p className="cinema-topbar-label">{CINEMA_TOP_LABEL}</p> : null}
+        {!isCinema ? <p className="cinema-topbar-label">{topLabel}</p> : null}
         <div className="cinema-topbar-right">
           <button
             type="button"
@@ -123,11 +153,30 @@ export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
       </header>
 
       {!isCinema ? (
-        <header className="cinema-intro">
-          <p className="cinema-kicker">{CINEMA_INTRO.kicker}</p>
-          <h1 className="cinema-h1">{CINEMA_INTRO.title}</h1>
-          <p className="cinema-lede">{CINEMA_INTRO.lede}</p>
-          <p className="cinema-meta">{CINEMA_INTRO.meta}</p>
+        <header className={`cinema-intro${home ? " cinema-intro-home" : ""}`}>
+          <p className="cinema-kicker">{home ? "Hướng nghiệp · Học sinh lớp 9" : CINEMA_INTRO.kicker}</p>
+          <h1 className="cinema-h1">
+            {home ? "Viết nên ước mơ — Hành trình trở thành đầu bếp" : CINEMA_INTRO.title}
+          </h1>
+          <p className="cinema-lede">
+            {home
+              ? "Một chuyến đi qua căn bếp thật rồi bước vào 5 chặng khám phá nghề đầu bếp: hiểu mình, tìm hiểu nghề, vẽ bản đồ tương lai, trang bị hành trang và bắt tay hành động."
+              : CINEMA_INTRO.lede}
+          </p>
+          <p className="cinema-meta">
+            {home ? "6 cảnh phim cuộn · 5 chặng hành trình · không thu thập dữ liệu" : CINEMA_INTRO.meta}
+          </p>
+          {home ? (
+            <div className="cinema-cta-row">
+              <Link href="/hanh-trinh" className="cinema-btn cinema-btn-primary">
+                Bắt đầu hành trình
+                <ArrowRight aria-hidden="true" className="cinema-btn-icon" />
+              </Link>
+              <a href="#cinema-beats" className="cinema-btn cinema-btn-ghost">
+                Đọc 6 cảnh trong bếp
+              </a>
+            </div>
+          ) : null}
         </header>
       ) : null}
 
@@ -187,6 +236,52 @@ export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
             <span className="cinema-hint-coarse">{CINEMA_HINT.coarse}</span>
           </div>
 
+          {home && isCinema && !(nearTop && !atEnd) ? (
+            <h1 className="cinema-sr">Viết nên ước mơ — Hành trình trở thành đầu bếp</h1>
+          ) : null}
+
+          {home && isCinema && nearTop && !atEnd ? (
+            <div className="cinema-home-intro">
+              <p className="cinema-home-kicker">Hướng nghiệp · Học sinh lớp 9</p>
+              <h1 className="cinema-home-title">Viết nên ước mơ</h1>
+              <p className="cinema-home-lede">
+                Hành trình trở thành đầu bếp — một chuyến đi qua căn bếp thật và 5 chặng khám phá
+                nghề nghiệp, từ hiểu mình đến bắt tay hành động.
+              </p>
+              <div className="cinema-home-actions">
+                <Link href="/hanh-trinh" className="cinema-btn cinema-btn-primary">
+                  Bắt đầu hành trình
+                  <ArrowRight aria-hidden="true" className="cinema-btn-icon" />
+                </Link>
+                <button type="button" className="cinema-btn cinema-home-ghost" onClick={handleToggleMode}>
+                  Bản đọc
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {home && isCinema && atEnd ? (
+            <div className="cinema-home-end" role="region" aria-labelledby="cinema-home-end-title">
+              <p className="cinema-home-kicker">Hết chuyến đi qua căn bếp</p>
+              <h2 id="cinema-home-end-title" className="cinema-home-title">
+                Bạn muốn thử sức nghề đầu bếp?
+              </h2>
+              <p className="cinema-home-lede">
+                Bản đồ 5 chặng giúp bạn hiểu mình, tìm hiểu nghề, vẽ lộ trình học tập, chuẩn bị
+                hành trang và lên kế hoạch hành động đầu tiên.
+              </p>
+              <div className="cinema-home-actions">
+                <Link href="/hanh-trinh" className="cinema-btn cinema-btn-primary">
+                  Mở bản đồ hành trình
+                  <ArrowRight aria-hidden="true" className="cinema-btn-icon" />
+                </Link>
+                <button type="button" className="cinema-btn cinema-home-ghost" onClick={handleToggleMode}>
+                  Bản đọc
+                </button>
+              </div>
+            </div>
+          ) : null}
+
           {!isCinema ? (
             <ol id="cinema-beats" className="cinema-beats">
               {CINEMA_BEATS.map((beat) => (
@@ -221,15 +316,12 @@ export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
               </h2>
               <p className="cinema-body">{CINEMA_END.body}</p>
               <div className="cinema-cta-row">
-                {CINEMA_END.cta.map((cta) => {
-                  const target = home && cta.href === "/" ? { ...cta, href: "/hanh-trinh", label: "Bản đồ hành trình" } : cta;
-                  return (
-                    <Link key={cta.href} href={target.href} className={`cinema-btn cinema-btn-${target.variant}`}>
-                      {target.label}
-                      {target.variant === "primary" ? <ArrowRight aria-hidden="true" className="cinema-btn-icon" /> : null}
-                    </Link>
-                  );
-                })}
+                {endCtas.map((target) => (
+                  <Link key={target.href} href={target.href} className={`cinema-btn cinema-btn-${target.variant}`}>
+                    {target.label}
+                    {target.variant === "primary" ? <ArrowRight aria-hidden="true" className="cinema-btn-icon" /> : null}
+                  </Link>
+                ))}
               </div>
             </div>
           ) : null}

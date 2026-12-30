@@ -27,10 +27,11 @@ Các em sẽ đi qua **5 chặng**, mỗi chặng là một trang riêng:
 
 ## 2. Trang chủ và cách di chuyển
 
-Khi mở website, học sinh thấy trang chủ gồm:
+Khi mở website, học sinh thấy trang chủ là trải nghiệm **cuộn phim "Một chuyến đi qua căn bếp"**:
 
-- **Phần mở đầu** với tên hành trình, lời giới thiệu ngắn và hai nút: **Bắt đầu hành trình** và **Xem bản đồ 5 chặng**.
-- **Bản đồ hành trình**: 5 thẻ tương ứng 5 chặng, thẻ nào làm xong sẽ hiện nhãn "Đã xong". Cuối trang có khối "Chặng tiếp theo" để đi tiếp cho nhanh.
+- **Mở đầu**: tên "Viết nên ước mơ", lời giới thiệu ngắn, nút **Bắt đầu hành trình** (mở bản đồ 5 chặng) và nút **Bản đọc** (chuyển sang bài đọc tĩnh).
+- **6 cảnh phim** cuộn theo tay; cuộn hết phim có thẻ kết thúc dẫn sang bản đồ hành trình.
+- **Bản đồ hành trình** nằm ở trang riêng `/hanh-trinh`: phần mở đầu giới thiệu hành trình (nút **Bắt đầu ngay**) và 5 thẻ tương ứng 5 chặng, thẻ nào làm xong sẽ hiện nhãn "Đã xong". Cuối trang có khối "Chặng tiếp theo" để đi tiếp cho nhanh.
 
 Trong suốt hành trình, trên đầu trang luôn có:
 
@@ -136,6 +137,7 @@ Nếu chặng nào chưa làm, hồ sơ vẫn tạo được và sẽ ghi rõ "C
 - **Không có bản sao dữ liệu trên mạng**: nếu học sinh xóa lịch sử trình duyệt, đổi máy hoặc dùng chế độ ẩn danh thì kết quả sẽ không còn. Hãy nhắc các em tải ảnh hoặc in Hồ sơ ước mơ trước khi rời máy nếu muốn giữ lại.
 - **Hiện tại website mới có Chủ đề 01 — nghề Đầu bếp.** Các nghề khác (Chủ đề 02, 03…) đang được biên soạn với cùng cách làm và sẽ ra mắt sau.
 - **Hồ sơ ước mơ không phải là "bản án" nghề nghiệp**: mục đích của website là giúp học sinh hiểu mình, hiểu nghề và biết những bước tiếp theo, chứ không phải chọn nghề một lần cho cả đời.
+- **Bản quyền hình ảnh/video**: chuỗi ảnh cuộn phim và một số tư liệu nguồn cần xác nhận giấy phép trước khi phát hành công khai — xem `GHI-CHU-TAI-NGUYEN-VA-BAN-QUYEN.md`.
 
 ---
 
