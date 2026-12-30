@@ -3,22 +3,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookOpen, Maximize2, X } from "lucide-react";
 import { withBasePath } from "@/lib/base-path";
+import { ComicBook } from "./ComicBook";
 
-const COMIC_URL = withBasePath("/truyen-tranh/hop-mau-bien-mat.html");
-const COMIC_TITLE = "Hộp mẫu biến mất — truyện tranh lật trang";
+const COMIC_PAGE_URL = withBasePath("/truyen-tranh");
 
 /**
- * Nhúng truyện tranh lật trang (public/truyen-tranh/hop-mau-bien-mat.html) cùng origin.
+ * Khung truyện tranh 3D “Hộp mẫu biến mất” nhúng trong trang hành trình.
  * - Trong trang: khung vừa màn hình, tự co theo bề rộng cột nội dung.
- * - "Mở toàn màn hình": phủ kín viewport để lật trang thoải mái trên điện thoại / máy chiếu.
- *   Thoát bằng nút Đóng, phím Esc (trong iframe gửi postMessage 'comic:escape'), hoặc Esc ở trang chính.
- *   Focus được giữ trong hộp thoại, nền phía sau bị inert và được trả lại nút mở khi đóng.
- * - Truyện tự lật bằng chạm, kéo ngang, phím mũi tên hoặc nút Trước/Tiếp.
+ * - “Mở toàn màn hình”: phủ kín viewport để lật trang thoải mái trên điện thoại / máy chiếu.
+ *   Thoát bằng nút Đóng hoặc phím Esc. Focus được giữ trong hộp thoại, nền phía sau bị
+ *   inert và được trả lại nút mở khi đóng.
+ * - Nút “Mở tab mới” dẫn tới trang riêng /truyen-tranh (cùng engine, phủ kín viewport).
  */
 export function FlipbookComic() {
   const [fullscreen, setFullscreen] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -26,11 +24,41 @@ export function FlipbookComic() {
   const wasFullscreenRef = useRef(false);
   const skipRestoreFocusRef = useRef(false);
   const pendingGotoPassRef = useRef(false);
+  /** Focus trước khi mở toàn màn hình để trả lại nếu nút mở không còn. */
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const setFullscreenState = useCallback((on: boolean) => {
     if (fullscreenRef.current === on) return;
     fullscreenRef.current = on;
     setFullscreen(on);
+  }, []);
+
+  const openFullscreen = useCallback(() => {
+    // Mở lại bình thường thì huỷ mọi yêu cầu điều hướng còn sót từ lần đóng trước.
+    pendingGotoPassRef.current = false;
+    skipRestoreFocusRef.current = false;
+    setFullscreenState(true);
+  }, [setFullscreenState]);
+
+  const goToThePass = useCallback(() => {
+    const target = document.getElementById("thepass");
+    if (!target) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    if (target.hasAttribute("tabindex")) {
+      target.focus({ preventScroll: true });
+      return;
+    }
+    // Chỉ đặt tabindex=-1 tạm thời để nhận focus, gỡ ngay khi rời focus để không để lại
+    // một điểm dừng tab không mong muốn trên #thepass.
+    target.setAttribute("tabindex", "-1");
+    const cleanup = () => target.removeAttribute("tabindex");
+    target.addEventListener("blur", cleanup, { once: true });
+    target.focus({ preventScroll: true });
+    if (document.activeElement !== target) {
+      target.removeEventListener("blur", cleanup);
+      cleanup();
+    }
   }, []);
 
   // Khóa cuộn trang chính khi truyện đang phủ toàn màn hình; Esc để thoát.
@@ -51,6 +79,7 @@ export function FlipbookComic() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      event.preventDefault();
       setFullscreenState(false);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -67,7 +96,9 @@ export function FlipbookComic() {
   // đưa focus vào nút Đóng khi mở và trả focus về nút mở khi đóng.
   useEffect(() => {
     if (!fullscreen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const shell = shellRef.current;
+    if (!shell) return;
     const siblings: Array<{ el: HTMLElement; hadInert: boolean; ariaHidden: string | null }> = [];
     let top: HTMLElement | null = shell;
     while (top?.parentElement && top.parentElement !== document.body) {
@@ -77,7 +108,7 @@ export function FlipbookComic() {
     // (fixed z-40) và thanh điều hướng vẫn nổi lên trên. Nâng tạm các tổ tiên có
     // định vị/z-index lên trên cùng khi mở toàn màn hình, trả lại nguyên trạng khi đóng.
     const raised: Array<{ el: HTMLElement; prevZ: string }> = [];
-    for (let node = shell?.parentElement; node; node = node.parentElement) {
+    for (let node = shell.parentElement; node; node = node.parentElement) {
       const cs = getComputedStyle(node);
       if (cs.position !== "static" || cs.zIndex !== "auto") {
         raised.push({ el: node, prevZ: node.style.zIndex });
@@ -101,48 +132,43 @@ export function FlipbookComic() {
     const focusClose = () => closeRef.current?.focus();
     const raf = requestAnimationFrame(focusClose);
 
+    const focusableInShell = (): HTMLElement[] => {
+      const nodes = shell.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"]), video[controls], audio[controls]',
+      );
+      return Array.from(nodes).filter((el) => {
+        if (el.hasAttribute("inert") || el.getAttribute("aria-hidden") === "true") return false;
+        if (el.closest(".is-hidden")) return false;
+        // Bản chữ sr-only (1×1 px) không phải điểm dừng focus nhìn thấy được.
+        if (el.closest(".sr-only")) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      });
+    };
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
-      const shellEl = shellRef.current;
-      const close = closeRef.current;
-      const iframe = iframeRef.current;
-      if (!shellEl || !close || !iframe) return;
-      const active = document.activeElement;
-      if (active === close) {
+      const items = focusableInShell();
+      if (items.length === 0) {
         event.preventDefault();
-        // Vào thẳng control đang dùng được của trang hiện tại (CTA/Mở truyện, nút điều hướng)
-        // thay vì dừng ở BODY của iframe.
-        try {
-          const doc = iframe.contentDocument;
-          const pageControl = doc
-            ?.querySelector<HTMLElement>(".pg.on")
-            ?.querySelector<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])');
-          const navControl = doc?.querySelector<HTMLElement>("#prev:not([disabled]), #next:not([disabled])");
-          const target = pageControl ?? navControl;
-          if (target) {
-            target.focus();
-            return;
-          }
-        } catch {
-          // Khác origin hoặc iframe chưa sẵn sàng: rơi xuống focus chính iframe.
-        }
-        iframe.focus();
-        try {
-          iframe.contentWindow?.focus();
-        } catch {
-          // Bỏ qua nếu trình duyệt không cho focus vào contentWindow.
-        }
+        closeRef.current?.focus();
         return;
       }
-      if (active && active !== iframe && !shellEl.contains(active)) {
+      const active = document.activeElement as HTMLElement | null;
+      const idx = active ? items.indexOf(active) : -1;
+      if (event.shiftKey) {
+        if (idx <= 0) {
+          event.preventDefault();
+          items[items.length - 1]?.focus();
+        }
+      } else if (idx === -1 || idx === items.length - 1) {
         event.preventDefault();
-        close.focus();
+        items[0]?.focus();
       }
     };
     const onFocusIn = (event: FocusEvent) => {
-      const shellEl = shellRef.current;
       const target = event.target as Node | null;
-      if (shellEl && target && !shellEl.contains(target)) closeRef.current?.focus();
+      if (shell && target && !shell.contains(target)) closeRef.current?.focus();
     };
 
     document.addEventListener("keydown", onKeyDown, true);
@@ -160,7 +186,7 @@ export function FlipbookComic() {
     };
   }, [fullscreen]);
 
-  // Trả focus về nút mở sau khi đóng toàn màn hình (nút chỉ được mount lại khi đã thoát).
+  // Trả focus về nút mở sau khi đóng toàn màn hình (hoặc phần tử trước đó).
   useEffect(() => {
     if (fullscreen) {
       wasFullscreenRef.current = true;
@@ -171,68 +197,36 @@ export function FlipbookComic() {
     const shouldRestore = !skipRestoreFocusRef.current;
     skipRestoreFocusRef.current = false;
     if (!shouldRestore) return;
-    const trigger = triggerRef.current;
-    const raf = requestAnimationFrame(() => trigger?.focus());
+    const raf = requestAnimationFrame(() => {
+      (triggerRef.current ?? previousFocusRef.current)?.focus();
+    });
     return () => cancelAnimationFrame(raf);
   }, [fullscreen]);
 
-  useEffect(() => {
-    // Nếu iframe đã tải xong trước khi React hydrate, sự kiện onLoad sẽ không bắn nữa
-    // và lớp "Đang mở truyện tranh…" sẽ phủ kín khung. Kiểm tra trạng thái hiện tại để gỡ.
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-    const raf = requestAnimationFrame(() => {
-      try {
-        if (iframe.contentDocument?.readyState === "complete") setLoaded(true);
-      } catch {
-        // Khác origin thì để onLoad xử lý.
-      }
-    });
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  const goToThePass = useCallback(() => {
-    const target = document.getElementById("thepass");
-    if (!target) return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-    target.setAttribute("tabindex", "-1");
-    target.focus({ preventScroll: true });
-  }, []);
-
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
-      if (event.source !== iframeRef.current?.contentWindow) return;
-      const data = event.data as { type?: unknown } | null;
-      if (!data || typeof data !== "object") return;
-      if (data.type === "comic:escape") {
-        setFullscreenState(false);
-      } else if (data.type === "comic:ready") {
-        setLoaded(true);
-      } else if (data.type === "comic:goto-thepass") {
-        setLoaded(true);
-        if (!document.getElementById("thepass")) return;
-        if (fullscreenRef.current) {
-          // Chờ hộp thoại đóng, nền hết inert và khoá cuộn được gỡ rồi mới cuộn/focus.
-          skipRestoreFocusRef.current = true;
-          pendingGotoPassRef.current = true;
-          setFullscreenState(false);
-        } else {
-          requestAnimationFrame(goToThePass);
-        }
-      }
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
+  // CTA “Vào Trạm Kiểm Duyệt”: đóng hộp thoại trước, chờ nền hết inert rồi mới cuộn/focus.
+  const handleGoToThePass = useCallback(() => {
+    if (fullscreenRef.current) {
+      skipRestoreFocusRef.current = true;
+      pendingGotoPassRef.current = true;
+      setFullscreenState(false);
+    } else {
+      requestAnimationFrame(goToThePass);
+    }
   }, [goToThePass, setFullscreenState]);
 
   // Sau khi thoát toàn màn hình (nếu đang chờ điều hướng Trạm Kiểm Duyệt): cuộn tới và
   // trao focus cho #thepass, không trả focus về nút mở.
   useEffect(() => {
     if (fullscreen || !pendingGotoPassRef.current) return;
-    pendingGotoPassRef.current = false;
-    const raf = requestAnimationFrame(goToThePass);
+    const raf = requestAnimationFrame(() => {
+      pendingGotoPassRef.current = false;
+      // Nếu #thepass không còn trong trang, trả focus về nút mở thay vì bỏ rơi trên body.
+      if (!document.getElementById("thepass")) {
+        (triggerRef.current ?? previousFocusRef.current)?.focus();
+        return;
+      }
+      goToThePass();
+    });
     return () => cancelAnimationFrame(raf);
   }, [fullscreen, goToThePass]);
 
@@ -249,11 +243,11 @@ export function FlipbookComic() {
         <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
             <BookOpen className="h-4 w-4 text-accent-deep" strokeWidth={1.5} aria-hidden="true" />
-            6 trang · Đọc khoảng 2 phút
+            16 trang · Đọc khoảng 2–3 phút
           </p>
           <div className="flex items-center gap-2">
             <a
-              href={COMIC_URL}
+              href={COMIC_PAGE_URL}
               target="_blank"
               rel="noreferrer noopener"
               className="inline-flex min-h-11 items-center px-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted underline decoration-hairline underline-offset-4 transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent-deep"
@@ -263,7 +257,7 @@ export function FlipbookComic() {
             <button
               ref={triggerRef}
               type="button"
-              onClick={() => setFullscreenState(true)}
+              onClick={openFullscreen}
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-control bg-paper px-4 text-sm font-medium text-ink transition-transform active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent"
             >
               <Maximize2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -280,32 +274,10 @@ export function FlipbookComic() {
             : "relative overflow-hidden rounded-[28px] border border-hairline bg-espresso shadow-[0_30px_70px_-40px_rgba(87,60,30,0.55)]"
         }
       >
-        {!loaded ? (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center gap-3 bg-espresso"
-          >
-            <span className="flex h-12 w-12 animate-pulse items-center justify-center rounded-full bg-accent text-paper">
-              <BookOpen className="h-6 w-6" strokeWidth={1.5} />
-            </span>
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-parchment">
-              Đang mở truyện tranh…
-            </p>
-          </div>
-        ) : null}
-        <iframe
-          ref={iframeRef}
-          title={COMIC_TITLE}
-          src={COMIC_URL}
-
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onLoad={() => setLoaded(true)}
-          className={
-            fullscreen
-              ? "block h-full w-full border-0"
-              : "flipbook-comic-frame block w-full border-0"
-          }
+        <ComicBook
+          onGoToThePass={handleGoToThePass}
+          keyboardScope={fullscreen ? "window" : "focus"}
+          className={fullscreen ? "comic-root-fullscreen" : "flipbook-comic-frame"}
         />
         {fullscreen ? (
           <button
