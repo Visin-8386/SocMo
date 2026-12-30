@@ -1,4 +1,4 @@
-# VIẾT NÊN ƯỚC MƠ — HÀNH TRÌNH TRỞ THÀNH ĐẦU BẾP
+# VIẾT LÊN ƯỚC MƠ — HÀNH TRÌNH TRỞ THÀNH ĐẦU BẾP
 
 **Giới thiệu website hướng nghiệp dành cho học sinh lớp 9 (bản dễ đọc)**
 
@@ -6,7 +6,7 @@
 
 ## 1. Website này là gì?
 
-**"Viết nên ước mơ — Hành trình trở thành đầu bếp"** là một website hướng nghiệp dành cho học sinh lớp 9, giúp các em tìm hiểu nghề đầu bếp một cách sinh động thay vì chỉ đọc bài viết hay nghe thuyết trình.
+**"Viết lên ước mơ — Hành trình trở thành đầu bếp"** là một website hướng nghiệp dành cho học sinh lớp 9, giúp các em tìm hiểu nghề đầu bếp một cách sinh động thay vì chỉ đọc bài viết hay nghe thuyết trình.
 
 Các em sẽ đi qua **5 chặng**, mỗi chặng là một trang riêng:
 
@@ -29,7 +29,7 @@ Các em sẽ đi qua **5 chặng**, mỗi chặng là một trang riêng:
 
 Khi mở website, học sinh thấy trang chủ là trải nghiệm **cuộn phim "Một chuyến đi qua căn bếp"**:
 
-- **Mở đầu**: tên "Viết nên ước mơ", lời giới thiệu ngắn, nút **Bắt đầu hành trình** (mở bản đồ 5 chặng) và nút **Bản đọc** (chuyển sang bài đọc tĩnh).
+- **Mở đầu**: tên "Viết lên ước mơ", lời giới thiệu ngắn, nút **Bắt đầu hành trình** (mở bản đồ 5 chặng) và nút **Bản đọc** (chuyển sang bài đọc tĩnh).
 - **6 cảnh phim** cuộn theo tay; cuộn hết phim có thẻ kết thúc dẫn sang bản đồ hành trình.
 - **Bản đồ hành trình** nằm ở trang riêng `/hanh-trinh`: phần mở đầu giới thiệu hành trình (nút **Bắt đầu ngay**) và 5 thẻ tương ứng 5 chặng, thẻ nào làm xong sẽ hiện nhãn "Đã xong". Cuối trang có khối "Chặng tiếp theo" để đi tiếp cho nhanh.
 

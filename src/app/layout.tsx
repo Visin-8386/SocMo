@@ -12,7 +12,7 @@ import "./globals.css";
  * lên <html> trước khi màn che được vẽ để bỏ qua ở lần tải sau. Bọc try/catch
  * cho trường hợp sessionStorage bị khóa (Safari Private Mode, WebView).
  */
-const CURTAIN_SCRIPT = `(function(){try{if(window.sessionStorage.getItem('viet-nen-uoc-mo:curtain-seen:v1')==='1'){document.documentElement.classList.add('curtain-seen');}else{window.sessionStorage.setItem('viet-nen-uoc-mo:curtain-seen:v1','1');}}catch(e){}})();`;
+const CURTAIN_SCRIPT = `(function(){try{if(window.sessionStorage.getItem('viet-len-uoc-mo:curtain-seen:v1')==='1'){document.documentElement.classList.add('curtain-seen');}else{window.sessionStorage.setItem('viet-len-uoc-mo:curtain-seen:v1','1');}}catch(e){}})();`;
 
 // Bộ ba phông thuần Việt (đều do nhà thiết kế Việt Nam tạo, có đủ dấu tiếng Việt):
 // - Viaoda Libre (Gydient, ViệtAnh Nguyễn) — tiêu đề serif
@@ -40,7 +40,7 @@ const xanhMono = Xanh_Mono({
   variable: "--font-mono",
 });
 
-const SITE_TITLE = "Viết nên ước mơ — Hành trình trở thành đầu bếp";
+const SITE_TITLE = "Viết lên ước mơ — Hành trình trở thành đầu bếp";
 const SITE_DESCRIPTION =
   "Hành trình hướng nghiệp tương tác 5 chặng cho học sinh lớp 9: hiểu mình, khám phá nghề đầu bếp, trang bị hành trang, vẽ bản đồ tương lai và bắt tay hành động.";
 
@@ -51,7 +51,7 @@ const OG_IMAGE = withBasePath("/og-cover.jpg");
 const WEBSITE_JSON_LD = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Viết nên ước mơ",
+  name: "Viết lên ước mơ",
   url: `${SITE_URL}${withBasePath("/")}`,
   inLanguage: "vi",
   description: SITE_DESCRIPTION,
@@ -62,12 +62,12 @@ export const metadata: Metadata = {
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   manifest: withBasePath("/manifest.webmanifest"),
-  appleWebApp: { capable: true, title: "Viết nên ước mơ", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Viết lên ước mơ", statusBarStyle: "default" },
   openGraph: {
     type: "website",
     locale: "vi_VN",
     url: withBasePath("/"),
-    siteName: "Viết nên ước mơ",
+    siteName: "Viết lên ước mơ",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [

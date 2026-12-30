@@ -73,7 +73,7 @@ export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-6">
           <p className="font-display text-lg italic text-[#164a74]">
-            Viết nên ước mơ <span className="not-italic text-accent">— Hành trình trở thành {blueprint.careerName.toLowerCase()}.</span>
+            Viết lên ước mơ <span className="not-italic text-accent">— Hành trình trở thành {blueprint.careerName.toLowerCase()}.</span>
           </p>
           <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
             Dành cho học sinh lớp 9 · Không lưu dữ liệu lên máy chủ

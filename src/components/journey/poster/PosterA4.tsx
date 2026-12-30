@@ -75,7 +75,7 @@ export function PosterA4({ blueprint, state }: PosterA4Props) {
       <div className="relative flex flex-1 flex-col px-[9.5%] pb-[7.5%] pt-[8.5%]">
         <header className="text-center">
           <p className="font-mono text-[1.8cqw] uppercase tracking-[0.3em] text-accent-deep">
-            ★ Viết nên ước mơ · Chủ đề số {blueprint.edition} ★
+            ★ Viết lên ước mơ · Chủ đề số {blueprint.edition} ★
           </p>
           <h3 className="mt-[3.5%] font-display text-[8cqw] font-medium uppercase leading-[1.05] tracking-[0.04em]">
             Hồ sơ ước mơ
@@ -156,7 +156,7 @@ export function PosterA4({ blueprint, state }: PosterA4Props) {
 
         <footer className="relative mt-[4%] flex items-end justify-between gap-[6%]">
           <p className="max-w-[40ch] text-[1.8cqw] leading-relaxed text-ink-muted">
-            Hồ sơ này do chính học sinh tạo trong hành trình “Viết nên ước mơ”. Dữ liệu chỉ được lưu trên thiết
+            Hồ sơ này do chính học sinh tạo trong hành trình “Viết lên ước mơ”. Dữ liệu chỉ được lưu trên thiết
             bị của học sinh và không gửi đi nơi khác.
           </p>
           <div className="shrink-0 text-center">

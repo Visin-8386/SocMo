@@ -685,7 +685,7 @@ Môi trường đo: Chrome hệ thống (headless qua `playwright-core`), server
 - Scrim cục bộ chuyển từ hộp chữ sang lớp phủ toàn khung `.cinema-beat[data-layout]::before` (đường alpha 0 luôn nằm trong khung hoặc ngoài màn hình → không còn thấy mép chữ nhật trên ảnh); thẻ kết là thẻ bo góc có viền + nền tối có chủ đích. Bố cục chữ: 01 trái/lg, 02 trái/md, 03 phải, 04 trái, 05 giữa/lg, 06 phải.
 - Nền phim có grain nhẹ; ray: vạch mờ hơn, nhãn 11px, tooltip tên cảnh khi hover/focus, đốt HẾT chạy theo engine trên `[0,90; 1]`, `aria-current` ở cảnh kết.
 - **Sửa lỗi thứ tự vẽ (phát hiện khi mở thử trình duyệt trong app ở 800×600):** `.cinema-beat-copy` được đặt `z-index: 1` để luôn vẽ TRÊN lớp scrim `::before` của `.cinema-beat`; trước đó (khi mở trang mới, cuộn thẳng tới cảnh 03) Chromium vẽ `::before` chồng lên chữ làm chữ bị phủ tối dù `opacity` tính toán = 1. Đã chụp lại 800×600 DPR 2 + 1366×768 DPR 1: chữ sáng đúng; E2E chạy lại 64/64.
-- TopBar: nhãn `Việt Nên Ước Mơ · Demo tương tác`, nút pill ≥ 44px; article nền giấy (`#faf7f2`), chữ `#1c1917`, accent cam `#c2410c`, topbar sticky nền đặc, mục lục 6 cảnh; cinema accent `#fb923c`. `globals.css` không sửa.
+- TopBar: nhãn `Việt Lên Ước Mơ · Demo tương tác`, nút pill ≥ 44px; article nền giấy (`#faf7f2`), chữ `#1c1917`, accent cam `#c2410c`, topbar sticky nền đặc, mục lục 6 cảnh; cinema accent `#fb923c`. `globals.css` không sửa.
 
 **Hiệu năng & dữ liệu**
 - Thêm tier `md` 1280×720 q=76 (12.454.190 B) cho laptop DPR 1: quanh mức 720p thực, `innerWidth × min(DPR,2) ≥ 1900 → hd`, còn lại `md`; cảm ứng / < 768 px / 3G → `sm`; reduced-motion / Save-Data / 2g → `article`.

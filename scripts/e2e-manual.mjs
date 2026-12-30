@@ -91,7 +91,7 @@ async function main() {
 
     await page.goto(journeyUrl, { waitUntil: "networkidle", timeout: 60000 });
     await page.waitForTimeout(1500);
-    check("Trang tải, tiêu đề đúng", /Việt Nên Ước Mơ|Viết nên ước mơ/i.test(await page.title()));
+    check("Trang tải, tiêu đề đúng", /Việt Lên Ước Mơ|Viết lên ước mơ/i.test(await page.title()));
     check(
       "Hero H1 + CTA bắt đầu hiện",
       (await page.getByRole("heading", { level: 1, name: /Hành trình trở thành.*ĐẦU BẾP/i }).isVisible()) &&
@@ -534,7 +534,7 @@ async function main() {
     bp.on("pageerror", (e) => bpErrors.push(String(e).slice(0, 160)));
     await bp.goto(url + "muc-01-hieu-minh", { waitUntil: "networkidle", timeout: 60000 });
     await bp.waitForTimeout(1500);
-    const headingOk = await bp.evaluate(() => document.body.innerText.includes("Viết nên ước mơ"));
+    const headingOk = await bp.evaluate(() => document.body.innerText.includes("Viết lên ước mơ"));
     await bp.locator("#muc-01").scrollIntoViewIfNeeded();
     await bp.waitForTimeout(600);
     await bp.locator('#muc-01 [aria-label="Các lựa chọn đáp án"] button').first().click();

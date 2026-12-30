@@ -120,7 +120,7 @@ export function PosterStory({ blueprint, state, captureRef }: PosterStoryProps) 
 
         <footer className="mt-auto flex items-end justify-between gap-[4cqw] pt-[5cqw]">
           <p className="max-w-[58cqw] text-left text-[2.6cqw] leading-relaxed text-ink-muted">
-            Tự tạo trong hành trình hướng nghiệp “Viết nên ước mơ”. Dữ liệu chỉ nằm trên thiết bị của học sinh.
+            Tự tạo trong hành trình hướng nghiệp “Viết lên ước mơ”. Dữ liệu chỉ nằm trên thiết bị của học sinh.
           </p>
           <PosterSeal className="relative w-[25cqw] shrink-0 -rotate-3" />
         </footer>

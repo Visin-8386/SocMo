@@ -111,7 +111,7 @@ export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
     toggleMode();
   };
 
-  const topLabel = home ? "Viết nên ước mơ · Hành trình đầu bếp" : CINEMA_TOP_LABEL;
+  const topLabel = home ? "Viết lên ước mơ · Hành trình đầu bếp" : CINEMA_TOP_LABEL;
   const endCtas = home
     ? [
         { href: "/hanh-trinh", label: "Mở bản đồ 5 chặng", variant: "primary" as const },
@@ -156,7 +156,7 @@ export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
         <header className={`cinema-intro${home ? " cinema-intro-home" : ""}`}>
           <p className="cinema-kicker">{home ? "Hướng nghiệp · Học sinh lớp 9" : CINEMA_INTRO.kicker}</p>
           <h1 className="cinema-h1">
-            {home ? "Viết nên ước mơ — Hành trình trở thành đầu bếp" : CINEMA_INTRO.title}
+            {home ? "Viết lên ước mơ — Hành trình trở thành đầu bếp" : CINEMA_INTRO.title}
           </h1>
           <p className="cinema-lede">
             {home
@@ -237,13 +237,13 @@ export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
           </div>
 
           {home && isCinema && !(nearTop && !atEnd) ? (
-            <h1 className="cinema-sr">Viết nên ước mơ — Hành trình trở thành đầu bếp</h1>
+            <h1 className="cinema-sr">Viết lên ước mơ — Hành trình trở thành đầu bếp</h1>
           ) : null}
 
           {home && isCinema && nearTop && !atEnd ? (
             <div className="cinema-home-intro">
               <p className="cinema-home-kicker">Hướng nghiệp · Học sinh lớp 9</p>
-              <h1 className="cinema-home-title">Viết nên ước mơ</h1>
+              <h1 className="cinema-home-title">Viết lên ước mơ</h1>
               <p className="cinema-home-lede">
                 Hành trình trở thành đầu bếp — một chuyến đi qua căn bếp thật và 5 chặng khám phá
                 nghề nghiệp, từ hiểu mình đến bắt tay hành động.

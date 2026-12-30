@@ -13,7 +13,7 @@ interface SkyHeroProps {
   completedCount: number;
 }
 
-/** Hero "Viết nên ước mơ" + 3 thẻ tính năng theo phong cách đảo nổi. */
+/** Hero "Viết lên ước mơ" + 3 thẻ tính năng theo phong cách đảo nổi. */
 export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
   return (
     <section className="sky-world" aria-label="Trang mở đầu hành trình đầu bếp">
@@ -30,7 +30,7 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
                 <path d="M24 40 L40 40" stroke="#c85a0a" strokeWidth="2.5" strokeLinecap="round" />
               </svg>
               <span className="sky-logo-word">
-                Viết nên
+                Viết lên
                 <span>ước mơ</span>
               </span>
             </div>

@@ -342,7 +342,7 @@ async function main() {
       page.on("pageerror", (e) => errors.push(String(e).slice(0, 300)));
       await page.goto(journeyUrl, { waitUntil: "networkidle" });
       await page.waitForTimeout(600);
-      const headingVisible = await page.evaluate(() => document.body.innerText.includes("Viết nên ước mơ"));
+      const headingVisible = await page.evaluate(() => document.body.innerText.includes("Viết lên ước mơ"));
       hydrationChecks.push({ scenario: "storage-bi-chan", consoleErrors: errors, headingVisible });
       await context.close();
     }

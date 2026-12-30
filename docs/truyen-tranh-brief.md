@@ -1,4 +1,4 @@
-# Brief sản xuất truyện tranh cho website “Viết nên ước mơ”
+# Brief sản xuất truyện tranh cho website “Viết lên ước mơ”
 
 Tài liệu bàn giao cho người viết nội dung + họa sĩ (Claude). Đọc hết trước khi vẽ.
 

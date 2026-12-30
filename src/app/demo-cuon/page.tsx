@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: "Demo · Một chuyến đi qua căn bếp — Viết nên ước mơ",
+    title: "Demo · Một chuyến đi qua căn bếp — Viết lên ước mơ",
     description:
       "Demo hiệu ứng cuộn điện ảnh: cuộn chuột để đi qua một nhà bếp thật, từ quầy ra món tới tủ dán giấy ghi hạn. Có bản đọc tĩnh cho mọi thiết bị.",
     path: "/demo-cuon",

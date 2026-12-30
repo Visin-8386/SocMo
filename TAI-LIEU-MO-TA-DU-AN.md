@@ -1,4 +1,4 @@
-# VIẾT NÊN ƯỚC MƠ — HÀNH TRÌNH TRỞ THÀNH ĐẦU BẾP
+# VIẾT LÊN ƯỚC MƠ — HÀNH TRÌNH TRỞ THÀNH ĐẦU BẾP
 
 **Tài liệu mô tả nội dung & thiết kế website (bản cập nhật theo code hiện tại — Chủ đề 01: Đầu bếp)**
 
@@ -10,8 +10,8 @@
 
 | Hạng mục | Nội dung hiện tại |
 |---|---|
-| Tên hiển thị | **Viết nên ước mơ — Hành trình trở thành đầu bếp** |
-| Mã dự án | `viet-nen-uoc-mo-chef` |
+| Tên hiển thị | **Viết lên ước mơ — Hành trình trở thành đầu bếp** |
+| Mã dự án | `viet-len-uoc-mo-chef` |
 | Đối tượng | Học sinh lớp 9 (khoảng 30–45 phút cho cả hành trình) |
 | Cấu trúc | Trang chủ + **5 chặng là 5 trang riêng** (không phải 5 mục trên cùng một trang) |
 | Ngôn ngữ | Tiếng Việt, giọng văn gần gũi, gọi học sinh là "em"/"bạn" |
@@ -65,7 +65,7 @@ Giao diện mang tinh thần tạp chí/bếp ấm, không phải app hoạt hì
 - Phản ứng: bấm nút/đáp án → nhảy mừng; gõ vào ô nhập → điệu bộ "đọc"; mắt nhìn theo con trỏ; sang trang → vẫy chào; giữa trang → bóng đèn ý tưởng; gần cuối trang → thả tim; hoàn thành chặng → nhảy mừng; để yên lâu → ngủ gật.
 - Từ 768px trở lên và không bật giảm chuyển động mới chạy đầy đủ; màn nhỏ/reduced-motion: sóc đứng yên góc dưới-phải, chỉ phản ứng theo trang.
 - Ngoài ra còn phiên bản nét mực 2D (`MascotSocMo`) dùng trong header, badge kết quả, footer, màn mở đầu, con dấu poster.
-- **Màn mở đầu** (`OpeningCurtain`): nền espresso, sóc đầu bếp + dòng "Viết nên ước mơ · Số 01", thuần CSS, tối đa 0,85 giây, chỉ hiện 1 lần mỗi phiên, không khóa tương tác.
+- **Màn mở đầu** (`OpeningCurtain`): nền espresso, sóc đầu bếp + dòng "Viết lên ước mơ · Số 01", thuần CSS, tối đa 0,85 giây, chỉ hiện 1 lần mỗi phiên, không khóa tương tác.
 
 ### 1.4. Sổ tay hành trình (Notebook Drawer)
 Ngăn kéo trượt từ phải (rộng tối đa 420px), gồm:
@@ -85,7 +85,7 @@ Ngăn kéo trượt từ phải (rộng tối đa 420px), gồm:
 - **Responsive**: ưu tiên card; desktop dùng bố cục 2 cột/timeline ngang, mobile chuyển thành accordion/tab gọn; hỗ trợ safe-area (tai thỏ) và màn hình từ 320px.
 
 ### 1.7. Trang chủ (`/`)
-- **Hero**: nhãn `SỐ 01 · HƯỚNG NGHIỆP TƯƠNG TÁC`, tiêu đề "Viết nên ước mơ — Hành trình trở thành đầu bếp." (chữ "đầu bếp." màu cam in nghiêng), đoạn dẫn, 2 nút **Bắt đầu hành trình** / **Xem bản đồ 5 chặng**, thông tin nhanh "5 chặng · 30–45 phút · Điện thoại/Máy bảng/Máy chiếu lớp", khung ảnh vòm minh họa bếp (kèm ghi chú "Sóc Dẻ 3D sẽ đi theo bạn…"), dải marquee tên 5 chặng (có nút tạm dừng).
+- **Hero**: nhãn `SỐ 01 · HƯỚNG NGHIỆP TƯƠNG TÁC`, tiêu đề "Viết lên ước mơ — Hành trình trở thành đầu bếp." (chữ "đầu bếp." màu cam in nghiêng), đoạn dẫn, 2 nút **Bắt đầu hành trình** / **Xem bản đồ 5 chặng**, thông tin nhanh "5 chặng · 30–45 phút · Điện thoại/Máy bảng/Máy chiếu lớp", khung ảnh vòm minh họa bếp (kèm ghi chú "Sóc Dẻ 3D sẽ đi theo bạn…"), dải marquee tên 5 chặng (có nút tạm dừng).
 - **Bản đồ hành trình**: 5 thẻ chặng (số chặng, nhãn "Đã xong"/"Chưa làm", tên chặng, mô tả, "Vào chặng →"), cộng khối "Chặng tiếp theo" nền espresso có nút "Đi tiếp hành trình".
 - **Footer**: nền espresso, tiêu đề lớn "Ước mơ không đến từ một cú nhảy vọt.", link 5 chặng, 2 thẻ giới thiệu Chủ đề 02/03 sắp ra mắt, dòng "Dành cho học sinh lớp 9 · Không lưu dữ liệu lên máy chủ".
 

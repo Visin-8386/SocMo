@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { withBasePath } from "@/lib/base-path";
 
 /** Tên hiển thị thống nhất của website trên mọi trang và thẻ chia sẻ. */
-export const SITE_NAME = "Viết nên ước mơ";
+export const SITE_NAME = "Viết lên ước mơ";
 
 /** Origin gốc của site (không kèm basePath) — CI truyền NEXT_PUBLIC_SITE_URL khi deploy. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100").replace(/\/+$/, "");

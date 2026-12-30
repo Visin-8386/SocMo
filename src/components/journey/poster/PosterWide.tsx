@@ -80,7 +80,7 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
             className="font-mono text-[1.35cqw] uppercase tracking-[0.1em] text-accent-deep"
             style={{ whiteSpace: "nowrap" }}
           >
-            Viết nên ước mơ · Số {blueprint.edition}
+            Viết lên ước mơ · Số {blueprint.edition}
           </p>
           <h3 className="mt-[1.6cqw] whitespace-nowrap font-display text-[3.4cqw] font-medium uppercase leading-[1.05] tracking-[0.03em]">
             Hồ sơ ước mơ
@@ -188,7 +188,7 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
             </p>
           ) : null}
           <p className="mt-auto line-clamp-2 max-w-[92%] pt-[1.2cqw] text-[1.55cqw] leading-[1.5] text-ink-muted">
-            Hồ sơ này do chính học sinh tạo trong hành trình “Viết nên ước mơ”. Dữ liệu chỉ được lưu trên thiết
+            Hồ sơ này do chính học sinh tạo trong hành trình “Viết lên ước mơ”. Dữ liệu chỉ được lưu trên thiết
             bị của học sinh và không gửi đi nơi khác.
           </p>
         </div>

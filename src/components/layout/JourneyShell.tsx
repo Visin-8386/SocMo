@@ -189,7 +189,7 @@ export function JourneyShell({ children }: PropsWithChildren) {
 
   const handleExportJourney = useCallback(() => {
     const payload = JSON.stringify(
-      { app: "viet-nen-uoc-mo", version: 1, exportedAt: new Date().toISOString(), data: state },
+      { app: "viet-len-uoc-mo", version: 1, exportedAt: new Date().toISOString(), data: state },
       null,
       2,
     );

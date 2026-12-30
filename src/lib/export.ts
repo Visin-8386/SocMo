@@ -177,7 +177,7 @@ export async function sharePngFile(file: File): Promise<boolean> {
     await navigator.share({
       files: [file],
       title: "Hồ sơ ước mơ của tôi",
-      text: "Hành trình hướng nghiệp — Viết nên ước mơ",
+      text: "Hành trình hướng nghiệp — Viết lên ước mơ",
     });
     return true;
   } catch {

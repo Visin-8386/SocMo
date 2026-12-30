@@ -13,11 +13,11 @@ export const chefBlueprint: CareerBlueprint = {
 
   hero: {
     kicker: "SỐ 01 · HƯỚNG NGHIỆP TƯƠNG TÁC",
-    titleLines: ["Viết nên ước mơ —", "Hành trình trở thành", "đầu bếp."],
+    titleLines: ["Viết lên ước mơ —", "Hành trình trở thành", "đầu bếp."],
     titleAccentIndex: 2,
     lead: "Không cần đợi đến khi tốt nghiệp mới bắt đầu. Hôm nay bạn sẽ tìm hiểu mình, xem một ca bếp thật và tìm hướng đi từ lớp 9.",
     imageCaption: "Giờ cao điểm trong bếp: món ra liên tục, mỗi đĩa đều phải qua nhiều công đoạn trước khi bưng ra.",
-    imageCredit: "Minh họa biên tập · Hành trình Viết nên ước mơ",
+    imageCredit: "Minh họa biên tập · Hành trình Viết lên ước mơ",
   },
 
   chapters: [

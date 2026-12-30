@@ -5,7 +5,7 @@
  */
 import { safeGetItem, safeSetItem } from "./storage";
 
-const SOUND_KEY = "viet-nen-uoc-mo:sound:v1";
+const SOUND_KEY = "viet-len-uoc-mo:sound:v1";
 
 let ctx: AudioContext | null = null;
 let enabledCache: boolean | null = null;
