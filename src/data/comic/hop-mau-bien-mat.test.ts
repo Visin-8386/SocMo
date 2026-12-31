@@ -11,6 +11,7 @@ import {
   STORY,
   TOTAL_TURNS,
   artCropHeight,
+  effectiveCrop,
   folioLabelForSpread,
   pageAnnouncementForPage,
   pageIdsForSpread,
@@ -87,7 +88,7 @@ describe("dữ liệu truyện Hộp mẫu biến mất", () => {
     expect(bubbleCount).toBeGreaterThanOrEqual(8);
   });
 
-  it("art dùng đúng 6 panel, crop nằm trong khung ảnh và đủ rộng", () => {
+  it("art dùng đúng 6 panel, crop và khung nằm trong trang, không méo ảnh", () => {
     const used = new Set<PanelId>();
     for (const id of PRINTED) {
       const page = PAGES[id]!;
@@ -101,12 +102,45 @@ describe("dữ liệu truyện Hộp mẫu biến mất", () => {
       expect(a.crop[3]).toBeLessThanOrEqual(1);
       expect(a.crop[2] - a.crop[0]).toBeGreaterThan(0.2);
       expect(a.crop[3] - a.crop[1]).toBeGreaterThan(0.2);
-      expect(a.w).toBeGreaterThan(0);
-      expect(a.x + a.w).toBeLessThanOrEqual(1.0001);
-      const h = artCropHeight(a.crop, a.w);
-      expect(a.y + h).toBeLessThanOrEqual(1.2);
+      const [x, y, w, h] = a.frame;
+      expect(w).toBeGreaterThan(0.5);
+      expect(h).toBeGreaterThan(0.5);
+      expect(x).toBeGreaterThanOrEqual(0.04);
+      expect(y).toBeGreaterThanOrEqual(0.04);
+      expect(x + w).toBeLessThanOrEqual(0.96);
+      expect(y + h).toBeLessThanOrEqual(1.2);
+      // effectiveCrop phải giữ đúng tỉ lệ khung (ảnh nguồn 4:3, trang 1:1,35).
+      const ec = effectiveCrop(a.crop, w, h, a.focus);
+      expect(ec[0]).toBeGreaterThanOrEqual(a.crop[0] - 1e-6);
+      expect(ec[1]).toBeGreaterThanOrEqual(a.crop[1] - 1e-6);
+      expect(ec[2]).toBeLessThanOrEqual(a.crop[2] + 1e-6);
+      expect(ec[3]).toBeLessThanOrEqual(a.crop[3] + 1e-6);
+      const cropAspect = ((ec[2] - ec[0]) * 4) / ((ec[3] - ec[1]) * 3);
+      expect(cropAspect).toBeCloseTo(w / h, 3);
+      // Giữ nguyên hàm cũ để đối chiếu độ cao tự nhiên khi cần.
+      expect(artCropHeight(a.crop, w)).toBeGreaterThan(0);
     }
     expect([...used].sort()).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it("đuôi bong bóng luôn hướng đúng miệng người nói", () => {
+    let checked = 0;
+    for (const id of PRINTED) {
+      const page = PAGES[id]!;
+      if (!page.art) continue;
+      const ec = effectiveCrop(page.art.crop, page.art.frame[2], page.art.frame[3], page.art.focus);
+      for (const b of page.bubbles ?? []) {
+        if (!b.mouth || !b.tail) continue;
+        checked++;
+        const u = (b.mouth[0] - ec[0]) / (ec[2] - ec[0]);
+        const v = (b.mouth[1] - ec[1]) / (ec[3] - ec[1]);
+        const mouthX = page.art.frame[0] + u * page.art.frame[2];
+        const mouthY = page.art.frame[1] + v * page.art.frame[3];
+        const dist = Math.hypot(b.tail[0] - mouthX, b.tail[1] - mouthY);
+        expect(dist, `${id}: đuôi lệch miệng ${dist.toFixed(3)}`).toBeLessThan(0.02);
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(6);
   });
 
   it("giữ nguyên dữ kiện an toàn thực phẩm, không thêm số liệu lạ", () => {
@@ -174,6 +208,17 @@ describe("dữ liệu truyện Hộp mẫu biến mất", () => {
     expect(pageAnnouncementForPage("p13")).toContain("24 giờ");
     expect(pageAnnouncementForPage("e1")).toBe(PAGES.e1!.alt);
     expect(pageAnnouncementForPage("e2")).toBe(PAGES.e2!.alt);
+  });
+
+  it("lời kể không mâu thuẫn ngôi nhân vật và blurb nhất quán", () => {
+    const p6 = PAGES.p6!.caption!.text;
+    expect(p6).not.toContain("Chú khựng lại");
+    expect(p6).toContain("Em khựng lại");
+    expect(SPREADS[3].announce).toContain("Em khựng lại");
+    expect(STORY.blurb).toContain("22 giờ tan ca");
+    expect(STORY.blurb).toContain("vẫn đang lưu");
+    expect(STORY.coverAlt).not.toContain("ba hộp mẫu");
+    expect(PAGES.e1!.alt).toContain("ô trống");
   });
 
   it("story có đủ trường cho bìa, trang tiêu đề, kết, ghi chú xuất bản", () => {

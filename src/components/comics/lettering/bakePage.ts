@@ -9,6 +9,7 @@ import {
   PAGES,
   SPEAKER_NAMES,
   STORY,
+  effectiveCrop,
   type PageId,
   type PanelId,
   type PropSpec,
@@ -516,19 +517,19 @@ export function drawBurstSfx(
 function drawFolio(ctx: CanvasRenderingContext2D, side: "left" | "right", folio: number, W: number, fonts: FontFamilies): void {
   const y = 1.297 * W;
   ctx.save();
-  ctx.fillStyle = "rgba(28,25,23,0.62)";
-  ctx.font = fontStr(500, 0.022 * W, fonts.mono);
+  ctx.fillStyle = "rgba(28,25,23,0.82)";
+  ctx.font = fontStr(600, 0.025 * W, fonts.mono);
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = side === "left" ? "left" : "right";
   ctx.fillText(String(folio).padStart(2, "0"), (side === "left" ? 0.075 : 0.925) * W, y);
   // Chấm trang trí nhỏ.
-  ctx.fillStyle = "rgba(194,65,12,0.6)";
+  ctx.fillStyle = "rgba(194,65,12,0.85)";
   ctx.beginPath();
-  ctx.arc((side === "left" ? 0.145 : 0.855) * W, y - 0.006 * W, 0.005 * W, 0, Math.PI * 2);
+  ctx.arc((side === "left" ? 0.155 : 0.845) * W, y - 0.006 * W, 0.005 * W, 0, Math.PI * 2);
   ctx.fill();
   // Tên truyện chạy đầu trang.
-  ctx.fillStyle = "rgba(28,25,23,0.42)";
-  ctx.font = fontStr(500, 0.0155 * W, fonts.mono);
+  ctx.fillStyle = "rgba(28,25,23,0.75)";
+  ctx.font = fontStr(500, 0.019 * W, fonts.mono);
   ctx.textAlign = side === "left" ? "left" : "right";
   ctx.fillText("HỘP MẪU BIẾN MẤT · TẬP 1", (side === "left" ? 0.075 : 0.925) * W, 0.042 * W);
   ctx.restore();
@@ -561,11 +562,11 @@ export function auditLetteringLayout(
 ): LetteringIssue[] {
   const issues: LetteringIssue[] = [];
   const pageH = PAGE_H * W;
-  const bodyPx = 0.036 * W;
-  const namePx = 0.0255 * W;
+  const bodyPx = 0.04 * W;
+  const namePx = 0.028 * W;
   const lineH = bodyPx * 1.32;
-  const padX = 0.031 * W;
-  const padY = 0.029 * W;
+  const padX = 0.033 * W;
+  const padY = 0.031 * W;
   const eps = 0.75;
 
   for (const pageId of Object.keys(PAGES) as PageId[]) {
@@ -616,9 +617,9 @@ export function auditLetteringLayout(
 
     if (layout.caption) {
       const cap = layout.caption;
-      const capFontSize = 0.0335 * W;
-      const capPadX = 0.03 * W;
-      const capPadY = 0.025 * W;
+      const capFontSize = 0.038 * W;
+      const capPadX = 0.032 * W;
+      const capPadY = 0.028 * W;
       const capLineH = capFontSize * 1.34;
       const capFont = fontStr(600, capFontSize, fonts.sans);
       const innerW = cap.w * W - capPadX * 2;
@@ -706,11 +707,11 @@ function drawBubblesAndCaption(
   const layout = PAGES[pageId];
   if (!layout) return;
   const measure = makeMeasure(ctx);
-  const bodyPx = 0.036 * W;
-  const namePx = 0.0255 * W;
+  const bodyPx = 0.04 * W;
+  const namePx = 0.028 * W;
   const lineH = bodyPx * 1.32;
-  const padX = 0.031 * W;
-  const padY = 0.029 * W;
+  const padX = 0.033 * W;
+  const padY = 0.031 * W;
   // Vùng an toàn: gáy 8% bề rộng trang, lề ngoài 7%, trên/dưới 6%.
   const safe =
     layout.side === "left"
@@ -725,10 +726,10 @@ function drawBubblesAndCaption(
       x: cap.x * W,
       y: cap.y * W,
       w: cap.w * W,
-      fontSize: 0.0335 * W,
-      lineHeight: 0.0335 * W * 1.34,
-      padX: 0.03 * W,
-      padY: 0.025 * W,
+      fontSize: 0.038 * W,
+      lineHeight: 0.038 * W * 1.34,
+      padX: 0.032 * W,
+      padY: 0.028 * W,
       fontFamily: fonts.sans,
       measure,
       ink: INK,
@@ -796,14 +797,14 @@ function bakeArtPage(
   if (page.art) {
     const a = page.art;
     const img = art(a.panel);
-    const dx = a.x * W;
-    const dy = a.y * W;
-    const dw = a.w * W;
-    const cropW = (a.crop[2] - a.crop[0]) * 4;
-    const cropH = (a.crop[3] - a.crop[1]) * 3;
-    const dh = (dw * cropH) / cropW;
+    const [fx, fy, fw, fh] = a.frame;
+    const dx = fx * W;
+    const dy = fy * W;
+    const dw = fw * W;
+    const dh = fh * W;
+    const crop = effectiveCrop(a.crop, fw, fh, a.focus);
     if (img) {
-      drawRoundedImage(ctx, img, a.crop, dx, dy, dw, dh, Math.min(dw, dh) * 0.035, true);
+      drawRoundedImage(ctx, img, crop, dx, dy, dw, dh, Math.min(dw, dh) * 0.035, true);
     } else {
       roundRectPath(ctx, dx, dy, dw, dh, dw * 0.03);
       const g = ctx.createLinearGradient(dx, dy, dx, dy + dh);
@@ -858,7 +859,7 @@ function bakeTitlePage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFami
 
   // Kicker.
   ctx.fillStyle = C.accentDeep;
-  ctx.font = fontStr(500, 0.023 * W, fonts.mono);
+  ctx.font = fontStr(600, 0.026 * W, fonts.mono);
   ctx.fillText("VIẾT LÊN ƯỚC MƠ · TRUYỆN TRANH 3D", W / 2, 0.13 * W);
 
   // Tiêu đề lớn.
@@ -892,8 +893,8 @@ function bakeTitlePage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFami
   ctx.lineWidth = Math.max(1.5, W * 0.0025);
   ctx.stroke();
   ctx.fillStyle = C.teal;
-  ctx.font = fontStr(500, 0.024 * W, fonts.mono);
-  ctx.fillText("TẬP 1 · KHÁM PHÁ NGHỀ ĐẦU BẾP", W / 2, pillY + pillH * 0.66);
+  ctx.font = fontStr(600, 0.027 * W, fonts.mono);
+  ctx.fillText("TẬP 1 · KHÁM PHÁ NGHỀ ĐẦU BẾP", W / 2, pillY + pillH * 0.68);
 
   // Ba chân dung nhân vật.
   const cast = STORY.cast;
@@ -936,26 +937,29 @@ function bakeTitlePage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFami
     ctx.font = fontStr(400, 0.062 * W, fonts.display);
     ctx.fillText(member.name, cx, 0.895 * W);
     ctx.fillStyle = C.accentDeep;
-    ctx.font = fontStr(500, 0.02 * W, fonts.mono);
+    ctx.font = fontStr(600, 0.023 * W, fonts.mono);
     ctx.fillText(member.role.toUpperCase(), cx, 0.935 * W);
   });
 
-  // Lời giới thiệu ngắn cuối trang.
-  ctx.strokeStyle = "rgba(28,25,23,0.22)";
+  // Lời giới thiệu ngắn cuối trang — đồng nhất với STORY.blurb (Bản chữ & bìa sau).
+  ctx.strokeStyle = "rgba(28,25,23,0.32)";
   ctx.lineWidth = Math.max(1, W * 0.002);
   ctx.beginPath();
   ctx.moveTo(W * 0.18, 1.025 * W);
   ctx.lineTo(W * 0.82, 1.025 * W);
   ctx.stroke();
+  const blurbFont = fontStr(500, 0.03 * W, fonts.sans);
   ctx.fillStyle = C.inkSoft;
-  ctx.font = fontStr(500, 0.028 * W, fonts.sans);
-  ctx.fillText("Một đêm trong bếp, ba hộp mẫu lưu,", W / 2, 1.09 * W);
-  ctx.fillText("và một câu trả lời thật bất ngờ.", W / 2, 1.135 * W);
+  ctx.font = blurbFont;
+  const blurbLines = wrapText(STORY.blurb, blurbFont, W * 0.76, makeMeasure(ctx));
+  blurbLines.slice(0, 4).forEach((line, i) => {
+    ctx.fillText(line, W / 2, 1.08 * W + i * 0.043 * W);
+  });
 
   // Dấu nhà xuất bản.
-  ctx.fillStyle = "rgba(28,25,23,0.55)";
-  ctx.font = fontStr(500, 0.02 * W, fonts.mono);
-  ctx.fillText(STORY.publisher.toUpperCase(), W / 2, 1.265 * W);
+  ctx.fillStyle = "rgba(28,25,23,0.75)";
+  ctx.font = fontStr(600, 0.024 * W, fonts.mono);
+  ctx.fillText(STORY.publisher.toUpperCase(), W / 2, 1.275 * W);
   ctx.restore();
 }
 
@@ -975,7 +979,7 @@ function bakeRulesPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFami
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = C.accentDeep;
-  ctx.font = fontStr(500, 0.023 * W, fonts.mono);
+  ctx.font = fontStr(600, 0.026 * W, fonts.mono);
   ctx.fillText("BA ĐIỀU CẦN NHỚ", 0.09 * W, 0.13 * W);
 
   ctx.fillStyle = INK;
@@ -985,7 +989,7 @@ function bakeRulesPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFami
   ctx.fillText("Sóc Dẻ dặn", 0.09 * W, 0.365 * W);
 
   ctx.fillStyle = C.inkSoft;
-  ctx.font = fontStr(500, 0.029 * W, fonts.sans);
+  ctx.font = fontStr(600, 0.032 * W, fonts.sans);
   ctx.fillText("Trước khi rời bếp, nhớ nằm lòng:", 0.09 * W, 0.43 * W);
 
   const cardX = 0.085 * W;
@@ -1043,16 +1047,16 @@ function bakeRulesPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFami
     ctx.textBaseline = "alphabetic";
     // Nhãn nhỏ + câu điều luật.
     ctx.fillStyle = C.accentDeep;
-    ctx.font = fontStr(500, 0.0185 * W, fonts.mono);
-    ctx.fillText(`ĐIỀU ${i + 1} · ${tags[i]}`, cardX + 0.2 * W, y + 0.068 * W);
+    ctx.font = fontStr(600, 0.023 * W, fonts.mono);
+    ctx.fillText(`ĐIỀU ${i + 1} · ${tags[i]}`, cardX + 0.2 * W, y + 0.066 * W);
     drawRichParagraph(
       ctx,
       spans[i],
       cardX + 0.2 * W,
-      y + 0.095 * W,
+      y + 0.1 * W,
       cardW - 0.24 * W,
-      0.037 * W,
-      0.048 * W,
+      0.04 * W,
+      0.05 * W,
       fonts.sans,
       500,
       INK,
@@ -1071,7 +1075,7 @@ function bakeRulesPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFami
   ctx.setLineDash([]);
   drawStar(ctx, 0.12 * W, footY + 0.062 * W, 0.019 * W, C.accent);
   ctx.fillStyle = C.inkSoft;
-  ctx.font = fontStr(500, 0.027 * W, fonts.sans);
+  ctx.font = fontStr(600, 0.031 * W, fonts.sans);
   ctx.fillText("Lưu mẫu đúng cách — an toàn cho mọi bữa ăn.", 0.16 * W, footY + 0.071 * W);
 
   drawFolio(ctx, "right", 13, W, fonts);
@@ -1092,7 +1096,7 @@ function bakeEndPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFamili
 
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = C.accentDeep;
-  ctx.font = fontStr(500, 0.023 * W, fonts.mono);
+  ctx.font = fontStr(600, 0.026 * W, fonts.mono);
   ctx.fillText("HẾT TRUYỆN", 0.09 * W, 0.14 * W);
   ctx.fillStyle = INK;
   ctx.font = fontStr(400, 0.108 * W, fonts.display);
@@ -1101,7 +1105,7 @@ function bakeEndPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFamili
   ctx.fillText("trước khi rời bếp", 0.09 * W, 0.378 * W);
 
   ctx.fillStyle = C.inkSoft;
-  ctx.font = fontStr(500, 0.028 * W, fonts.sans);
+  ctx.font = fontStr(600, 0.031 * W, fonts.sans);
   ctx.fillText("Mang theo ba điều này vào bếp mỗi ngày:", 0.09 * W, 0.44 * W);
 
   // Danh sách 3 điều.
@@ -1130,27 +1134,21 @@ function bakeEndPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFamili
     ctx.lineTo(listX + 0.075 * W, y + rowH / 2 - 0.011 * W);
     ctx.stroke();
     ctx.fillStyle = INK;
-    ctx.font = fontStr(600, 0.034 * W, fonts.sans);
-    ctx.fillText(rule, listX + 0.105 * W, y + rowH / 2 + 0.012 * W);
+    ctx.font = fontStr(600, 0.037 * W, fonts.sans);
+    ctx.fillText(rule, listX + 0.105 * W, y + rowH / 2 + 0.013 * W);
   });
 
-  // Hộp mời hành động — nút DOM thật sẽ nổi ngay dưới sách.
-  const inviteY = startY + 3 * (rowH + 0.024 * W) + 0.07 * W;
-  roundRectPath(ctx, 0.09 * W, inviteY, 0.82 * W, 0.2 * W, 0.03 * W);
-  ctx.strokeStyle = "rgba(178,62,18,0.55)";
-  ctx.lineWidth = 0.003 * W;
-  ctx.setLineDash([0.012 * W, 0.009 * W]);
+  // Chỉ để hoa văn kết thúc; CTA thật là 2 nút DOM nổi ngay dưới sách (không lặp lời mời).
+  const endY = startY + 3 * (rowH + 0.024 * W) + 0.16 * W;
+  ctx.strokeStyle = "rgba(178,62,18,0.45)";
+  ctx.lineWidth = Math.max(1.5, W * 0.0025);
+  ctx.beginPath();
+  ctx.moveTo(0.26 * W, endY);
+  ctx.lineTo(0.47 * W, endY);
+  ctx.moveTo(0.53 * W, endY);
+  ctx.lineTo(0.74 * W, endY);
   ctx.stroke();
-  ctx.setLineDash([]);
-  drawStar(ctx, W / 2, inviteY + 0.05 * W, 0.022 * W, C.accent);
-  ctx.textAlign = "center";
-  ctx.fillStyle = INK;
-  ctx.font = fontStr(400, 0.062 * W, fonts.display);
-  ctx.fillText("Sẵn sàng vào bếp chưa?", W / 2, inviteY + 0.12 * W);
-  ctx.fillStyle = C.inkSoft;
-  ctx.font = fontStr(500, 0.024 * W, fonts.mono);
-  ctx.fillText("LÀM THỬ THÁCH TRẠM KIỂM DUYỆT", W / 2, inviteY + 0.165 * W);
-  ctx.textAlign = "left";
+  drawStar(ctx, W / 2, endY, 0.022 * W, C.accent);
 
   drawFolio(ctx, "left", 14, W, fonts);
   ctx.restore();
@@ -1187,7 +1185,7 @@ function bakeColophonPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontF
   ctx.font = fontStr(400, 0.078 * W, fonts.display);
   ctx.fillText(STORY.title, W / 2, 0.375 * W);
   ctx.fillStyle = C.accentDeep;
-  ctx.font = fontStr(500, 0.022 * W, fonts.mono);
+  ctx.font = fontStr(600, 0.026 * W, fonts.mono);
   ctx.fillText("TRUYỆN TRANH 3D · TẬP 1", W / 2, 0.42 * W);
 
   ctx.strokeStyle = "rgba(28,25,23,0.25)";
@@ -1199,12 +1197,12 @@ function bakeColophonPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontF
 
   // Các dòng colophon.
   ctx.fillStyle = C.inkSoft;
-  ctx.font = fontStr(500, 0.029 * W, fonts.sans);
+  ctx.font = fontStr(600, 0.032 * W, fonts.sans);
   const lines: string[] = [STORY.colophon[1], STORY.colophon[2]];
   let y = 0.53 * W;
   for (const line of lines) {
     ctx.fillText(line, W / 2, y);
-    y += 0.049 * W;
+    y += 0.052 * W;
   }
 
   // Hộp kiến thức cốt lõi.
@@ -1219,10 +1217,10 @@ function bakeColophonPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontF
   ctx.lineWidth = Math.max(1.5, W * 0.0025);
   ctx.stroke();
   ctx.fillStyle = C.accentDeep;
-  ctx.font = fontStr(500, 0.0195 * W, fonts.mono);
+  ctx.font = fontStr(600, 0.024 * W, fonts.mono);
   ctx.fillText("KIẾN THỨC TRONG TRUYỆN", W / 2, boxY + 0.055 * W);
   ctx.fillStyle = INK;
-  ctx.font = fontStr(500, 0.0285 * W, fonts.sans);
+  ctx.font = fontStr(600, 0.031 * W, fonts.sans);
   const facts = ["Giữ mẫu lưu thức ăn đủ 24 giờ.", "Bảo quản trong tủ mát 2–8°C.", "Mất mẫu phải báo ngay, không giấu."];
   facts.forEach((fact, i) => {
     ctx.fillText(fact, W / 2, boxY + 0.115 * W + i * 0.055 * W);
@@ -1233,7 +1231,7 @@ function bakeColophonPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontF
   ctx.font = fontStr(400, 0.07 * W, fonts.display);
   ctx.fillText(STORY.publisher, W / 2, 1.075 * W);
   ctx.fillStyle = C.inkSoft;
-  ctx.font = fontStr(500, 0.021 * W, fonts.mono);
+  ctx.font = fontStr(600, 0.025 * W, fonts.mono);
   ctx.fillText("ẤN PHẨM NỘI BỘ · KHÔNG BÁN", W / 2, 1.125 * W);
 
   // Trang trí góc.
@@ -1253,13 +1251,13 @@ function bakeNotesPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFami
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
   ctx.fillStyle = C.accentDeep;
-  ctx.font = fontStr(500, 0.023 * W, fonts.mono);
+  ctx.font = fontStr(600, 0.026 * W, fonts.mono);
   ctx.fillText("TRANG CỦA EM", 0.09 * W, 0.13 * W);
   ctx.fillStyle = INK;
   ctx.font = fontStr(400, 0.1 * W, fonts.display);
   ctx.fillText("Ghi chú của em", 0.09 * W, 0.245 * W);
   ctx.fillStyle = C.inkSoft;
-  ctx.font = fontStr(500, 0.028 * W, fonts.sans);
+  ctx.font = fontStr(600, 0.031 * W, fonts.sans);
   ctx.fillText("Ba dòng kẻ để em ghi lại điều mình nhớ nhất.", 0.09 * W, 0.305 * W);
 
   const startY = 0.4 * W;
@@ -1284,10 +1282,10 @@ function bakeNotesPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFami
     ctx.textBaseline = "alphabetic";
     // Câu hỏi.
     ctx.fillStyle = INK;
-    ctx.font = fontStr(600, 0.033 * W, fonts.sans);
-    const lines = wrapText(prompt, fontStr(600, 0.033 * W, fonts.sans), 0.76 * W, makeMeasure(ctx));
-    lines.forEach((ln, li) => ctx.fillText(ln, 0.17 * W, y + li * 0.044 * W));
-    const linesBottom = y + (lines.length - 1) * 0.044 * W + 0.035 * W;
+    ctx.font = fontStr(600, 0.036 * W, fonts.sans);
+    const lines = wrapText(prompt, fontStr(600, 0.036 * W, fonts.sans), 0.76 * W, makeMeasure(ctx));
+    lines.forEach((ln, li) => ctx.fillText(ln, 0.17 * W, y + li * 0.048 * W));
+    const linesBottom = y + (lines.length - 1) * 0.048 * W + 0.035 * W;
     // Hai dòng kẻ.
     ctx.strokeStyle = "rgba(120,98,70,0.45)";
     ctx.lineWidth = Math.max(1.5, W * 0.002);
@@ -1442,26 +1440,24 @@ function bakeEndpaper(ctx: CanvasRenderingContext2D, id: "e1" | "e2", W: number,
     ctx.lineWidth = 0.002 * W;
     ctx.stroke();
     ctx.fillStyle = C.accentDeep;
-    ctx.font = fontStr(500, 0.024 * W, fonts.mono);
+    ctx.font = fontStr(600, 0.027 * W, fonts.mono);
     ctx.fillText("CUỐN TRUYỆN CỦA", W / 2, y + 0.078 * W);
-    ctx.fillStyle = INK;
-    ctx.font = fontStr(400, 0.078 * W, fonts.display);
-    ctx.fillText("Em", W / 2, y + 0.155 * W);
-    ctx.strokeStyle = "rgba(28,25,23,0.5)";
+    // Để trống ô tên để học sinh tự ghi (không in sẵn “Em”).
+    ctx.strokeStyle = "rgba(28,25,23,0.6)";
     ctx.lineWidth = 0.003 * W;
     ctx.beginPath();
-    ctx.moveTo(x + 0.09 * W, y + 0.222 * W);
-    ctx.lineTo(x + w - 0.09 * W, y + 0.222 * W);
+    ctx.moveTo(x + 0.09 * W, y + 0.19 * W);
+    ctx.lineTo(x + w - 0.09 * W, y + 0.19 * W);
     ctx.stroke();
     ctx.fillStyle = C.inkSoft;
-    ctx.font = fontStr(500, 0.021 * W, fonts.mono);
-    ctx.fillText("LỚP · NGÀY ĐỌC", W / 2, y + 0.268 * W);
+    ctx.font = fontStr(600, 0.025 * W, fonts.mono);
+    ctx.fillText("LỚP · NGÀY ĐỌC", W / 2, y + 0.262 * W);
 
     ctx.fillStyle = "#F2C879";
     ctx.font = fontStr(400, 0.055 * W, fonts.display);
     ctx.fillText("Hộp mẫu biến mất", W / 2, 0.95 * W);
-    ctx.fillStyle = "rgba(235,217,184,0.8)";
-    ctx.font = fontStr(500, 0.022 * W, fonts.mono);
+    ctx.fillStyle = "rgba(235,217,184,0.9)";
+    ctx.font = fontStr(600, 0.026 * W, fonts.mono);
     ctx.fillText("TRUYỆN TRANH 3D · TẬP 1", W / 2, 1.0 * W);
   } else {
     const w = 0.7 * W;
@@ -1479,13 +1475,13 @@ function bakeEndpaper(ctx: CanvasRenderingContext2D, id: "e1" | "e2", W: number,
     ctx.lineWidth = 0.003 * W;
     ctx.stroke();
     ctx.fillStyle = "#F2C879";
-    ctx.font = fontStr(500, 0.022 * W, fonts.mono);
+    ctx.font = fontStr(600, 0.026 * W, fonts.mono);
     ctx.fillText("CÒN ĐIỀU GÌ EM MUỐN KỂ?", W / 2, y + 0.09 * W);
     ctx.fillStyle = "#FFF7E9";
     ctx.font = fontStr(400, 0.082 * W, fonts.display);
     ctx.fillText("Lật lại từ đầu", W / 2, y + 0.185 * W);
-    ctx.fillStyle = "rgba(235,217,184,0.85)";
-    ctx.font = fontStr(500, 0.023 * W, fonts.mono);
+    ctx.fillStyle = "rgba(235,217,184,0.95)";
+    ctx.font = fontStr(600, 0.026 * W, fonts.mono);
     ctx.fillText("và kể cho bạn cùng lớp nghe nhé!", W / 2, y + 0.26 * W);
     ctx.fillStyle = "#F2C879";
     ctx.font = fontStr(400, 0.052 * W, fonts.display);
@@ -1712,14 +1708,14 @@ export function bakeCoverBase(opts: BakeOptions): HTMLCanvasElement {
   ctx.lineWidth = 0.004 * W;
   ctx.stroke();
   ctx.fillStyle = "#8E2F0C";
-  ctx.font = fontStr(500, 0.0215 * W, fonts.mono);
-  ctx.fillText("TRUYỆN TRANH AN TOÀN THỰC PHẨM", W / 2, bandY + 0.06 * W);
+  ctx.font = fontStr(700, 0.027 * W, fonts.mono);
+  ctx.fillText("TRUYỆN TRANH AN TOÀN THỰC PHẨM", W / 2, bandY + 0.058 * W);
   ctx.fillStyle = INK;
-  ctx.font = fontStr(500, 0.029 * W, fonts.sans);
-  ctx.fillText("Khám phá nghề đầu bếp cùng Sóc Dẻ", W / 2, bandY + 0.105 * W);
-  ctx.fillStyle = "rgba(28,25,23,0.6)";
-  ctx.font = fontStr(500, 0.0185 * W, fonts.mono);
-  ctx.fillText("VIẾT LÊN ƯỚC MƠ", W / 2, bandY + 0.14 * W);
+  ctx.font = fontStr(700, 0.033 * W, fonts.sans);
+  ctx.fillText("Khám phá nghề đầu bếp cùng Sóc Dẻ", W / 2, bandY + 0.108 * W);
+  ctx.fillStyle = "rgba(28,25,23,0.8)";
+  ctx.font = fontStr(600, 0.024 * W, fonts.mono);
+  ctx.fillText("VIẾT LÊN ƯỚC MƠ", W / 2, bandY + 0.148 * W);
   ctx.restore();
   return canvas;
 }
@@ -1748,7 +1744,7 @@ export function bakeCoverFoil(opts: Pick<BakeOptions, "width" | "fonts">): HTMLC
   drawGoldFrame(ctx, W, H, "rgba(233,180,76,0.55)", 0.003 * W);
   // Kicker trên.
   ctx.fillStyle = foil;
-  ctx.font = fontStr(500, 0.0245 * W, fonts.mono);
+  ctx.font = fontStr(600, 0.027 * W, fonts.mono);
   ctx.fillText("TRUYỆN TRANH 3D · TẬP 1", W / 2, 0.118 * W);
   // Hai dòng tiêu đề nhũ.
   ctx.font = fontStr(400, 0.165 * W, fonts.display);
@@ -1786,7 +1782,7 @@ export function bakeCoverBack(opts: Pick<BakeOptions, "width" | "fonts">): HTMLC
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#F3D28A";
-  ctx.font = fontStr(500, 0.023 * W, fonts.mono);
+  ctx.font = fontStr(600, 0.026 * W, fonts.mono);
   ctx.fillText("HỘP MẪU BIẾN MẤT · TẬP 1", W / 2, 0.145 * W);
 
   // Tấm giấy kem chứa lời giới thiệu.
@@ -1806,11 +1802,11 @@ export function bakeCoverBack(opts: Pick<BakeOptions, "width" | "fonts">): HTMLC
   ctx.stroke();
   drawStar(ctx, W / 2, y + 0.075 * W, 0.024 * W, C.accent);
   ctx.fillStyle = C.accentDeep;
-  ctx.font = fontStr(500, 0.022 * W, fonts.mono);
+  ctx.font = fontStr(600, 0.026 * W, fonts.mono);
   ctx.fillText("MỘT ĐÊM TRONG BẾP", W / 2, y + 0.14 * W);
   ctx.fillStyle = INK;
-  ctx.font = fontStr(500, 0.034 * W, fonts.sans);
-  const lines = wrapText(STORY.blurb, fontStr(500, 0.034 * W, fonts.sans), w - 0.11 * W, makeMeasure(ctx));
+  ctx.font = fontStr(600, 0.036 * W, fonts.sans);
+  const lines = wrapText(STORY.blurb, fontStr(600, 0.036 * W, fonts.sans), w - 0.11 * W, makeMeasure(ctx));
   lines.slice(0, 7).forEach((line, i) => {
     ctx.fillText(line, W / 2, y + 0.205 * W + i * 0.05 * W);
   });
@@ -1835,8 +1831,8 @@ export function bakeCoverBack(opts: Pick<BakeOptions, "width" | "fonts">): HTMLC
     ctx.fillStyle = "#F8DE9A";
     ctx.font = fontStr(400, 0.056 * W, fonts.display);
     ctx.fillText(chip.label, cx + chipW / 2, chipY + 0.058 * W);
-    ctx.fillStyle = "rgba(251,241,220,0.8)";
-    ctx.font = fontStr(500, 0.0195 * W, fonts.mono);
+    ctx.fillStyle = "rgba(251,241,220,0.95)";
+    ctx.font = fontStr(600, 0.023 * W, fonts.mono);
     ctx.fillText(chip.sub.toUpperCase(), cx + chipW / 2, chipY + 0.094 * W);
   });
 
@@ -1844,11 +1840,11 @@ export function bakeCoverBack(opts: Pick<BakeOptions, "width" | "fonts">): HTMLC
   ctx.fillStyle = "#F8DE9A";
   ctx.font = fontStr(400, 0.075 * W, fonts.display);
   ctx.fillText("Viết lên ước mơ", W / 2, 1.01 * W);
-  ctx.fillStyle = "rgba(251,241,220,0.8)";
-  ctx.font = fontStr(500, 0.021 * W, fonts.mono);
+  ctx.fillStyle = "rgba(251,241,220,0.95)";
+  ctx.font = fontStr(600, 0.024 * W, fonts.mono);
   ctx.fillText("TRUYỆN TRANH 3D · KHÁM PHÁ NGHỀ ĐẦU BẾP", W / 2, 1.06 * W);
-  ctx.fillStyle = "rgba(251,241,220,0.55)";
-  ctx.font = fontStr(500, 0.019 * W, fonts.mono);
+  ctx.fillStyle = "rgba(251,241,220,0.85)";
+  ctx.font = fontStr(600, 0.023 * W, fonts.mono);
   ctx.fillText("ẤN PHẨM NỘI BỘ PHỤC VỤ HỌC SINH", W / 2, 1.2 * W);
   ctx.restore();
   return canvas;

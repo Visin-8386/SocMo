@@ -21,13 +21,16 @@ interface MoodParams {
 
 const MOODS: Record<Mood, MoodParams> = {
   cover: { bg: "#0d0907", fog: "#0d0907", key: "#ffd2a2", keyIntensity: 2.75, rim: "#8fb8e0", rimIntensity: 0.62, point: "#ffae62", pointIntensity: 2.9, hemi: 0.36 },
-  night: { bg: "#0b0913", fog: "#0c0a15", key: "#f0bd86", keyIntensity: 2.1, rim: "#7d8fe2", rimIntensity: 1.08, point: "#ff9d54", pointIntensity: 2.6, hemi: 0.32 },
-  dawn: { bg: "#130d0d", fog: "#150e0e", key: "#ffd0ae", keyIntensity: 2.5, rim: "#f0a59d", rimIntensity: 0.7, point: "#ffb278", pointIntensity: 2.5, hemi: 0.38 },
-  honey: { bg: "#120c07", fog: "#130d08", key: "#ffdda2", keyIntensity: 2.9, rim: "#e8bf78", rimIntensity: 0.58, point: "#ffc06c", pointIntensity: 3.05, hemi: 0.4 },
-  cream: { bg: "#100d0b", fog: "#110e0c", key: "#ffeed5", keyIntensity: 2.88, rim: "#cddfe9", rimIntensity: 0.68, point: "#ffd2a0", pointIntensity: 2.25, hemi: 0.42 },
-  amber: { bg: "#140b06", fog: "#150c07", key: "#ffc079", keyIntensity: 2.95, rim: "#ff9a5c", rimIntensity: 0.64, point: "#ff9645", pointIntensity: 3.35, hemi: 0.38 },
-  sky: { bg: "#090d12", fog: "#0a0e13", key: "#ffe6c4", keyIntensity: 2.72, rim: "#9bd2ff", rimIntensity: 0.95, point: "#ffc793", pointIntensity: 2.25, hemi: 0.4 },
-  morning: { bg: "#0c0f11", fog: "#0d1012", key: "#ffeed2", keyIntensity: 3.02, rim: "#bee2ff", rimIntensity: 0.82, point: "#ffd6a8", pointIntensity: 2.05, hemi: 0.44 },
+  // Đêm 22h: xanh tím lạnh, viền trăng rõ hơn hẳn các nhịp khác.
+  night: { bg: "#080712", fog: "#0a0818", key: "#e8b98c", keyIntensity: 1.95, rim: "#6f86ff", rimIntensity: 1.45, point: "#ff9147", pointIntensity: 2.35, hemi: 0.28 },
+  // Bình minh 6h30: hồng đào ấm dần.
+  dawn: { bg: "#170c0d", fog: "#190e0f", key: "#ffd0ae", keyIntensity: 2.65, rim: "#ff9e98", rimIntensity: 1.05, point: "#ffb278", pointIntensity: 2.6, hemi: 0.4 },
+  honey: { bg: "#120c07", fog: "#130d08", key: "#ffdda2", keyIntensity: 2.95, rim: "#e8bf78", rimIntensity: 0.7, point: "#ffc06c", pointIntensity: 3.1, hemi: 0.4 },
+  cream: { bg: "#100d0b", fog: "#110e0c", key: "#fff3e0", keyIntensity: 3.0, rim: "#cddfe9", rimIntensity: 0.9, point: "#ffd2a0", pointIntensity: 2.3, hemi: 0.46 },
+  // 37°C: hổ phách nóng, đèn đỏ cam rõ nhất toàn truyện.
+  amber: { bg: "#1a0804", fog: "#1c0905", key: "#ffae5c", keyIntensity: 3.15, rim: "#ff7a3c", rimIntensity: 1.0, point: "#ff7028", pointIntensity: 4.0, hemi: 0.36 },
+  sky: { bg: "#081018", fog: "#09121b", key: "#fff0d8", keyIntensity: 2.85, rim: "#9bd2ff", rimIntensity: 1.3, point: "#ffc793", pointIntensity: 2.25, hemi: 0.44 },
+  morning: { bg: "#0c1214", fog: "#0d1417", key: "#fff2da", keyIntensity: 3.1, rim: "#bee2ff", rimIntensity: 1.15, point: "#ffd6a8", pointIntensity: 2.05, hemi: 0.54 },
 };
 
 export interface StageHandle {

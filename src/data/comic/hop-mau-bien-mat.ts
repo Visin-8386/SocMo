@@ -2,12 +2,15 @@
  * Dữ liệu truyện tranh 3D “Hộp mẫu biến mất” (Tập 1).
  *
  * - Toàn bộ lời kể, thoại, SFX, 3 điều tóm tắt giữ nguyên như bản lật trang cũ
- *   (chỉ tách câu dài của Sóc Dẻ thành nhiều bong bóng, không đổi chữ).
+ *   (chỉ tách câu dài của Sóc Dẻ thành nhiều bong bóng; sửa một lỗi ngôi nhân vật
+ *   ở p6: “Chú khựng lại” → “Em khựng lại” để khớp thái độ tỉnh bơ của bếp trưởng).
  * - Toạ độ tính theo đơn vị BỀ RỘNG TRANG: x ∈ [0, 1], y ∈ [0, 1.35] (trang 1 : 1,35).
- * - Ảnh gốc là 6 panel 4:3 trong public/comic/art; mỗi trang cắt một vùng `crop`
- *   (0..1 trên ảnh nguồn). Các vùng cắt được chọn để KHÔNG lấy chữ tiếng Việt đã
- *   nướng sẵn trong ảnh cũ (biển “MẪU LƯU · CẤM ĂN”, nhãn hộp, “37°C”…); chữ trên
- *   trang do bộ lettering vẽ lúc chạy, còn nhãn vật thể do lớp `props` vẽ.
+ * - Ảnh gốc là 6 panel 4:3 trong public/comic/art. Mỗi trang cắt một vùng `crop`
+ *   và đặt vào khung `frame`; `effectiveCrop()` thu hẹp vùng cắt về đúng tỉ lệ khung
+ *   theo `focus` để ảnh không bị méo và không bị cắt sai nhân vật. Nhãn trong ảnh gốc
+ *   (biển “MẪU LƯU · CẤM ĂN”, “CANH / RAU / THỊT KHO”, “2–8°C”, “SỔ LƯU MẪU”,
+ *   “37°C”) sắc nét, đúng chính tả nên được giữ làm chi tiết đạo cụ thật của tranh;
+ *   không vẽ thêm prop vector chồng lên làm lệch phong cách.
  */
 
 export type Mood = "cover" | "night" | "dawn" | "honey" | "cream" | "amber" | "sky" | "morning";
@@ -43,9 +46,10 @@ export interface ArtPanelSpec {
   panel: PanelId;
   /** Vùng cắt trên ảnh nguồn [x0, y0, x1, y1] (0..1). */
   crop: [number, number, number, number];
-  x: number;
-  y: number;
-  w: number;
+  /** Khung đích trên trang [x, y, w, h] (đơn vị bề rộng trang). */
+  frame: [number, number, number, number];
+  /** Tâm thu hẹp vùng cắt cho khớp tỉ lệ khung (0..1, mặc định [0.5, 0.5]). */
+  focus?: [number, number];
 }
 
 export interface CaptionSpec {
@@ -67,6 +71,8 @@ export interface BubbleSpec {
   tail?: [number, number] | null;
   /** Vị trí gốc đuôi trên cạnh bong bóng (0..1 theo chiều rộng bong bóng). */
   tailAt?: number;
+  /** Toạ độ miệng người nói trên ảnh nguồn (0..1), để test đuôi bong bóng. */
+  mouth?: [number, number];
 }
 
 export interface SfxSpec {
@@ -79,7 +85,7 @@ export interface SfxSpec {
   size: number;
 }
 
-/** Nhãn vật thể được vẽ bằng vector lúc bake (tranh gốc không chứa chữ). */
+/** Nhãn vật thể được vẽ bằng vector lúc bake (giữ lại cho dữ liệu cũ / Bản chữ). */
 export type PropSpec =
   | {
       kind: "fridge";
@@ -121,27 +127,27 @@ export interface PageLayout {
 export const PANELS: Record<PanelId, { src: string; alt: string }> = {
   1: {
     src: "panel-1",
-    alt: "Đêm ở quầy bếp. Sóc Dẻ chỉ vào ba hộp mẫu lưu: canh, rau, thịt kho, kèm biển cấm ăn.",
+    alt: "Đêm ở quầy bếp: đèn thả, cửa sổ đêm và ba hộp mẫu lưu canh, rau, thịt kho dưới biển MẪU LƯU · CẤM ĂN; Sóc Dẻ chỉ tay dặn dò.",
   },
   2: {
     src: "panel-2",
-    alt: "Bạn phụ bếp toát mồ hôi cạnh tủ lạnh mở. Chỗ hộp thịt kho trống trơn.",
+    alt: "Bình minh trong bếp: Em phụ bếp toát mồ hôi cạnh tủ mát mở, hai hộp canh và rau còn đó, ngăn thịt kho trống với dấu hỏi.",
   },
   3: {
     src: "panel-3",
-    alt: "Bếp trưởng ngồi ở bàn ăn, ngậm tăm. Trước mặt là hộp thịt kho rỗng, nắp mở.",
+    alt: "Bếp trưởng ngồi xỉa răng tỉnh bơ giữa bàn ăn, trước mặt là hộp thịt kho rỗng; Sóc Dẻ và Em đứng cạnh nhìn sang.",
   },
   4: {
     src: "panel-4",
-    alt: "Bạn phụ bếp mở sổ lưu mẫu, cột nhiệt độ còn để trống.",
+    alt: "Em mở sổ lưu mẫu trên quầy bếp, nghiêm mặt hỏi; sổ có cột NHIỆT ĐỘ còn để trống.",
   },
-  5: {
+ 5: {
     src: "panel-5",
-    alt: "Bếp trưởng đứng cạnh giá dao, xoa bụng. Hộp nhiệt độ chỉ 37 độ C.",
+    alt: "Bếp trưởng đứng cạnh giá dao, một tay đưa lên, một tay xoa bụng với nét nhấn đỏ và nhãn 37 độ C.",
   },
   6: {
     src: "panel-6",
-    alt: "Sóc Dẻ đeo kính, vẫy tay nhắc người đọc.",
+    alt: "Sóc Dẻ đeo kính, đội mũ đầu bếp, nơ đỏ, vẫy tay nhắc người đọc.",
   },
 };
 
@@ -150,6 +156,42 @@ export const SPEAKER_NAMES: Record<SpeakerId, string> = {
   em: "Em",
   "bep-truong": "Bếp trưởng",
 };
+
+/**
+ * Thu hẹp `crop` về đúng tỉ lệ của `frame` (tránh méo ảnh), giữ tâm theo `focus`.
+ * Ảnh nguồn 4:3 nên tỉ lệ vật lý của vùng cắt là (cw·4)/(ch·3); khung trang có
+ * tỉ lệ w/h (đơn vị x,y cùng quy về bề rộng trang).
+ */
+export function effectiveCrop(
+  crop: [number, number, number, number],
+  frameW: number,
+  frameH: number,
+  focus: [number, number] = [0.5, 0.5],
+): [number, number, number, number] {
+  const cw = crop[2] - crop[0];
+  const ch = crop[3] - crop[1];
+  const cropAspect = (cw * 4) / (ch * 3);
+  const frameAspect = frameW / frameH;
+  if (cropAspect > frameAspect) {
+    const nw = Math.min(cw, (frameAspect * ch * 3) / 4);
+    const x0 = crop[0] + (cw - nw) * focus[0];
+    return [x0, crop[1], x0 + nw, crop[3]];
+  }
+  const nh = Math.min(ch, (cw * 4) / (3 * frameAspect));
+  const y0 = crop[1] + (ch - nh) * focus[1];
+  return [crop[0], y0, crop[2], y0 + nh];
+}
+
+/** Ánh xạ một điểm trên ảnh nguồn (0..1) sang toạ độ trang qua khung/đã thu hẹp crop. */
+export function sourcePointToPage(
+  point: [number, number],
+  ec: [number, number, number, number],
+  frame: [number, number, number, number],
+): [number, number] {
+  const u = (point[0] - ec[0]) / (ec[2] - ec[0]);
+  const v = (point[1] - ec[1]) / (ec[3] - ec[1]);
+  return [frame[0] + u * frame[2], frame[1] + v * frame[3]];
+}
 
 /** Tranh nền + bong bóng + lời kể của từng trang in. */
 export const PAGES: Partial<Record<PageId, PageLayout>> = {
@@ -165,12 +207,17 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 2,
     side: "left",
     kind: "art",
-    alt: "Đêm khuya trong bếp: đèn thả vàng bên cửa sổ nhìn ra thành phố.",
-    art: { panel: 1, crop: [0, 0, 0.62, 0.64], x: 0.05, y: 0.065, w: 0.9 },
+    alt: "Đêm khuya trong bếp: đèn thả vàng, cửa sổ nhìn ra thành phố, biển MẪU LƯU · CẤM ĂN và ba hộp mẫu canh, rau, thịt kho xếp trên quầy.",
+    art: {
+      panel: 1,
+      crop: [0.04, 0.2, 0.615, 0.95],
+      frame: [0.07, 0.06, 0.86, 0.76],
+      focus: [0.5, 0.52],
+    },
     caption: {
       text: "22 giờ, tan ca. Sóc Dẻ dặn với theo một câu.",
       x: 0.07,
-      y: 0.81,
+      y: 0.9,
       w: 0.83,
     },
   },
@@ -180,22 +227,28 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     side: "right",
     kind: "art",
     alt: "Cận cảnh Sóc Dẻ đeo kính, đội mũ đầu bếp, nơ đỏ, chỉ tay dặn dò.",
-    art: { panel: 1, crop: [0.6, 0.27, 1, 0.86], x: 0.2, y: 0.08, w: 0.6 },
+    art: {
+      panel: 1,
+      crop: [0.58, 0.29, 1, 0.92],
+      frame: [0.09, 0.06, 0.82, 0.72],
+      focus: [0.5, 0.32],
+    },
     bubbles: [
       {
         who: "soc",
         text: "Ba hộp này là mẫu lưu đấy.",
         x: 0.13,
-        y: 0.8,
+        y: 0.82,
         w: 0.74,
-        tail: [0.48, 0.655],
-        tailAt: 0.52,
+        tail: [0.344, 0.596],
+        tailAt: 0.5,
+        mouth: [0.71, 0.7],
       },
       {
         who: "soc",
         text: "Đủ 24 tiếng mới được dọn, CẤM ĂN nghe chưa!",
         x: 0.09,
-        y: 0.975,
+        y: 0.985,
         w: 0.82,
         tail: null,
       },
@@ -206,12 +259,17 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 4,
     side: "left",
     kind: "art",
-    alt: "Sáng sớm, bạn phụ bếp đứng cạnh cánh tủ bếp đang mở, vẻ mặt lo lắng.",
-    art: { panel: 2, crop: [0, 0, 0.52, 1], x: 0.19, y: 0.07, w: 0.62 },
+    alt: "Sáng sớm, Em đứng cạnh tủ mát mở: hai hộp canh và rau còn nguyên, ngăn thịt kho trống có dấu hỏi, nhiệt độ 2–8°C.",
+    art: {
+      panel: 2,
+      crop: [0.16, 0.28, 0.96, 1],
+      frame: [0.07, 0.06, 0.86, 0.76],
+      focus: [0.42, 0.5],
+    },
     caption: {
       text: "Sáng hôm sau, 6 giờ 30. Em mở tủ kiểm tra.",
       x: 0.07,
-      y: 0.985,
+      y: 0.9,
       w: 0.83,
     },
   },
@@ -220,29 +278,23 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 5,
     side: "right",
     kind: "art",
-    alt: "Cận cảnh bạn phụ bếp toát mồ hôi, vẻ mặt lo lắng.",
-    art: { panel: 2, crop: [0.2, 0.24, 0.5, 0.7], x: 0.2, y: 0.07, w: 0.6 },
+    alt: "Cận cảnh Em phụ bếp toát mồ hôi, hai tay chắp trước ngực, vẻ mặt lo lắng.",
+    art: {
+      panel: 2,
+      crop: [0.17, 0.3, 0.47, 0.8],
+      frame: [0.1, 0.06, 0.8, 0.72],
+      focus: [0.5, 0.35],
+    },
     bubbles: [
       {
         who: "em",
         text: "Chú ơi!!! Hộp mẫu thịt kho đâu mất rồi?",
         x: 0.09,
-        y: 0.8,
+        y: 0.84,
         w: 0.82,
-        tail: [0.48, 0.69],
-        tailAt: 0.46,
-      },
-    ],
-    props: [
-      {
-        kind: "fridge",
-        x: 0.58,
-        y: 1.03,
-        w: 0.34,
-        h: 0.215,
-        rot: 0.025,
-        items: ["CANH", "RAU", "THỊT KHO?"],
-        note: "2–8°C",
+        tail: [0.633, 0.482],
+        tailAt: 0.5,
+        mouth: [0.37, 0.56],
       },
     ],
   },
@@ -251,12 +303,17 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 6,
     side: "left",
     kind: "art",
-    alt: "Bếp trưởng ngồi ở bàn, Sóc Dẻ đứng bên cạnh, cửa sổ nhìn ra thành phố lúc mặt trời lên.",
-    art: { panel: 3, crop: [0, 0, 0.78, 0.78], x: 0.07, y: 0.07, w: 0.86 },
+    alt: "Bếp trưởng ngồi xỉa răng tỉnh bơ trước hộp thịt kho rỗng; Sóc Dẻ và Em đứng bên cạnh, cửa sổ nhìn ra thành phố lúc mặt trời lên.",
+    art: {
+      panel: 3,
+      crop: [0.04, 0.16, 0.96, 1],
+      frame: [0.07, 0.06, 0.86, 0.76],
+      focus: [0.38, 0.5],
+    },
     caption: {
-      text: "Bếp trưởng đang ngồi xỉa răng. Chú khựng lại.",
+      text: "Bếp trưởng đang ngồi xỉa răng, tỉnh bơ. Em khựng lại.",
       x: 0.07,
-      y: 0.8,
+      y: 0.9,
       w: 0.83,
     },
   },
@@ -265,17 +322,23 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 7,
     side: "right",
     kind: "art",
-    alt: "Cận cảnh bếp trưởng ngậm tăm, vẻ mặt tỉnh bơ.",
-    art: { panel: 3, crop: [0.38, 0.14, 0.94, 0.8], x: 0.12, y: 0.08, w: 0.76 },
+    alt: "Cận cảnh bếp trưởng ngậm tăm, vẻ mặt tỉnh bơ, bên cạnh hộp thịt kho rỗng.",
+    art: {
+      panel: 3,
+      crop: [0.42, 0.3, 0.95, 1],
+      frame: [0.1, 0.06, 0.8, 0.8],
+      focus: [0.45, 0.45],
+    },
     bubbles: [
       {
         who: "bep-truong",
         text: "…Con cứ ghi là vẫn đang lưu.",
         x: 0.09,
-        y: 0.8,
+        y: 0.9,
         w: 0.82,
-        tail: [0.45, 0.65],
-        tailAt: 0.56,
+        tail: [0.218, 0.54],
+        tailAt: 0.5,
+        mouth: [0.5, 0.72],
       },
     ],
   },
@@ -284,12 +347,17 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 8,
     side: "left",
     kind: "art",
-    alt: "Bạn phụ bếp đứng trong bếp, bên cạnh bếp chiên và thẻ công thức treo tường.",
-    art: { panel: 4, crop: [0.04, 0, 0.77, 0.735], x: 0.08, y: 0.07, w: 0.84 },
+    alt: "Em mở sổ lưu mẫu trên quầy bếp, nghiêm mặt hỏi; sổ có cột NHIỆT ĐỘ còn trống.",
+    art: {
+      panel: 4,
+      crop: [0.18, 0.32, 0.78, 1],
+      frame: [0.07, 0.06, 0.86, 0.76],
+      focus: [0.55, 0.5],
+    },
     caption: {
       text: "Em mở sổ lưu mẫu, nghiêm mặt hỏi.",
       x: 0.07,
-      y: 0.79,
+      y: 0.9,
       w: 0.83,
     },
   },
@@ -298,30 +366,23 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 9,
     side: "right",
     kind: "art",
-    alt: "Cận cảnh bạn phụ bếp nghiêm mặt hỏi chuyện.",
-    art: { panel: 4, crop: [0.34, 0.06, 0.86, 0.72], x: 0.12, y: 0.075, w: 0.76 },
+    alt: "Cận cảnh Em nghiêm mặt hỏi chuyện, sổ lưu mẫu mở trước mặt với ô nhiệt độ trống.",
+    art: {
+      panel: 4,
+      crop: [0.28, 0.34, 0.78, 1],
+      frame: [0.1, 0.06, 0.8, 0.76],
+      focus: [0.45, 0.7],
+    },
     bubbles: [
       {
         who: "em",
         text: "Lưu ở đâu ạ? Sổ ghi cả nhiệt độ nữa mà.",
         x: 0.09,
-        y: 0.82,
+        y: 0.88,
         w: 0.82,
-        tail: [0.24, 0.68],
-        tailAt: 0.22,
-      },
-    ],
-    props: [
-      {
-        kind: "notebook",
-        x: 0.56,
-        y: 1.02,
-        w: 0.36,
-        h: 0.225,
-        rot: -0.025,
-        title: "SỔ LƯU MẪU",
-        rows: ["MÓN", "NGÀY", "NHIỆT ĐỘ"],
-        note: "___ °C",
+        tail: [0.308, 0.463],
+        tailAt: 0.35,
+        mouth: [0.41, 0.7],
       },
     ],
   },
@@ -330,8 +391,13 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 10,
     side: "left",
     kind: "art",
-    alt: "Bếp trưởng đứng cạnh giá dao, tay đưa lên phía giá dao, vẻ mặt lúng túng.",
-    art: { panel: 5, crop: [0.18, 0.04, 0.88, 0.84], x: 0.08, y: 0.09, w: 0.84 },
+    alt: "Bếp trưởng đứng cạnh giá dao, tay xoa bụng với nét nhấn đỏ và nhãn 37 độ C, im lặng một lúc lâu.",
+    art: {
+      panel: 5,
+      crop: [0.36, 0.3, 0.96, 1],
+      frame: [0.07, 0.06, 0.86, 0.76],
+      focus: [0.5, 0.5],
+    },
     caption: {
       text: "Chú xoa bụng. Im một lúc lâu.",
       x: 0.07,
@@ -344,18 +410,24 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 11,
     side: "right",
     kind: "art",
-    alt: "Cận cảnh bếp trưởng mặt hơi ngượng, bên cạnh giá dao treo tường.",
-    art: { panel: 5, crop: [0.4, 0.22, 0.96, 0.78], x: 0.1, y: 0.08, w: 0.8 },
+    alt: "Cận cảnh bếp trưởng mặt hơi ngượng, tay đưa lên cạnh giá dao.",
+    art: {
+      panel: 5,
+      crop: [0.42, 0.3, 0.78, 0.84],
+      frame: [0.11, 0.06, 0.78, 0.7],
+      focus: [0.5, 0.45],
+    },
     /* SFX “Ợ~” vẽ tay lúc bake — tranh gốc đã cắt bỏ phần chữ nướng sẵn. */
     bubbles: [
       {
         who: "bep-truong",
         text: "Ba mươi bảy độ.",
         x: 0.08,
-        y: 0.78,
+        y: 0.8,
         w: 0.54,
-        tail: [0.33, 0.635],
-        tailAt: 0.52,
+        tail: [0.283, 0.63],
+        tailAt: 0.5,
+        mouth: [0.5, 0.7],
       },
     ],
     sfx: { text: "Ợ~", x: 0.7, y: 1.06, rot: -0.14, size: 0.19 },
@@ -366,11 +438,16 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     side: "left",
     kind: "art",
     alt: "Cận cảnh Sóc Dẻ đeo kính, giơ tay nhắc nhở.",
-    art: { panel: 6, crop: [0.12, 0.15, 0.95, 0.95], x: 0.14, y: 0.13, w: 0.72 },
+    art: {
+      panel: 6,
+      crop: [0.2, 0.32, 0.98, 1],
+      frame: [0.09, 0.175, 0.82, 0.52],
+      focus: [0.3, 0.5],
+    },
     caption: {
       text: "Sóc Dẻ chốt lại một câu.",
       x: 0.07,
-      y: 0.06,
+      y: 0.062,
       w: 0.58,
     },
     bubbles: [
@@ -378,16 +455,17 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
         who: "soc",
         text: "Đừng học chú nha!",
         x: 0.1,
-        y: 0.675,
+        y: 0.7,
         w: 0.64,
-        tail: [0.42, 0.56],
+        tail: [0.3, 0.664],
         tailAt: 0.5,
+        mouth: [0.4, 0.95],
       },
       {
         who: "soc",
         text: "Mẫu lưu phải để tủ mát 2–8°C, ai lại để trong bụng.",
         x: 0.07,
-        y: 0.835,
+        y: 0.855,
         w: 0.85,
         tail: null,
       },
@@ -395,7 +473,7 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
         who: "soc",
         text: "Mất mẫu thì báo ngay, đừng giấu.",
         x: 0.07,
-        y: 1.04,
+        y: 1.065,
         w: 0.85,
         tail: null,
       },
@@ -433,7 +511,7 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     id: "e1",
     side: "left",
     kind: "endpaper",
-    alt: "Trang lót đầu sách: họa tiết dụng cụ nhà bếp và dòng chữ Cuốn truyện của em.",
+    alt: "Trang lót đầu sách: họa tiết dụng cụ nhà bếp và ô trống “Cuốn truyện của” để em ghi tên, lớp và ngày đọc.",
   },
   e2: {
     id: "e2",
@@ -492,7 +570,7 @@ export const SPREADS: Spread[] = [
     mood: "honey",
     label: "Trang 6–7",
     announce:
-      "Trang 6 và 7. Bếp trưởng đang ngồi xỉa răng. Chú khựng lại. Bếp trưởng: …Con cứ ghi là vẫn đang lưu.",
+      "Trang 6 và 7. Bếp trưởng đang ngồi xỉa răng, tỉnh bơ. Em khựng lại. Bếp trưởng: …Con cứ ghi là vẫn đang lưu.",
   },
   {
     id: "s4",
@@ -569,7 +647,7 @@ export const STORY = {
   blurb:
     "Đêm đó, 22 giờ tan ca, Sóc Dẻ dặn ba hộp mẫu lưu phải để đủ 24 tiếng. Sáng hôm sau, chỉ còn lại hai hộp. Bếp trưởng ngồi tỉnh bơ bảo “vẫn đang lưu” — em có tin không?",
   coverAlt:
-    "Bìa truyện Hộp mẫu biến mất: Sóc Dẻ đeo kính, đội mũ đầu bếp, đứng cạnh ba hộp mẫu lưu.",
+    "Bìa truyện Hộp mẫu biến mất: Sóc Dẻ đeo kính, đội mũ đầu bếp, đeo nơ đỏ, vẫy tay chào người đọc.",
   rules: RULES,
   endTitle: "Nhớ 3 điều trước khi rời bếp",
   endKicker: "Hết truyện",
@@ -656,7 +734,7 @@ export function folioLabelForSpread(k: number): string {
   }
 }
 
-/** Chiều cao ảnh khi đặt trong trang theo bề rộng trang (đơn vị trang). */
+/** Chiều cao ảnh khi đặt trong trang theo bề rộng trang (đơn vị trang), giữ nguyên cho test/cũ. */
 export function artCropHeight(crop: [number, number, number, number], pageWidthInPageUnits: number): number {
   const w = (crop[2] - crop[0]) * 4;
   const h = (crop[3] - crop[1]) * 3;

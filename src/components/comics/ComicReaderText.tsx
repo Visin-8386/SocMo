@@ -12,6 +12,7 @@ import {
   SPEAKER_NAMES,
   SPREADS,
   STORY,
+  effectiveCrop,
   type ArtPanelSpec,
   type BubbleSpec,
   type PageId,
@@ -40,13 +41,13 @@ function pageAnchor(pageId: PageId): string {
 }
 
 function ArtFigure({ art, alt, basePath }: { art: ArtPanelSpec; alt: string; basePath: string }) {
-  const [x0, y0, x1, y1] = art.crop;
+  const [x0, y0, x1, y1] = effectiveCrop(art.crop, art.frame[2], art.frame[3], art.focus);
   const cw = Math.max(0.01, x1 - x0);
   const ch = Math.max(0.01, y1 - y0);
   const band = PANELS[art.panel];
   const prefix = basePath.replace(/\/+$/, "");
   const style: CSSProperties = {
-    aspectRatio: `${(cw * 4).toFixed(4)} / ${(ch * 3).toFixed(4)}`,
+    aspectRatio: `${art.frame[2].toFixed(4)} / ${art.frame[3].toFixed(4)}`,
   };
   const imgStyle = {
     position: "absolute" as const,
