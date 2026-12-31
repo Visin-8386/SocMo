@@ -77,7 +77,7 @@ export function EditorialImageSlot({
             aria-label={alt}
           >
             <UtensilsCrossed aria-hidden="true" className="h-10 w-10 opacity-50" strokeWidth={1.5} />
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] opacity-70">
+            <span className="font-mono text-[12px] uppercase tracking-[0.12em] opacity-70">
               Khung ảnh biên tập
             </span>
             <span className="max-w-[34ch] font-display text-[15px] italic leading-snug opacity-80">
@@ -90,7 +90,7 @@ export function EditorialImageSlot({
         <figcaption className="mt-3 max-w-[62ch]">
           <span className="block text-[13px] leading-relaxed text-ink-muted">{caption}</span>
           {credit ? (
-            <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.12em] text-ink-faint">
+            <span className="mt-1 block font-mono text-[12px] uppercase tracking-[0.12em] text-ink-faint">
               {credit}
             </span>
           ) : null}

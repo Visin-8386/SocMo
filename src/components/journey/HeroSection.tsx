@@ -42,7 +42,7 @@ export function HeroSection({ blueprint }: HeroSectionProps) {
         <div className="grid items-center gap-10 md:grid-cols-12 md:gap-10 lg:gap-12">
           {/* Khối chữ — 7 cột (hiện ảnh vòm ngay từ màn 768px để không trống nửa phải) */}
           <div className="md:col-span-7">
-            <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
+            <p className="flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.12em] text-accent">
               <span aria-hidden="true" className="h-px w-10 bg-accent" />
               {blueprint.hero.kicker}
             </p>
@@ -76,7 +76,7 @@ export function HeroSection({ blueprint }: HeroSectionProps) {
               </Link>
             </div>
 
-            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
               <li className="flex items-center gap-1.5">
                 <Layers className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> 5 chặng
               </li>
@@ -101,7 +101,7 @@ export function HeroSection({ blueprint }: HeroSectionProps) {
               roundedClassName="rounded-t-full rounded-b-3xl"
               tone="paper"
             />
-            <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+            <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
               Sóc Dẻ 3D đi cùng bạn suốt hành trình. Nắm kéo để đặt sóc chỗ khác, Shift + kéo để xoay, chạm để chơi.
             </p>
           </div>
@@ -138,7 +138,7 @@ export function HeroSection({ blueprint }: HeroSectionProps) {
                 {blueprint.chapters.map((chapter) => (
                   <span
                     key={`${copy}-${chapter.id}`}
-                    className="flex items-center font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted"
+                    className="flex items-center font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted"
                   >
                     <span className="px-4 text-accent">{chapter.no}</span>
                     <span className="pr-4">{chapter.label}</span>

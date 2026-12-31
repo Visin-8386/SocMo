@@ -77,7 +77,7 @@ export function StudentNamePrompt({
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+            <p className="flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
               <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               Trước khi tạo chứng chỉ
             </p>
@@ -108,7 +108,7 @@ export function StudentNamePrompt({
             <label htmlFor="certificate-student-name" className="text-[15px] font-medium text-ink">
               Tên &amp; Lớp <span className="text-accent" aria-hidden="true">*</span>
             </label>
-            <span className="font-mono text-[11px] text-ink-faint" aria-live="polite">
+            <span className="font-mono text-[12px] text-ink-faint" aria-live="polite">
               {name.length}/{NAME_MAX_LENGTH}
             </span>
           </div>

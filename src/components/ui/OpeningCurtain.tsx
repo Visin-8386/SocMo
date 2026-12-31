@@ -17,7 +17,7 @@ export function OpeningCurtain() {
       <span className="curtain-squirrel text-accent-dark">
         <MascotSocMo variant="chef" size={72} title="" />
       </span>
-      <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-parchment">
+      <p className="font-mono text-[12px] uppercase tracking-[0.28em] text-parchment">
         Viết lên ước mơ · Số 01
       </p>
       <span className="h-px w-24 bg-accent-dark/70" aria-hidden="true" />

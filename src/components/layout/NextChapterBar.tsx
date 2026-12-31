@@ -23,7 +23,7 @@ export function NextChapterBar({ currentIndex }: { currentIndex: number }) {
             <MascotSocMo variant="run" size={44} title="" />
           </span>
           <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
               {isLast ? "Về đảo chính" : "Đảo tiếp theo"}
             </p>
             <p className="mt-0.5 truncate font-display text-[19px] font-medium leading-tight text-ink">

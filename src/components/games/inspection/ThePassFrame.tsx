@@ -227,7 +227,7 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
                 <path d="M8 5v14l11-7z" />
               </svg>
             </span>
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
               Đang mở Trạm Kiểm Duyệt…
             </p>
           </div>
@@ -260,7 +260,7 @@ export function ThePassFrame({ onResult }: ThePassFrameProps) {
             href={THEPASS_URL}
             target="_blank"
             rel="noreferrer noopener"
-            className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted underline decoration-hairline underline-offset-4 transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent-deep"
+            className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted underline decoration-hairline underline-offset-4 transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent-deep"
           >
             Mở game toàn màn hình
           </a>

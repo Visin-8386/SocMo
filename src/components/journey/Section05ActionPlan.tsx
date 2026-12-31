@@ -173,7 +173,7 @@ export function Section05ActionPlan() {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             />
           </div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
             Không khóa theo ngày lịch · Đóng dấu nhầm có thể bỏ
           </p>
         </div>
@@ -212,17 +212,17 @@ export function Section05ActionPlan() {
                 )}
               >
                 <span className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
                     Ngày {String(task.day).padStart(2, "0")}
                   </span>
-                  <span className="font-mono text-[11px] text-ink-muted">~{task.minutes} phút</span>
+                  <span className="font-mono text-[12px] text-ink-muted">~{task.minutes} phút</span>
                 </span>
                 <span className="mt-2 font-display text-[18px] font-medium leading-snug text-ink">
                   {task.title}
                 </span>
                 {done ? (
                   <motion.span
-                    className="pointer-events-none absolute bottom-4 right-4 flex h-14 w-14 items-center justify-center rounded-full border-[2.5px] border-herb font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-herb"
+                    className="pointer-events-none absolute bottom-4 right-4 flex h-14 w-14 items-center justify-center rounded-full border-[2.5px] border-herb font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-herb"
                     style={{ rotate: `${STAMP_ROTATIONS[i % STAMP_ROTATIONS.length]}deg` }}
                     initial={{ scale: 1.6, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
@@ -251,7 +251,7 @@ export function Section05ActionPlan() {
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 max-w-[68ch]">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
                     Ngày {String(selectedTask.day).padStart(2, "0")} · ~{selectedTask.minutes} phút
                   </p>
                   <h2 className="mt-2 font-display text-[24px] font-medium leading-tight text-ink">
@@ -282,7 +282,7 @@ export function Section05ActionPlan() {
                         ĐẠT!
                       </motion.span>
                     ) : (
-                      <span className="hidden h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-control font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint sm:flex" aria-hidden="true">
+                      <span className="hidden h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-control font-mono text-[12px] uppercase tracking-[0.12em] text-ink-faint sm:flex" aria-hidden="true">
                         Chưa đóng dấu
                       </span>
                     )}
@@ -293,7 +293,7 @@ export function Section05ActionPlan() {
               <div className="mt-6 grid gap-5 border-t border-hairline pt-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
                 {/* Đồng hồ mini */}
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
                     Đồng hồ tập sự
                   </p>
                   <p className="mt-2 font-mono text-[40px] font-medium leading-none tabular-nums text-ink" aria-label={`Thời gian còn lại của đồng hồ: ${formatClock(remainingSec)}`}>
@@ -333,7 +333,7 @@ export function Section05ActionPlan() {
 
                 {/* Ghi chú ngày + đóng dấu */}
                 <div>
-                  <label htmlFor={`note-${selectedTask.id}`} className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+                  <label htmlFor={`note-${selectedTask.id}`} className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
                     Ghi chú của ngày này
                   </label>
                   <textarea
@@ -351,7 +351,7 @@ export function Section05ActionPlan() {
                     className="mt-2 w-full resize-y rounded-2xl border border-control bg-paper px-4 py-3 text-base leading-relaxed text-ink placeholder:text-ink-faint focus:border-accent"
                   />
                   <div className="mt-1.5 flex items-center justify-between gap-3">
-                    <p className="font-mono text-[11px] text-ink-faint">
+                    <p className="font-mono text-[12px] text-ink-faint">
                       {selectedEntry.note.length}/{PLAN_MAX_LENGTH}
                     </p>
                     <button
@@ -392,7 +392,7 @@ export function Section05ActionPlan() {
                 "repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(230,221,208,0.9) 31px, rgba(230,221,208,0.9) 32px)",
             }}
           >
-            <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+            <p className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
               <NotebookPen className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Trang sổ tay · Kế hoạch của em
             </p>
@@ -409,7 +409,7 @@ export function Section05ActionPlan() {
                       <label htmlFor={`plan-${field.key}`} className="text-[15px] font-medium text-ink">
                         {field.label}
                       </label>
-                      <span className="font-mono text-[11px] text-ink-faint" aria-live="polite">
+                      <span className="font-mono text-[12px] text-ink-faint" aria-live="polite">
                         {value.length}/{field.maxLength}
                       </span>
                     </div>
@@ -450,7 +450,7 @@ export function Section05ActionPlan() {
 
           {/* CTA finale */}
           <div className="rounded-3xl bg-espresso p-6 text-paper sm:p-8">
-            <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-accent-dark">
+            <p className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] text-accent-dark">
               <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Hồ sơ ước mơ
             </p>

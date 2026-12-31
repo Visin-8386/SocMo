@@ -76,7 +76,7 @@ export function Section03FutureMap() {
                   setFilter(routeFilter.id);
                 }}
                 className={cn(
-                  "relative flex min-h-11 items-center rounded-full px-4 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors",
+                  "relative flex min-h-11 items-center rounded-full px-4 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors",
                   selected ? "text-paper" : "border border-control bg-paper text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink",
                 )}
               >
@@ -114,12 +114,12 @@ export function Section03FutureMap() {
                   )}
                 >
                   {selected ? (
-                    <span className="absolute -top-3 right-5 flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-paper">
+                    <span className="absolute -top-3 right-5 flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] text-paper">
                       <BadgeCheck className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                       Đã chọn
                     </span>
                   ) : null}
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
                     {route.duration}
                   </p>
                   <h3 className="mt-2 font-display text-[22px] font-medium leading-tight text-ink">
@@ -138,7 +138,7 @@ export function Section03FutureMap() {
                   </ul>
 
                   <p className="mt-4 rounded-2xl bg-linen px-4 py-3 text-[13px] leading-relaxed text-ink">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent-deep">Lưu ý: </span>
+                    <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">Lưu ý: </span>
                     {route.watchOut}
                   </p>
 
@@ -153,7 +153,7 @@ export function Section03FutureMap() {
                             return map;
                           }, new Map<string, (typeof route.sources)[number]>()),
                       ).map(([sourceName, source]) => (
-                        <p key={sourceName} className="flex items-start gap-1.5 text-[11.5px] leading-snug text-ink-muted">
+                        <p key={sourceName} className="flex items-start gap-1.5 text-[12px] leading-snug text-ink-muted">
                           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-honey-deep" strokeWidth={1.5} aria-hidden="true" />
                           <span>
                             {source.sourceName}
@@ -246,7 +246,7 @@ export function Section03FutureMap() {
                       <span className={cn("mt-3 text-[14px] font-medium leading-tight", selected ? "text-accent-deep" : "text-ink")}>
                         {step.title}
                       </span>
-                      <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">{step.years}</span>
+                      <span className="mt-1 font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">{step.years}</span>
                     </button>
                   </li>
                 );
@@ -306,7 +306,7 @@ export function Section03FutureMap() {
                 className="mt-5 rounded-3xl border border-hairline bg-paper p-6 sm:p-7"
                 aria-live="polite"
               >
-                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
                   Bậc {activeLadder.stepNo} · {activeLadder.years}
                 </p>
                 <h3 className="mt-2 font-display text-[24px] font-medium leading-tight text-ink">

@@ -241,7 +241,7 @@ export function FlipbookComic() {
       {!fullscreen ? (
         /* Gom nhóm về bên trái để tránh vùng sóc đồng hành (fixed góc phải) đứng đè lên nút. */
         <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+          <p className="inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
             <BookOpen className="h-4 w-4 text-accent-deep" strokeWidth={1.5} aria-hidden="true" />
             16 trang · Đọc khoảng 2–3 phút
           </p>
@@ -250,7 +250,7 @@ export function FlipbookComic() {
               href={COMIC_PAGE_URL}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex min-h-11 items-center px-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted underline decoration-hairline underline-offset-4 transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent-deep"
+              className="inline-flex min-h-11 items-center px-2 font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted underline decoration-hairline underline-offset-4 transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent-deep"
             >
               Mở tab mới
             </a>

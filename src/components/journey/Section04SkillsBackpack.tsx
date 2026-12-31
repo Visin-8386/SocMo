@@ -115,7 +115,7 @@ function BackpackSvg({
           return (
             <span
               key={group.id}
-              className="absolute top-0 -translate-x-1/2 whitespace-nowrap font-mono text-[10.5px] uppercase tracking-[0.05em] transition-colors"
+              className="absolute top-0 -translate-x-1/2 whitespace-nowrap font-mono text-[12px] uppercase tracking-[0.05em] transition-colors"
               style={{
                 left: `${pocket.left + pocket.width / 2}%`,
                 color: isActive ? (LABEL_COLORS[group.id] ?? "#8C3704") : "#446B87",
@@ -158,7 +158,7 @@ export function Section04SkillsBackpack() {
 
   const backpackSummary = (
     <div className="rounded-3xl border border-hairline bg-linen/70 p-5 sm:p-6">
-      <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
+      <div className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] text-accent">
         <Backpack className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
         {blueprint.ui.backpackLabel} của em
       </div>
@@ -232,7 +232,7 @@ export function Section04SkillsBackpack() {
                   >
                     <Icon className="hidden h-4 w-4 shrink-0 min-[420px]:block" strokeWidth={1.5} aria-hidden="true" />
                     <span className="min-w-0 truncate">{group.shortTitle}</span>
-                    <span className="hidden font-mono text-[11px] text-ink-muted min-[480px]:inline">
+                    <span className="hidden font-mono text-[12px] text-ink-muted min-[480px]:inline">
                       {groupRated}/{groupSkills.length}
                     </span>
                     {isActive ? (
@@ -323,7 +323,7 @@ export function Section04SkillsBackpack() {
               className="relative z-[5] mt-6 rounded-3xl border border-hairline bg-linen p-5 sm:p-6"
               aria-live="polite"
             >
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
                 Ghi vào sổ tay · Ưu tiên rèn trước
               </p>
               <h2 className="mt-2 font-display text-xl font-medium leading-snug text-ink">
@@ -332,7 +332,7 @@ export function Section04SkillsBackpack() {
               <ol className="mt-4 grid gap-3 sm:grid-cols-2">
                 {priorities.map((priority, index) => (
                   <li key={priority.skillId} className="rounded-2xl border border-hairline bg-paper p-4">
-                    <span className="font-mono text-[11px] tracking-[0.12em] text-accent">
+                    <span className="font-mono text-[12px] tracking-[0.12em] text-accent">
                       ƯU TIÊN {String(index + 1).padStart(2, "0")}
                     </span>
                     <p className="mt-1.5 font-medium leading-snug text-ink">{priority.label}</p>
@@ -353,7 +353,7 @@ export function Section04SkillsBackpack() {
               ) : null}
 
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
                   Đã xếp {ratedCount}/{blueprint.skills.length} kỹ năng
                 </p>
                 <button

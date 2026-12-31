@@ -35,7 +35,7 @@ export function SharedDeviceBanner({
           <button
             type="button"
             onClick={onStartNewSession}
-            className="min-h-11 rounded-full border-2 border-white bg-gradient-to-b from-[#ffc94f] to-[#f58a1f] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3a1c04] shadow-[0_3px_0_#c25d06] transition-transform active:translate-y-0.5"
+            className="min-h-11 rounded-full border-2 border-white bg-gradient-to-b from-[#ffc94f] to-[#f58a1f] px-4 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[#3a1c04] shadow-[0_3px_0_#c25d06] transition-transform active:translate-y-0.5"
           >
             Phiên mới
           </button>

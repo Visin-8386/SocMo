@@ -254,6 +254,27 @@ html.curtain-seen .opening-curtain {
   overscroll-behavior: contain;
 }
 
+@keyframes comic-shelf-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.comic-shelf-panel {
+  animation: comic-shelf-in 0.28s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comic-shelf-panel {
+    animation: none;
+  }
+}
+
 .comic-root {
   position: relative;
   width: 100%;
@@ -439,7 +460,7 @@ body:has(.comic-standalone-page) {
 .comic-poster-kicker {
   margin: 0 0 4px;
   font-family: var(--font-mono), monospace;
-  font-size: clamp(8px, 1.9vw, 10px);
+  font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #f3c877;
@@ -463,7 +484,7 @@ body:has(.comic-standalone-page) {
 .comic-poster-series {
   margin: 6px 0 0;
   font-family: var(--font-mono), monospace;
-  font-size: clamp(8px, 1.8vw, 10px);
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #d8c7ab;
@@ -472,7 +493,7 @@ body:has(.comic-standalone-page) {
 .comic-poster-status {
   margin: 0;
   font-family: var(--font-mono), monospace;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #e9d9bf;
@@ -672,7 +693,7 @@ body:has(.comic-standalone-page) {
   flex: 0 0 auto;
   padding: 0 8px;
   font-family: var(--font-mono), monospace;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: #f8ecd6;
   white-space: nowrap;
@@ -688,7 +709,7 @@ body:has(.comic-standalone-page) {
   }
   .comic-page-label {
     padding: 0 5px;
-    font-size: 10.5px;
+    font-size: 12px;
   }
   .comic-ctl-btn {
     padding: 0 7px;
@@ -740,7 +761,7 @@ body:has(.comic-standalone-page) {
 .comic-text-spread-label {
   margin: 0 0 8px;
   font-family: var(--font-mono), monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -776,7 +797,7 @@ body:has(.comic-standalone-page) {
 .comic-text-folio {
   margin: 0 0 8px;
   font-family: var(--font-mono), monospace;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #8a6a3c;
@@ -867,7 +888,7 @@ body:has(.comic-standalone-page) {
 .comic-text-publisher {
   margin: 4px 0;
   font-family: var(--font-mono), monospace;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #8a6a3c;

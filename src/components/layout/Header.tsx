@@ -92,7 +92,7 @@ export function Header({
             height={36}
             className="h-9 w-9 shrink-0 rounded-full border border-hairline bg-paper object-cover"
           />
-          <span className="sky-header-word hidden font-mono text-[11px] font-medium tracking-[0.12em] text-accent min-[400px]:inline">
+          <span className="sky-header-word hidden font-mono text-[12px] font-medium tracking-[0.12em] text-accent min-[400px]:inline">
             SỐ {blueprint.edition}
           </span>
           <span className="sky-header-word hidden max-w-[16ch] truncate font-display text-[15px] font-medium italic text-ink md:block">
@@ -109,7 +109,7 @@ export function Header({
           <div className="relative w-full max-w-[520px]">
             <svg
               aria-hidden="true"
-              className="absolute left-0 right-0 top-1/2 h-2 w-full -translate-y-1/2 text-ink-faint"
+              className="absolute left-0 right-0 top-3 h-2 w-full -translate-y-1/2 text-ink-faint"
               preserveAspectRatio="none"
               viewBox="0 0 340 8"
             >
@@ -129,13 +129,13 @@ export function Header({
                 >
                   <span
                     className={cn(
-                      "sky-header-node flex h-6 w-6 items-center justify-center rounded-full border bg-paper font-mono text-[11px] tracking-[0.08em] transition-colors",
+                      "sky-header-node flex h-6 w-6 items-center justify-center rounded-full border bg-paper font-mono text-[12px] tracking-[0.08em] transition-colors",
                       chapter.done ? "border-herb bg-[#EAF0E4] text-herb sky-header-node-done" : "border-hairline",
                     )}
                   >
                     {chapter.done ? "✓" : chapter.no}
                   </span>
-                  <span className="mt-0.5 hidden whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.12em] text-ink-muted lg:block">
+                  <span className="mt-0.5 hidden max-w-[104px] text-center font-mono text-[12px] uppercase leading-[1.1] tracking-[0.02em] text-ink-muted lg:block">
                     {chapter.label}
                   </span>
                   <span className="sr-only">
@@ -172,7 +172,7 @@ export function Header({
               <MascotSocMo variant="run" size={24} title="" />
             </span>
             <span className="min-w-0 flex-1 text-left">
-              <span className="hidden text-[11px] font-medium leading-[1.2] text-ink min-[360px]:block">
+              <span className="hidden text-[12px] font-medium leading-[1.2] text-ink min-[360px]:block">
                 {pillChapter ? `${pillChapter.no} · ${pillChapter.label}` : "5 chặng"}
               </span>
               <span className="relative mt-1 block h-1.5 overflow-hidden rounded-full border border-hairline bg-linen" aria-hidden="true">
@@ -182,7 +182,7 @@ export function Header({
                 />
               </span>
             </span>
-            <span className="shrink-0 font-mono text-[11px] text-ink-muted">
+            <span className="shrink-0 font-mono text-[12px] text-ink-muted">
               {completedCount}/5
             </span>
             <ChevronDown
@@ -217,7 +217,7 @@ export function Header({
                     >
                       <span
                         className={cn(
-                          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-[11px]",
+                          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-[12px]",
                           chapter.done
                             ? "border-herb bg-[#EAF0E4] text-herb"
                             : "border-hairline text-ink-muted",
@@ -228,7 +228,7 @@ export function Header({
                       </span>
                       <span className="text-sm font-medium text-ink">{chapter.label}</span>
                       {chapter.done ? (
-                        <span className="ml-auto text-[11px] text-herb">Xong</span>
+                        <span className="ml-auto text-[12px] text-herb">Xong</span>
                       ) : null}
                     </Link>
                   </li>

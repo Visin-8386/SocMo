@@ -183,7 +183,7 @@ function WorldOfKitchensArt() {
               borderRadius: "999px",
               background: "rgba(255,255,255,.94)",
               color: "#1b577f",
-              fontSize: "9.5px",
+              fontSize: "12px",
               fontWeight: 700,
               boxShadow: "0 2px 5px rgba(24,79,118,.15)",
             }}
@@ -352,7 +352,7 @@ function FutureBubbleArt() {
         }}
       >
         Bạn rất phù hợp với nghề <span style={{ color: "#e4750b" }}>Đầu bếp!</span>
-        <div style={{ marginTop: "6px", fontSize: "10px", fontWeight: 500, color: "#4c7898" }}>
+        <div style={{ marginTop: "6px", fontSize: "12px", fontWeight: 500, color: "#4c7898" }}>
           Cùng khám phá con đường của riêng em nhé!
         </div>
       </div>
@@ -367,7 +367,7 @@ function FutureBubbleArt() {
           border: "2px solid #ffffff",
           boxShadow: "0 3px 0 #c25d06",
           color: "#3a1c04",
-          fontSize: "11.5px",
+          fontSize: "12px",
           fontWeight: 700,
         }}
       >

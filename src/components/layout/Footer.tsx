@@ -18,7 +18,7 @@ export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
       <div className="mx-auto w-full max-w-wide px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-12 sm:px-5 lg:px-8 lg:pt-16">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div className="max-w-xl">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
               Khép lại hành trình hôm nay
             </p>
             <h2 className="mt-3 font-display text-[clamp(2rem,6vw,3.75rem)] font-medium leading-[1.08] text-[#164a74]">
@@ -43,7 +43,7 @@ export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
               className="group flex min-h-11 items-center justify-between gap-2 rounded-2xl px-3 text-left transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:bg-linen"
             >
               <span>
-                <span className="block font-mono text-[11px] tracking-[0.12em] text-accent-deep">{chapter.no}</span>
+                <span className="block font-mono text-[12px] tracking-[0.12em] text-accent-deep">{chapter.no}</span>
                 <span className="mt-0.5 block text-sm font-medium text-ink">{chapter.label}</span>
               </span>
               <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-faint transition-transform group-active:scale-95" strokeWidth={1.5} aria-hidden="true" />
@@ -62,7 +62,7 @@ export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
             >
               <BookOpenText className="h-6 w-6 shrink-0 text-accent" strokeWidth={1.5} aria-hidden="true" />
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
                   Số {item.no} · {item.label}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-ink-muted">{item.note}</p>
@@ -75,7 +75,7 @@ export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
           <p className="font-display text-lg italic text-[#164a74]">
             Viết lên ước mơ <span className="not-italic text-accent">— Hành trình trở thành {blueprint.careerName.toLowerCase()}.</span>
           </p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
             Dành cho học sinh lớp 9 · Không lưu dữ liệu lên máy chủ
           </p>
         </div>

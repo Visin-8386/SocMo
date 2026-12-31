@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 // Trạm Kiểm Duyệt Cửa Bếp bản đầy đủ (10 món, kính lúp) nhúng cùng origin qua ThePassFrame.
 import { ThePassFrame } from "@/components/games/inspection/ThePassFrame";
 // Truyện tranh lật trang "Hộp mẫu biến mất" (an toàn thực phẩm — lưu mẫu 24 giờ ở 2–8°C).
-import { FlipbookComic } from "@/components/comics/FlipbookComic";
+import { ComicShelf } from "@/components/comics/ComicShelf";
 
 const ENV_ART: Record<string, string> = {
   "env-fine-dining": "fine-dining",
@@ -85,7 +85,7 @@ function FlipEnvironmentCard({
         tone="linen"
       />
       <div className="flex flex-1 flex-col p-5">
-        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">{env.subtitle}</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">{env.subtitle}</p>
         <h3 className="mt-1.5 font-display text-[22px] font-medium leading-tight text-ink">{env.title}</h3>
         <p className="mt-2.5 flex-1 text-[14px] leading-relaxed text-ink-muted">{env.frontText}</p>
         {isFavorite ? (
@@ -122,7 +122,7 @@ function FlipEnvironmentCard({
       style={!reducedMotion ? { transform: "rotateY(180deg)" } : undefined}
       aria-hidden={!reducedMotion ? !flipped : undefined}
     >
-      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">{env.subtitle}</p>
+      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">{env.subtitle}</p>
       <h3 className="mt-1.5 font-display text-[22px] font-medium leading-tight text-ink">{env.title}</h3>
 
       <ul className="mt-4 space-y-2.5">
@@ -262,7 +262,7 @@ export function Section02ExploreCareer() {
                 <Gamepad2 className="h-6 w-6" strokeWidth={1.5} />
               </span>
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-dark">
+                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-dark">
                   Mini-game · Chơi 2 phút
                 </p>
                 <p className="mt-1 font-display text-[22px] font-medium leading-snug text-paper">
@@ -367,7 +367,7 @@ export function Section02ExploreCareer() {
                         {activeMoment.tags.map((tag) => (
                           <li
                             key={tag}
-                            className="rounded-full border border-hairline-dark px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-parchment"
+                            className="rounded-full border border-hairline-dark px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] text-parchment"
                           >
                             {tag}
                           </li>
@@ -450,7 +450,7 @@ export function Section02ExploreCareer() {
                                     {moment.tags.map((tag) => (
                                       <li
                                         key={tag}
-                                        className="rounded-full border border-hairline-dark px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-parchment"
+                                        className="rounded-full border border-hairline-dark px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.12em] text-parchment"
                                       >
                                         {tag}
                                       </li>
@@ -469,32 +469,19 @@ export function Section02ExploreCareer() {
             </div>
           </div>
 
-          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-parchment/80" aria-live="polite">
+          <p className="mt-6 font-mono text-[12px] uppercase tracking-[0.12em] text-parchment/80" aria-live="polite">
             Đã xem {state.timelineViewed.length}/{blueprint.timeline.length} mốc giờ
           </p>
         </div>
       </div>
 
-      {/* ---------- 2.2 Truyện tranh lật trang: Hộp mẫu biến mất ---------- */}
+      {/* ---------- 2.2 Truyện tranh lật trang: kệ chọn 2 cuốn ---------- */}
       <div
         id="truyen-tranh"
         className="relative z-[2] border-y border-hairline bg-linen py-14 lg:py-20"
       >
         <div className="mx-auto w-full max-w-wide px-4 sm:px-5 lg:px-8">
-          <header className="mb-7 max-w-[62ch]">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
-              2.2 / Truyện tranh lật trang
-            </p>
-            <h2 className="mt-3 font-display text-[clamp(1.75rem,4.2vw,2.7rem)] font-medium leading-[1.12] text-ink">
-              Hộp mẫu <span className="italic text-accent">biến mất</span>
-            </h2>
-            <p className="mt-3 text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
-              Đêm đó, 22 giờ tan ca, Sóc Dẻ dặn ba hộp mẫu lưu phải để đủ 24 tiếng. Sáng hôm sau,
-              chỉ còn lại hai hộp. Bếp trưởng ngồi tỉnh bơ bảo “vẫn đang lưu” — em có tin không?
-              Mở truyện để tự tìm câu trả lời.
-            </p>
-          </header>
-          <FlipbookComic />
+          <ComicShelf />
         </div>
       </div>
 
@@ -502,7 +489,7 @@ export function Section02ExploreCareer() {
       <div className="bg-paper text-ink">
         <div className="mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
           <header className="max-w-[76ch]">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
               2.3 / Môi trường làm việc
             </p>
             <h2 className="mt-4 font-display text-[clamp(1.6rem,4vw,2.6rem)] font-medium leading-[1.12]">
@@ -525,13 +512,13 @@ export function Section02ExploreCareer() {
               />
             ))}
           </div>
-          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted" aria-live="polite">
+          <p className="mt-4 font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted" aria-live="polite">
             Đã chọn {state.favoriteEnvironments.length}/2 môi trường yêu thích
           </p>
 
           {/* Ledger cơ hội / thách thức */}
           <div data-perch data-perch-side="right" className="mt-16">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
               2.4 / Cơ hội &amp; thách thức
             </p>
             <h2 className="mt-4 font-display text-[clamp(1.6rem,4vw,2.6rem)] font-medium leading-[1.12]">
@@ -587,7 +574,7 @@ export function Section02ExploreCareer() {
                 >
                   {ledgerItems.map((item, i) => (
                     <li key={item} className="flex gap-3 py-4 text-[15px] leading-relaxed text-ink">
-                      <span className="font-mono text-[11px] leading-6 tracking-[0.12em] text-accent-deep">
+                      <span className="font-mono text-[12px] leading-6 tracking-[0.12em] text-accent-deep">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="min-w-0">{item}</span>
@@ -606,13 +593,13 @@ export function Section02ExploreCareer() {
                 ] as const
               ).map((column) => (
                 <div key={column.title}>
-                  <h3 className={cn("font-mono text-[11px] uppercase tracking-[0.12em]", column.tone)}>
+                  <h3 className={cn("font-mono text-[12px] uppercase tracking-[0.12em]", column.tone)}>
                     {column.title}
                   </h3>
                   <ul className="mt-3 divide-y divide-hairline border-y border-hairline">
                     {column.items.map((item, i) => (
                       <li key={item} className="flex gap-3 py-4 text-[15px] leading-relaxed text-ink">
-                        <span className="font-mono text-[11px] leading-6 tracking-[0.12em] text-ink-faint">
+                        <span className="font-mono text-[12px] leading-6 tracking-[0.12em] text-ink-faint">
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <span className="min-w-0">{item}</span>
@@ -630,18 +617,18 @@ export function Section02ExploreCareer() {
               </h3>
               <div className="mt-5 overflow-hidden rounded-3xl border border-hairline">
                 <div className="hidden grid-cols-2 bg-linen sm:grid" aria-hidden="true">
-                  <p className="border-r border-hairline px-5 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">Trên phim</p>
-                  <p className="px-5 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">Trong ca bếp thật</p>
+                  <p className="border-r border-hairline px-5 py-3 font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">Trên phim</p>
+                  <p className="px-5 py-3 font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">Trong ca bếp thật</p>
                 </div>
                 <dl className="divide-y divide-hairline">
                   {blueprint.myths.map((myth) => (
                     <div key={myth.id} className="grid sm:grid-cols-2">
                       <dt className="border-hairline px-5 py-4 sm:border-r">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-honey-deep sm:hidden">Trên phim</span>
+                        <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-honey-deep sm:hidden">Trên phim</span>
                         <span className="mt-1 block font-display text-[16px] italic leading-snug text-ink sm:mt-0">{myth.claim}</span>
                       </dt>
                       <dd className="bg-paper px-5 py-4">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-herb sm:hidden">Thực tế</span>
+                        <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-herb sm:hidden">Thực tế</span>
                         <span className="mt-1 block text-[14.5px] leading-relaxed text-ink-muted sm:mt-0">{myth.reality}</span>
                       </dd>
                     </div>
@@ -663,7 +650,7 @@ export function Section02ExploreCareer() {
       >
         <div className="mx-auto w-full max-w-wide px-4 sm:px-5 lg:px-8">
           <header className="mb-7 max-w-[62ch] lg:pr-56">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">
+            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
               2.5 / Mini-game
             </p>
             <h2 className="mt-3 font-display text-[clamp(1.75rem,4.2vw,2.7rem)] font-medium leading-[1.12] text-ink">

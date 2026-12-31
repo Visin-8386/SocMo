@@ -135,7 +135,7 @@ export function Section01SelfDiscovery() {
                 className="relative z-[5] mx-auto max-w-3xl rounded-3xl border border-hairline bg-paper p-5 shadow-[0_18px_50px_-30px_rgba(28,25,23,0.45)] sm:p-8"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted" aria-live="polite">
+                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted" aria-live="polite">
                     Câu {String(step + 1).padStart(2, "0")} / {String(blueprint.quiz.length).padStart(2, "0")}
                   </p>
                   <button
@@ -143,7 +143,7 @@ export function Section01SelfDiscovery() {
                     onClick={goBack}
                     disabled={step === 0 || pendingIndex !== null}
                     className={cn(
-                      "flex min-h-11 items-center gap-1.5 rounded-full px-3 font-mono text-[11px] uppercase tracking-[0.12em] transition-opacity",
+                      "flex min-h-11 items-center gap-1.5 rounded-full px-3 font-mono text-[12px] uppercase tracking-[0.12em] transition-opacity",
                       step === 0 ? "cursor-not-allowed text-ink-faint opacity-50" : "text-ink active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent",
                     )}
                   >
@@ -223,7 +223,7 @@ export function Section01SelfDiscovery() {
                               </span>
                               <span className="mt-0.5 block text-[13px] leading-snug text-ink-muted">{option.hint}</span>
                             </span>
-                            <span className="shrink-0 font-mono text-[11px] tracking-[0.12em] text-ink-faint" aria-hidden="true">
+                            <span className="shrink-0 font-mono text-[12px] tracking-[0.12em] text-ink-faint" aria-hidden="true">
                               {LETTERS[index]}
                             </span>
                           </button>
@@ -233,7 +233,7 @@ export function Section01SelfDiscovery() {
                   </motion.div>
                 </AnimatePresence>
 
-                <p className="mt-5 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-ink-faint">
+                <p className="mt-5 text-center font-mono text-[12px] uppercase tracking-[0.12em] text-ink-faint">
                   Chọn xong sẽ tự chuyển sang câu kế · Không có đáp án sai
                 </p>
               </motion.div>
@@ -256,7 +256,7 @@ export function Section01SelfDiscovery() {
                       <MascotSocMo variant="chef" size={56} title="" />
                     </span>
                   </div>
-                  <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
+                  <p className="mt-5 font-mono text-[12px] uppercase tracking-[0.12em] text-accent">
                     Hình mẫu của bạn
                   </p>
                   <h2 className="mt-2 font-display text-3xl font-medium leading-tight text-ink">
@@ -271,11 +271,11 @@ export function Section01SelfDiscovery() {
                   </p>
                   <dl className="mt-6 divide-y divide-hairline border-y border-hairline">
                     <div className="py-3.5">
-                      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-herb">Điểm sáng</dt>
+                      <dt className="font-mono text-[12px] uppercase tracking-[0.12em] text-herb">Điểm sáng</dt>
                       <dd className="mt-1 text-[15px] leading-relaxed text-ink">{archetype.brightSpot}</dd>
                     </div>
                     <div className="py-3.5">
-                      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-honey">Điểm cần rèn</dt>
+                      <dt className="font-mono text-[12px] uppercase tracking-[0.12em] text-honey">Điểm cần rèn</dt>
                       <dd className="mt-1 text-[15px] leading-relaxed text-ink">{archetype.toGrow}</dd>
                     </div>
                   </dl>
@@ -304,7 +304,7 @@ export function Section01SelfDiscovery() {
 
                 {/* Radar 5 tố chất */}
                 <article className="rounded-3xl border border-hairline bg-paper p-6 sm:p-8">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
+                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent">
                     Radar 5 tố chất
                   </p>
                   <h2 className="mt-2 font-display text-2xl font-medium text-ink">Bản đồ sức mạnh của bạn</h2>
@@ -335,7 +335,7 @@ export function Section01SelfDiscovery() {
         <div id="diem-manh" data-perch data-perch-side="right" className="mt-16 scroll-mt-24">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-[62ch]">
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-deep">1.2 / Điểm mạnh hiện có</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">1.2 / Điểm mạnh hiện có</p>
               <h2 className="mt-3 font-display text-[clamp(1.5rem,4vw,2.3rem)] font-medium leading-[1.15] text-ink">
                 Những gì bạn đã có sẵn
               </h2>
@@ -345,7 +345,7 @@ export function Section01SelfDiscovery() {
             </div>
             <p
               className={cn(
-                "rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em]",
+                "rounded-full border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em]",
                 selectedStrengths >= 3
                   ? "border-herb bg-[#EAF0E4] text-herb"
                   : "border-hairline bg-paper text-ink-muted",

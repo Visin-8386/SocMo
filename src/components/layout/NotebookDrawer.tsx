@@ -137,7 +137,7 @@ export function NotebookDrawer({
                   className="h-11 w-11 shrink-0 rounded-full border border-hairline object-cover"
                 />
                 <div className="min-w-0">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
+                  <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent">
                     Sổ tay hành trình
                   </p>
                   <h2 id="notebook-title" className="mt-1 truncate font-display text-xl font-medium leading-tight">
@@ -169,7 +169,7 @@ export function NotebookDrawer({
                     >
                       <span
                         className={cn(
-                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[11px]",
+                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[12px]",
                           chapter.done
                             ? "border-herb bg-[#EAF0E4] text-herb"
                             : "border-hairline bg-paper text-ink-muted",
@@ -191,7 +191,7 @@ export function NotebookDrawer({
               </ol>
 
               <div className="mt-6 border-t border-hairline pt-5">
-                <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+                <h3 className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
                   Tóm tắt đã lưu
                 </h3>
                 <dl className="mt-3 space-y-3 text-sm leading-relaxed">
