@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Chiếc thớt vạn năng — LeafThrough</title>
+<meta name="description" content="Truyện tranh lật trang 3D “Chiếc thớt vạn năng” dựng bằng LeafThrough: bài học về nhiễm chéo trong bếp chú Tám.">
+<style>
+:root{--ink:#3b2a22;--accent:#a94405;--line:#e5d2b6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(95% 78% at 50% 34%,#fffdf7 0%,#f8ecda 58%,#ead7bc 100%);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+header,footer{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 16px;flex:0 0 auto}
+h1{margin:0;font-size:18px;font-weight:600;letter-spacing:.01em;color:#143c5e}
+button{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:rgba(255,253,248,.94);border:1px solid var(--line);border-radius:999px;padding:6px 15px;cursor:pointer;box-shadow:0 6px 18px -12px rgba(92,55,25,.6)}
+button:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:#fffdf7}
+button:disabled{opacity:.3;cursor:default}
+#stage{flex:1 1 auto;min-height:0;position:relative}
+leaf-through{width:100%;height:100%}
+#num{min-width:110px;text-align:center;font-size:15px;font-weight:700}
+#track{width:min(60vw,340px);height:5px;border-radius:3px;background:#d9c3a5;overflow:hidden}
+#bar{height:100%;width:0;background:var(--accent);transition:width .25s}
+figure{margin:0}
+figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","leafthrough/element":"./vendor/leafthrough/dist/element.js"}}
+</script>
+</head>
+<body>
+<header>
+  <button id="prev" type="button" aria-label="Trang trước">◀</button>
+  <h1>Chiếc thớt vạn năng</h1>
+  <button id="next" type="button" aria-label="Trang sau">▶</button>
+</header>
+<div id="stage">
+  <leaf-through id="book" layout="auto" page-aspect="1.2" loop label="Chiếc thớt vạn năng" keyboard="global">
+      <figure>
+        <img src="pages/01.webp" alt="Bìa: chú Tám giơ chiếc thớt cũ như giơ cúp vô địch, Bống lo lắng nhìn theo." />
+        <figcaption>CHIẾC THỚT VẠN NĂNG Chuyện vui trong bếp chú Tám</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/02.webp" alt="Chín giờ sáng, chú Tám khoe chiếc thớt đã theo chú mười năm với phụ bếp Bống." />
+        <figcaption>9 giờ sáng, bếp ăn trưa. Chú Tám khoe &quot;báu vật&quot; với phụ bếp mới. Em này theo chú 10 năm, cái gì cũng chặt! Dạ... nhìn là biết 10 năm ạ.</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/03.webp" alt="Chú Tám rửa gà sống dưới vòi, nước mang vi khuẩn bắn sang rổ dưa leo." />
+        <figcaption>TÓE! Trước khi chặt, chú cho gà đi tắm. Gà phải tắm kỹ thì mới thơm! Chú ơi! Nước văng qua rổ dưa rồi!</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/04.webp" alt="Chú Tám chặt gà bôm bốp, Bống lấy nắp nồi làm khiên." />
+        <figcaption>BỐP! BỐP! BỐP! Chặt gà là phải có khí thế! Khí thế bay tới tận đây luôn!</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/05.webp" alt="Chú Tám rút khăn trên vai quẹt thớt một đường rồi tuyên bố sạch bong." />
+        <figcaption>QUẸT! Cái khăn vắt vai xuất chiêu. Quẹt một phát... SẠCH BONG!</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/06.webp" alt="Bống kể cái khăn đã lau mồ hôi, lau bàn rồi lau dép." />
+        <figcaption>XOẸT 1. Lau mồ hôi 2. Lau bàn 3. Lau... dép Khăn đó nãy chú lau mồ hôi, lau bàn, lau cả dép... Thì dép chú cũng sạch!</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/07.webp" alt="Nhìn từ trên xuống: chú thái dưa leo ngay trên chiếc thớt vừa chặt gà sống." />
+        <figcaption>CỘP CỘP Món tiếp theo: gỏi dưa leo. Vẫn chiếc thớt đó, vẫn con dao đó. Gỏi mát ruột, lên bàn liền! Dưa leo ăn sống: không còn lần nấu nào để diệt vi khuẩn dính vào.</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/08.webp" alt="Phóng to mặt thớt: cả nhà vi khuẩn xách va li dọn sang dưa leo." />
+        <figcaption>Thứ mà mắt chú Tám không nhìn thấy... Anh em ơi, dọn nhà qua dưa leo! Có dao chở, khỏe re! Mấy cái rãnh này ấm cúng ghê.</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/09.webp" alt="Mắt Bống bốc lửa. Bống lao tới giật đĩa gỏi và hét dừng lại." />
+        <figcaption>DỪNG LẠIIII! Gỏi của chú! (quay chậm)</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/10.webp" alt="Bống đưa ra ba chiếc thớt ba màu cho ba loại thực phẩm. Chú Tám kêu chỉ có hai tay." />
+        <figcaption>Thịt sống gà, heo, cá Rau củ rửa, cắt Đồ ăn ngay chín, gỏi, trái cây Mỗi loại một thớt ạ. Dao cũng vậy! Ba cái lận? Chú có hai tay thôi! Thì mỗi lần chú cầm một cái! Màu thớt là quy ước riêng của bếp này</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/11.webp" alt="Chị Hạnh báo mười phút nữa đoàn kiểm tra tới. Chú Tám sốc đến đánh rơi vá." />
+        <figcaption>còn 10 phút 10 phút nữa có đoàn kiểm tra nha! HẢ?! KENG!</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/12.webp" alt="Chú Tám dán giấy ba màu lên thớt cũ để làm thớt ba trong một." />
+        <figcaption>XÈO... XẸT Kế hoạch khẩn cấp: giấy màu và băng keo. Thớt BA TRONG MỘT. Chú đúng là thiên tài! Chú ơi... Bên dưới vẫn là một chiếc thớt, một lớp vi khuẩn.</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/13.webp" alt="Đúng mười phút sau, trưởng đoàn nhấc thớt lên, giấy màu bong ra lủng lẳng." />
+        <figcaption>KT BỘP Đúng 10 phút sau... Thớt nhà mình... đang thay da hả anh? Dạ... nó đang tuổi lớn.</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/14.webp" alt="Trưởng đoàn giải thích phải có dụng cụ riêng. Chú Tám cúi đầu nhận lỗi." />
+        <figcaption>KT Thịt sống một bộ, đồ ăn ngay một bộ. Giấy dán không tính! Tôi sai rồi. Tôi xin làm lại. Luật An toàn thực phẩm 2010, Điều 29: có dụng cụ, đồ chứa đựng riêng cho thực phẩm sống và thực phẩm chín.</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/15.webp" alt="Đĩa gỏi bị bỏ vào thùng. Thớt, dao được cọ rửa lại." />
+        <figcaption>Đĩa gỏi bị bỏ. Thớt, dao, bàn được rửa lại. Tiếc đĩa gỏi quá... Khách đau bụng còn tiếc hơn chú ơi.</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/16.webp" alt="Chú Tám rửa tay đầy bọt trong bồn. Bống cầm đồng hồ bắt đếm đủ hai mươi giây, và dặn đừng rửa gà sống." />
+        <figcaption>20 giây CHÀ CHÀ Xà phòng, chà đủ 20 giây. Chú đếm đi! Một... hai... ba... bảy... mười... HAI MƯƠI! Bống dặn thêm: gà sống đừng rửa dưới vòi, nước bắn mang vi khuẩn đi khắp nơi.</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/17.webp" alt="Chiếc thớt cũ được đóng khung treo tường, nghỉ hưu trong danh dự." />
+        <figcaption>NGHỈ HƯU TRONG DANH DỰ Thớt mòn, nhiều rãnh sâu khó rửa thì nên thay. 10 năm bên nhau... em đi nghỉ nhé. BỘP BỘP</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/18.webp" alt="Chú Tám lại định chặt gà sống trên thớt trắng, cả bếp hét lên." />
+        <figcaption>KT Rồi! Thớt mới bóng loáng, mình chặt gà thôi! CHÚ TÁMMMM! (Thớt trắng là của đồ ĂN NGAY!)</figcaption>
+      </figure>
+      <figure>
+        <img src="pages/19.webp" alt="Sổ tay của Bống: năm điều nhớ để tránh nhiễm chéo." />
+        <figcaption>SỔ TAY CỦA BỐNG 1 Thịt, cá sống dùng thớt, dao riêng; đồ ăn ngay, kể cả gỏi, dùng bộ khác. 2 Xong đồ sống: rửa tay bằng xà phòng đủ 20 giây, rửa thớt và dao. 3 Đừng rửa gà sống dưới vòi: nước bắn mang vi khuẩn đi xa. 4 Khăn lau phải sạch, thay thường xuyên; đừng vắt vai lau mọi thứ. 5 Thớt mòn, rãnh sâu thì thay. Giấy màu không cứu được! Thớt sạch không phải là thớt trông sạch. Tham khảo: Luật ATTP 55/2010/QH12; WHO, &quot;Năm chìa khóa&quot;; khuyến cáo USDA.</figcaption>
+      </figure>
+  </leaf-through>
+</div>
+<footer aria-label="Lật trang">
+  <span id="num" aria-live="polite">Bìa</span>
+  <div id="track" aria-hidden="true"><div id="bar"></div></div>
+</footer>
+<script type="module">
+import "leafthrough/element";
+const book = document.getElementById("book");
+book.options = {
+  paper: { backColor: "#fffaf0", grainStrength: 0.06, roughness: 0.62 },
+  lighting: {
+    ambient: { sky: "#fffdf7", ground: "#d9c4a5", intensity: 1.75 },
+    sun: { color: "#fff4de", intensity: 1.25, position: [1.2, 1.8, 2.4] },
+    floorShadow: 0.18,
+  },
+};
+const num = document.getElementById("num"), bar = document.getElementById("bar");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+const LAST = 18;
+const label = i => i === 0 ? "Bìa" : i === LAST ? "Sổ tay" : `Trang ${i} / ${LAST - 1}`;
+function sync() {
+  const p = book.page;
+  num.textContent = label(p);
+  bar.style.width = (p / LAST * 100) + "%";
+  prev.disabled = p === 0;
+  next.textContent = p === LAST ? "↺" : "▶";
+  next.setAttribute("aria-label", p === LAST ? "Đọc lại từ đầu" : "Trang sau");
+}
+book.addEventListener("pagechange", sync);
+book.addEventListener("ready", sync);
+prev.onclick = () => book.prev();
+next.onclick = () => book.page === LAST ? book.goTo(0, { animate: true }) : book.next();
+sync();
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@ const eslintConfig = [
   ...nextVitals,
   ...nextTs,
   {
-    ignores: [".next/**", "node_modules/**", "out/**", "soc-*.html", "soc-*.js"],
+    ignores: [".next/**", "node_modules/**", "out/**", "soc-*.html", "soc-*.js", "public/thot/vendor/**"],
   },
 ];
 

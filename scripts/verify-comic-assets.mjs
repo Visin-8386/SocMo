@@ -110,7 +110,7 @@ for (const file of [...comicSources, join(ROOT, "src", "components", "comics", "
 
 /* 4. Service worker */
 const sw = readFileSync(join(ROOT, "public", "sw.js"), "utf8");
-if (!/const CACHE = "viet-len-uoc-mo-v22"/.test(sw)) errors.push("sw.js: cache chưa lên v22");
+if (!/const CACHE = "viet-len-uoc-mo-v23"/.test(sw)) errors.push("sw.js: cache chưa lên v23");
 if (!/"truyen-tranh"/.test(sw)) errors.push("sw.js: thiếu precache \"truyen-tranh\"");
 if (/truyen-tranh\/hop-mau-bien-mat\.html/.test(sw)) errors.push("sw.js: còn precache trang HTML cũ");
 
@@ -154,4 +154,4 @@ if (errors.length) {
 console.log("ĐẠT kiểm tra asset truyện tranh 3D:");
 for (const line of info) console.log(" · " + line);
 console.log(` · ${comicSources.length} file mã nguồn truyện đã quét (không iframe, không URL ngoài)`);
-console.log(" · SW v22 precache /truyen-tranh · đủ 6 panel · bản iframe cũ đã xoá");
+console.log(" · SW v23 precache /truyen-tranh · đủ 6 panel · bản iframe cũ đã xoá");

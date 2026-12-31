@@ -14,11 +14,13 @@
     "assets:cuon": "python scripts/build-cuon-frames.py",
     "check:cuon": "node scripts/verify-cuon-assets.mjs",
     "e2e:cuon": "node scripts/e2e-demo-cuon.mjs",
+    "assets:thot": "node scripts/build-thot-pages.mjs",
     "verify:comic": "node scripts/verify-comic-assets.mjs",
     "e2e:comic": "node scripts/e2e-comic.mjs",
     "qa": "node scripts/qa-overflow.mjs"
   },
   "dependencies": {
+    "leafthrough": "^0.1.8",
     "lucide-react": "^0.462.0",
     "modern-screenshot": "^4.7.0",
     "motion": "^15.0.3",

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chiếc thớt vạn năng</title>
+<meta name="description" content="Truyện tranh lật trang vui về đầu bếp chú Tám và chiếc thớt dùng chung cho mọi thứ. Vuốt, chạm hoặc bấm mũi tên để đọc; bài học về nhiễm chéo trong bếp.">
+<style>
+/* DÁN LẠI 6 DÒNG @font-face (PH và BG) TỪ FILE GỐC VÀO ĐÂY */
+
+:root{--bg:#231a19;--ink:#fff6e3;--gold:#ffc93c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(120% 90% at 50% 40%,#4a3431,var(--bg));color:var(--ink);font-family:'PH','Comic Sans MS',cursive}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100vh;height:100dvh;overflow:hidden}
+#book{--w:min(calc(100vw - 16px),calc((100vh - 96px) * .8333),660px);--w:min(calc(100vw - 16px),calc((100dvh - 96px) * .8333),660px);width:var(--w);height:calc(var(--w) * 1.2);display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:6px;background:#fffaf0;box-shadow:0 2px 0 #fffaf0,0 18px 50px #000a}
+#book::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;position:relative;cursor:pointer;-webkit-user-select:none;user-select:none}
+.page svg{display:block;width:100%;height:100%;font-family:'PH','Comic Sans MS',cursive}
+#track{width:min(60vw,340px);height:5px;border-radius:3px;background:#ffffff28}
+#bar{height:100%;width:0;border-radius:3px;background:var(--gold);transition:width .25s}
+nav{display:flex;gap:18px;align-items:center;font-size:19px;-webkit-user-select:none;user-select:none}
+button{font:inherit;width:52px;height:40px;border:2px solid var(--ink);border-radius:20px;background:transparent;color:var(--ink);cursor:pointer}
+@media (hover:hover){button:hover:not(:disabled){background:var(--gold);border-color:var(--gold);color:#231a19}}
+button:disabled{opacity:.25;cursor:default}
+button:focus-visible,#book:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#num{min-width:110px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1 class="sr">Chiếc thớt vạn năng, truyện tranh lật trang</h1>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3" cy="3" r="2.1" fill="#231815"/></pattern>
+  <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8fa"/><stop offset=".55" stop-color="#b9c6cf"/><stop offset="1" stop-color="#8d9ca8"/></linearGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc6f2"/><stop offset="1" stop-color="#d8f1ff"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c391"/><stop offset="1" stop-color="#d99d66"/></linearGradient>
+  <radialGradient id="vig" cx=".5" cy=".42" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3a1d12" stop-opacity=".3"/></radialGradient>
+</defs></svg>
+<div id="book" tabindex="0" aria-label="Các trang truyện"></div>
+<div id="track" aria-hidden="true"><div id="bar"></div></div>
+<nav aria-label="Lật trang">
+  <button id="prev" type="button" aria-label="Trang trước">◀</button>
+  <span id="num" aria-live="polite">Bìa</span>
+  <button id="next" type="button" aria-label="Trang sau">▶</button>
+</nav>
+<script>
+const K='#231815';
+const S=(w=4)=>`stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+let UID=0; const uid=()=>'u'+(++UID);
+const f1=n=>Math.round(n*10)/10;
+/* khối tô hai sắc độ: phần lệch đi của chính hình đó thành mảng tối */
+function cel(d,base,shade,dx=-9,dy=-8,w=4.5){
+  const id=uid();
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${shade}"/><g clip-path="url(#${id})"><path d="${d}" fill="${base}" transform="translate(${dx} ${dy})"/></g><path d="${d}" fill="none" ${S(w)}/>`;
+}
+const line=(d,w=3,c=K,extra='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const shape=(d,fill,w=4)=>`<path d="${d}" fill="${fill}" ${w?S(w):''}/>`;
+const circ=(x,y,r,fill,w=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${w?S(w):''}/>`;
+const ell=(x,y,rx,ry,fill,w=0,extra='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${w?S(w):''} ${extra}/>`;
+const G=(x,y,s,inner,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${inner}</g>`;
+const txt=(x,y,t,size=26,fill=K,anchor='middle',extra='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${fill}" ${extra}>${esc(t)}</text>`;
+
+/* ================= NHÂN VẬT ================= */
+const WHO={
+ tam :{skin:'#f6c497',sh:'#df9f72',hair:'#3b2620',top:'#ffffff',tsh:'#cfd9e6',w:68},
+ bong:{skin:'#ffd9b3',sh:'#eeb08a',hair:'#4a2c22',top:'#ffe9a8',tsh:'#e9c66b',w:48},
+ hanh:{skin:'#fbcfa8',sh:'#e2a57f',hair:'#6a3626',top:'#8c6fd1',tsh:'#6a50ab',w:52},
+ doan:{skin:'#e9b489',sh:'#c98d64',hair:'#8b8684',top:'#86b4d9',tsh:'#5f8fb8',w:62}
+};
+const HEAD={
+ tam:'M-62 -12 C-66 -66 66 -66 62 -12 C68 30 44 66 0 68 C-44 66 -68 30 -62 -12Z',
+ bong:'M-53 -10 C-56 -66 56 -66 53 -10 C54 28 26 57 0 57 C-26 57 -54 28 -53 -10Z',
+ hanh:'M-52 -12 C-55 -66 55 -66 52 -12 C52 28 24 60 0 60 C-24 60 -52 28 -52 -12Z',
+ doan:'M-57 -18 C-58 -68 58 -68 57 -18 L54 22 C48 52 24 64 0 64 C-24 64 -48 52 -54 22Z'
+};
+/* mắt, mày, miệng */
+function face(who,e){
+  const t=who==='tam', ex=t?23:21, ey=t?-9:-7, my=t?38:28, lash=who==='bong'||who==='hanh';
+  const eyeOpen=(x,rx,ry,p,look=0)=>ell(x,ey,rx,ry,'#fff',3)+circ(x+look,ey+1,p,K,0)+circ(x+look+p*.35,ey-p*.4,p*.38,'#fff',0)+(lash?line(`M${x+(x<0?-rx:rx)} ${ey-4} l${x<0?-7:7} -5`,3):'');
+  let eyes='',brow='',mouth='',fx='';
+  const B=(a,b,c,d,w=t?9:5)=>line(`M${-ex-15} ${ey+a} Q${-ex} ${ey+b} ${-ex+14} ${ey+c}`,w,d)+line(`M${ex+15} ${ey+a} Q${ex} ${ey+b} ${ex-14} ${ey+c}`,w,d);
+  const hc=WHO[who].hair;
+  const arcs=up=>line(`M${-ex-12} ${ey+3} q12 ${up} 24 0`,5)+line(`M${ex-12} ${ey+3} q12 ${up} 24 0`,5);
+  if(e==='happy'){eyes=arcs(-17);brow=B(-20,-29,-22,hc);}
+  else if(e==='proud'){eyes=arcs(-12);brow=line(`M${-ex-15} ${ey-20} q15 -10 30 -2`,t?9:5,hc)+line(`M${ex-15} ${ey-28} q15 -8 30 2`,t?9:5,hc);}
+  else if(e==='shut'){eyes=arcs(8);brow=B(-20,-21,-19,hc);}
+  else if(e==='shock'){eyes=eyeOpen(-ex,15,19,3.5)+eyeOpen(ex,15,19,3.5);brow=B(-30,-44,-35,hc);}
+  else if(e==='angry'){eyes=eyeOpen(-ex,12,11,5.5,2)+eyeOpen(ex,12,11,5.5,-2);brow=B(-26,-15,-4,hc,t?11:7);}
+  else if(e==='sad'){eyes=eyeOpen(-ex,11,12,6)+eyeOpen(ex,11,12,6);brow=B(-8,-18,-28,hc);}
+  else if(e==='sweat'){eyes=eyeOpen(-ex,12,13,4)+eyeOpen(ex,12,13,4);brow=B(-13,-22,-29,hc);}
+  else if(e==='side'){eyes=eyeOpen(-ex,12,10,5,6)+eyeOpen(ex,12,10,5,6);brow=B(-17,-18,-16,hc);fx+=line(`M${-ex-13} ${ey-5} h26`,4)+line(`M${ex-13} ${ey-5} h26`,4);}
+  else {eyes=eyeOpen(-ex,11,13,6)+eyeOpen(ex,11,13,6);brow=B(-19,-24,-20,hc);}
+  const tongue=(y,w)=>ell(0,y,w,7,'#ef7d77');
+  if(e==='happy') mouth=shape(`M-23 ${my-4} Q0 ${my+2} 23 ${my-4} Q18 ${my+27} 0 ${my+27} Q-18 ${my+27} -23 ${my-4}Z`,'#8f2b28',3.5)+tongue(my+19,11)+shape(`M-19 ${my-2} Q0 ${my+2} 19 ${my-2} L17 ${my+4} Q0 ${my+8} -17 ${my+4}Z`,'#fff',0);
+  else if(e==='proud') mouth=line(`M-18 ${my+6} Q4 ${my+20} 24 ${my-2}`,4.5);
+  else if(e==='shock') mouth=ell(0,my+10,15,21,'#6d1f1c',3.5)+tongue(my+22,9);
+  else if(e==='angry') mouth=shape(`M-26 ${my} Q0 ${my-10} 26 ${my} Q20 ${my+32} 0 ${my+32} Q-20 ${my+32} -26 ${my}Z`,'#6d1f1c',3.5)+tongue(my+23,13)+shape(`M-21 ${my-1} Q0 ${my-8} 21 ${my-1} L19 ${my+6} Q0 ${my+1} -19 ${my+6}Z`,'#fff',0);
+  else if(e==='sad') mouth=line(`M-17 ${my+17} Q0 ${my-1} 17 ${my+17}`,4.5);
+  else if(e==='sweat') mouth=line(`M-21 ${my+10} q7 -9 14 0 t14 0 t14 -1`,4);
+  else if(e==='side') mouth=line(`M-14 ${my+10} q16 4 28 -5`,4.5);
+  else if(e==='shut') mouth=ell(2,my+8,8,6,'#8f2b28',3);
+  else mouth=line(`M-13 ${my+8} q13 3 26 0`,4.5);
+  if(e==='sweat'||e==='shock') fx+=shape(`M${t?64:55} -44 q19 27 0 37 q-19 -10 0 -37z`,'#9bdcff',3)+line(`M${t?61:52} -20 q-2 7 4 9`,3,'#fff');
+  if(e==='sad'||e==='sweat') for(let i=0;i<4;i++) fx+=line(`M${-30+i*11} -54 v${14+(i%2)*6}`,3,'#5b78b8');
+  if(e==='angry') fx+=line('M40 -54 q9 6 3 14 M54 -54 q-9 6 -3 14 M36 -48 q11 4 22 0 M36 -38 q11 -4 22 0',3.5,'#d7372c');
+  const blush=ell(-40,t?16:13,11,7,'#ff7f74',0,'opacity=".5"')+ell(40,t?16:13,11,7,'#ff7f74',0,'opacity=".5"');
+  return {blush,eyes,brow,mouth,fx};
+}
+function headArt(who,e){
+  const c=WHO[who],f=face(who,e),hr=HEAD[who],r=who==='tam'?62:54;
+  const ears=[-1,1].map(d=>circ(d*(r+1),2,14,c.skin)+line(`M${d*(r+1)} -4 q${d*6} 6 0 12`,2.5)).join('');
+  let back='',front='',over='';
+  if(who==='tam'){
+    front=shape('M-61 -18 q-8 22 6 42 q4 -18 12 -30z',c.hair,3)+shape('M61 -18 q8 22 -6 42 q-4 -18 -12 -30z',c.hair,3);
+    over=cel('M0 22 C-12 10 -34 16 -48 34 C-40 34 -38 40 -30 44 C-18 46 -6 40 0 33 C6 40 18 46 30 44 C38 40 40 34 48 34 C34 16 12 10 0 22Z',c.hair,'#231612',-4,-5,3)
+      +ell(0,13,15,12,'#f0b183',3)+ell(-4,9,5,3,'#fff',0,'opacity=".7"')
+      +cel('M-48 -46 C-96 -54 -90 -122 -40 -112 C-38 -150 30 -156 40 -116 C92 -132 100 -58 48 -46Z','#fff','#d3dce8',-10,-9)
+      +line('M-34 -56 q-6 -26 -16 -38 M2 -58 q0 -34 -6 -50 M36 -56 q6 -24 18 -38',3,'#9aa8ba')
+      +cel('M-52 -36 L-49 -64 Q0 -76 49 -64 L52 -36 Q0 -52 -52 -36Z','#fff','#d3dce8',-6,-6);
+  }
+  if(who==='bong'){
+    back=cel('M38 -30 C96 -46 116 26 84 74 C86 46 66 44 60 56 C56 24 46 8 34 -2Z',c.hair,'#2e1a14')+circ(52,-26,10,'#e4472f',3);
+    front=cel('M-55 0 C-66 -76 60 -82 56 -2 C46 -12 38 -22 34 -36 C24 -22 4 -14 -14 -14 C-6 -20 -2 -28 -2 -34 C-14 -18 -34 -8 -55 0Z',c.hair,'#2e1a14',-7,-7)
+      +line('M-34 -40 q14 -14 34 -14',4,'#8a5a46');
+    over=line('M0 6 q5 8 -3 10',3)+`<g fill="#ffffff22" ${S(3.5)}><circle cx="-21" cy="-7" r="19"/><circle cx="21" cy="-7" r="19"/></g>`+line('M-2 -10 q2 -4 4 0 M-40 -10 l-12 -4 M40 -10 l12 -4',3.5)+line('M-33 -16 l8 -6 M9 -16 l8 -6',3,'#fff')
+      +cel('M-52 -38 C-30 -82 34 -82 52 -38 C26 -56 -24 -56 -52 -38Z','#3e9b5f','#2b7a47',-5,-5,3.5)+[[-24,-58],[0,-66],[25,-57]].map(p=>circ(p[0],p[1],3,'#fff',0)).join('');
+  }
+  if(who==='hanh'){
+    back=cel('M-68 62 C-84 -40 -52 -76 0 -76 C52 -76 84 -40 68 62 Q48 78 34 56 L-34 56 Q-48 78 -68 62Z',c.hair,'#46221a');
+    front=cel('M-55 -2 C-58 -70 56 -76 56 -4 C36 -10 18 -24 10 -44 C-4 -22 -28 -8 -55 -2Z',c.hair,'#46221a',-6,-6)+line('M-30 -46 q16 -16 36 -12',4,'#a8664c');
+    over=line('M0 7 q5 8 -3 10',3)+circ(-54,20,6,'#ffc93c',2.5)+circ(54,20,6,'#ffc93c',2.5);
+  }
+  if(who==='doan'){
+    front=cel('M-58 -12 C-72 -78 70 -84 59 -12 C54 -28 48 -36 40 -40 C16 -30 -24 -34 -36 -44 C-46 -36 -54 -26 -58 -12Z',c.hair,'#6b6664',-7,-6);
+    over=line('M2 -2 q10 16 -6 19',3.5)+`<g fill="#ffffff22" ${S(4.5)}><rect x="-44" y="-24" width="39" height="31" rx="7"/><rect x="5" y="-24" width="39" height="31" rx="7"/></g>`+line('M-5 -14 h10 M-38 -16 l9 -5 M11 -16 l9 -5',3.5);
+  }
+  return back+ears+cel(hr,c.skin,c.sh,-8,-9)+f.blush+front+f.eyes+f.brow+f.mouth+over+f.fx;
+}
+function torsoArt(who,o){
+  const c=WHO[who],w=c.w;
+  const neck=shape('M-20 42 h40 v40 h-40z',c.sh,3.5);
+  const body=cel(`M${-w-20} 340 C${-w-26} 170 ${-w-8} 88 -30 66 L30 66 C${w+8} 88 ${w+26} 170 ${w+20} 340Z`,c.top,c.tsh,-14,-6);
+  let d='';
+  if(who==='tam'){
+    d=line('M30 92 Q44 180 36 330',3)+[[-24,142],[-25,184],[-26,226],[22,142],[22,184],[22,226]].map(p=>circ(p[0],p[1],7.5,'#2f3f63',2.5)).join('')
+     +cel('M-42 62 L0 108 L42 62 Q0 84 -42 62Z','#e4472f','#b52f20',-4,-5,3.5)+cel('M-11 98 l11 -9 l11 9 l-4 28 l-7 8 l-7 -8z','#e4472f','#b52f20',-3,-3,3)
+     +shape('M-34 60 l-14 26 l30 -8z','#fff',3)+shape('M34 60 l14 26 l-30 -8z','#fff',3);
+    if(o.towel) d+=cel('M40 70 q34 -8 50 12 l-2 116 q-20 10 -42 -2z','#e6dfc4','#c3b894',-6,-5,3.5)+ell(70,120,10,8,'#a3905a')+ell(60,160,7,9,'#8a6a45')+line('M52 176 h30 M52 184 h30',3,'#c0453a');
+  }
+  if(who==='bong'){
+    d=line('M-22 66 Q0 90 22 66',3.5)+line('M-30 74 L-38 122 M30 74 L38 122',9,'#2b7a47')
+     +cel('M-42 116 Q0 108 42 116 L46 170 L68 340 L-68 340 L-46 170Z','#3e9b5f','#2b7a47',-10,-6)
+     +shape('M-28 196 h56 v30 q-28 14 -56 0z','#56b877',3)+circ(-37,124,5,'#ffc93c',2)+circ(37,124,5,'#ffc93c',2);
+  }
+  if(who==='hanh'){
+    d=shape('M-24 66 L0 130 L24 66Z','#fff',3.5)+line('M-30 68 L0 140 L30 68',4)+line('M-18 72 L4 176 M20 72 L4 176',3,'#e4472f')+shape('M-14 176 h36 v44 h-36z','#fff',3)+line('M-7 192 h22 M-7 204 h16',2.5);
+  }
+  if(who==='doan'){
+    d=shape('M-28 62 L0 92 L-12 104 L-38 76Z','#fff',3)+shape('M28 62 L0 92 L12 104 L38 76Z','#fff',3)+cel('M-9 92 h18 l8 74 l-17 20 l-17 -20z','#2f3f63','#1f2c49',-4,-4,3)
+     +shape('M26 130 h44 v30 h-44z','#ffc93c',3)+txt(48,151,'KT',19);
+  }
+  return neck+body+d;
+}
+/* bàn tay: gốc ở cổ tay, hướng +x */
+function hand(x,y,ang,type,skin,sh,s=1){
+  let a='';
+  if(type==='open'){
+    const F=['M14 -11 L36 -24','M18 -3 L47 -8','M18 7 L45 9','M13 14 L35 24','M6 -12 L14 -32'];
+    a=F.map(d=>line(d,17)).join('')+circ(10,0,17,skin,4)+F.map(d=>line(d,10,skin)).join('')+circ(10,0,13,skin,0)+line('M8 8 q10 3 16 -4',2.5);
+  }else if(type==='point'){
+    a=line('M16 -8 L50 -10',18)+line('M16 -8 L50 -10',11,skin)+cel('M-4 -16 C14 -22 30 -14 29 0 C31 15 16 22 2 19 C-8 16 -9 -6 -4 -16Z',skin,sh,-4,-5,4)+line('M16 3 q8 1 11 4 M14 11 q7 1 9 3',3)+line('M-2 6 q14 -6 18 8',3.5);
+  }else{
+    a=cel('M-5 -17 C12 -25 33 -19 33 -3 C36 15 20 23 4 20 C-9 18 -10 -6 -5 -17Z',skin,sh,-4,-6,4)+line('M20 -11 q9 2 12 6 M21 0 q9 1 12 4 M18 11 q8 1 10 3',3)+line('M-2 4 q15 -7 19 8',3.5);
+  }
+  return G(x,y,s,a,ang);
+}
+/* tay áo: bắp tay và cẳng tay thẳng, gập ở khuỷu; đầu vai để trơn cho liền thân */
+function arm(S0,H,E,c,s){
+  const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t], A0=mix(S0,E,.72), B0=mix(E,H,.28), pts=[];
+  for(let i=0;i<8;i++) pts.push(mix(S0,A0,i/8));
+  for(let i=0;i<=8;i++){const t=i/8; pts.push(mix(mix(A0,E,t),mix(E,B0,t),t));}
+  for(let i=1;i<=8;i++) pts.push(mix(B0,H,i/8));
+  const len=[0]; for(let i=1;i<pts.length;i++) len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const L=[],R=[],n=pts.length;
+  for(let i=0;i<n;i++){const p=pts[Math.max(0,i-1)],q=pts[Math.min(n-1,i+1)],vx=q[0]-p[0],vy=q[1]-p[1],l=Math.hypot(vx,vy)||1,w=(23-10*len[i]/len[n-1])*s;
+    L.push([pts[i][0]-vy/l*w,pts[i][1]+vx/l*w]); R.push([pts[i][0]+vy/l*w,pts[i][1]-vx/l*w]);}
+  const str=a=>a.map(p=>f1(p[0])+' '+f1(p[1])).join(' L');
+  const fill=`M${str(L)} L${str(R.slice().reverse())}Z`;
+  const ang=Math.atan2(H[1]-pts[n-4][1],H[0]-pts[n-4][0])*180/Math.PI, cuff=pts[n-4];
+  const d=shape(fill,c.top,0)+line(`M${str(L.slice(2))}`,4.5)+line(`M${str(R.slice(2))}`,4.5)
+    +G(cuff[0],cuff[1],s,shape('M-7 -16 h14 v32 h-14z',c.top,3.5),ang)+line(`M${f1(L[n-1][0])} ${f1(L[n-1][1])} L${f1(R[n-1][0])} ${f1(R[n-1][1])}`,4);
+  return {d,ang};
+}
+/* ngón tay bám qua mép đồ vật: (x,y) nằm ngay mép, ang là hướng ngón chỉ vào trong */
+function fingers(x,y,ang,who,s=1){
+  const c=WHO[who], F=[-17,-6,5,16].map((k,i)=>`M-3 ${k} L${[15,19,18,13][i]} ${k}`);
+  return G(x,y,s,F.map(d=>line(d,15)).join('')+F.map(d=>line(d,9,c.skin)).join(''),ang);
+}
+/* arms: [bên trái, bên phải], mỗi tay {to:[x,y], h:'fist|open|point|none', el:[x,y], a:góc}
+   trả về riêng tay áo (sl) và bàn tay (hd) để kẹp đồ vật vào giữa hai lớp */
+function ch(who,x,y,o={}){
+  const c=WHO[who],s=o.s||1,e=o.e||'flat';
+  const body=G(x,y,s,torsoArt(who,o)+G(0,0,1,headArt(who,e),o.tilt||0));
+  const sl=['',''],hd=['',''];
+  (o.arms||[]).forEach((a,i)=>{ if(!a)return; const d=i?1:-1;
+    const S0=[x+d*(c.w-6)*s, y+110*s], H=a.to, E=a.el||[(S0[0]+H[0])/2+d*40*s,(S0[1]+H[1])/2+30*s];
+    const m=arm(S0,H,E,c,s);
+    sl[i]=m.d; if(a.h!=='none') hd[i]=hand(H[0],H[1],a.a??m.ang,a.h||'fist',c.skin,c.sh,s*1.08);
+  });
+  const sleeves=sl.join(''),hands=hd.join('');
+  return {body,sl,hd,sleeves,hands,arms:sleeves+hands,all:body+sleeves+hands};
+}
+
+/* ================= ĐỒ VẬT ================= */
+function board(x,y,o={}){
+  const w=o.w||240,h=o.h||60,c=o.c||'#dea264',sh=o.sh||'#bd7f45',rot=o.rot||0,th=o.th??16;
+  const top=`M${-w/2+16} ${-h/2} L${w/2-16} ${-h/2} Q${w/2} ${-h/2} ${w/2+3} ${-h/2+16} L${w/2+8} ${h/2-12} Q${w/2+8} ${h/2} ${w/2-10} ${h/2} L${-w/2+10} ${h/2} Q${-w/2-8} ${h/2} ${-w/2-8} ${h/2-12} L${-w/2-3} ${-h/2+16} Q${-w/2} ${-h/2} ${-w/2+16} ${-h/2}Z`;
+  let a=shape(top,sh,4.5).replace('<path ',`<path transform="translate(0 ${th})" `)+cel(top,c,sh,-6,-7);
+  a+=line(`M${-w*.32} ${-h*.2} q${w*.2} ${h*.16} ${w*.4} 0 M${-w*.2} ${h*.22} q${w*.25} ${-h*.14} ${w*.52} ${h*.04}`,2.5,sh);
+  a+=ell(w/2-18,0,7,Math.min(12,h/5),'#5a3218',3);
+  if(o.old) a+=line(`M${-w*.4} ${-h*.12} l${w*.2} ${h*.2} M${-w*.12} ${h*.26} l${w*.22} ${-h*.34} M${w*.08} ${-h*.24} l${w*.14} ${h*.28} M${-w*.28} ${h*.26} l${w*.1} ${-h*.14} M${w*.16} ${h*.2} l${w*.14} ${-h*.06}`,3,'#6e3f1c')+ell(-w*.1,h*.05,w*.07,h*.16,'#a5452f',0,'opacity=".35"');
+  return G(x,y,1,a,rot);
+}
+const knife=(x,y,rot=0,s=1)=>G(x,y,s,
+  cel('M-84 -12 q-12 2 -12 14 q0 12 14 13 l78 3 l0 -28z','#6b4030','#47281d',-4,-5)+circ(-68,2,4,'#e8edf0',2)+circ(-30,3,4,'#e8edf0',2)
+  +shape('M-6 -30 L106 -36 Q124 -34 123 -14 L118 38 Q112 48 96 46 L-4 30Z','url(#steel)',4.5)+line('M4 -20 L104 -26',4,'#fff')+circ(102,-16,6,'#7f8e99',2.5),rot);
+const chicken=(x,y,s=1,rot=0)=>G(x,y,s,
+  [-1,1].map(d=>`<g transform="scale(${d} 1)">`+line('M34 16 Q68 24 76 46',27)+line('M34 16 Q68 24 76 46',19,'#f6bd92')+circ(78,50,9,'#fff3dc',3)+circ(70,56,7,'#fff3dc',3)+'</g>').join('')
+  +cel('M-70 6 C-74 -34 -40 -50 0 -50 C40 -50 74 -34 70 6 C66 38 34 46 0 46 C-34 46 -66 38 -70 6Z','#f9c9a0','#e89f74',-10,-11)
+  +line('M-50 -6 Q-30 14 -38 30 M50 -6 Q30 14 38 30',4,'#c97f55')+ell(-24,-30,18,8,'#fff',0,'opacity=".55"')+[[-8,-14],[14,-24],[26,0],[-30,4],[6,16]].map(p=>circ(p[0],p[1],2,'#d68a60',0)).join(''),rot);
+const cuke=(x,y,rot=0,s=1)=>G(x,y,s,
+  cel('M-66 0 C-66 -24 -46 -22 0 -21 C50 -22 68 -18 68 0 C68 18 48 23 0 21 C-46 22 -66 20 -66 0Z','#57a843','#357a30',-6,-8)
+  +line('M-48 -8 q30 -8 70 -4',5,'#a9da83')+[[-30,8],[-6,11],[20,6],[44,8],[34,-3]].map(p=>circ(p[0],p[1],2.6,'#cbeaa0',0)).join('')+circ(68,0,5,'#d9c25a',2.5),rot);
+const slice=(x,y,s=1,rot=0)=>G(x,y,s,ell(0,4,28,18,'#2f6d2a',3.5)+ell(0,0,28,17,'#57a843',3.5)+ell(0,0,21,12,'#e6f6c6')+[[-8,-2],[0,4],[8,-2],[2,-5],[-4,4]].map(p=>ell(p[0],p[1],3,2,'#b9d77b')).join(''),rot);
+const plate=(x,y,s=1)=>G(x,y,s,ell(0,8,116,32,'#b9c6d6',4)+ell(0,0,116,31,'#fff',4)+ell(0,0,84,20,'none',0,'stroke="#8db4e8" stroke-width="4"')
+  +[[-48,-8],[-16,-16],[20,-12],[50,-4],[-28,4],[12,2],[0,-28]].map((p,i)=>slice(p[0],p[1],.9,i*23-60)).join('')+ell(-6,-22,6,4,'#e4472f',2)+ell(30,-2,6,4,'#e4472f',2));
+function towelRag(x,y,rot=0,s=1){return G(x,y,s,cel('M-62 -18 C-30 -40 10 -10 62 -28 L70 24 C30 40 -20 14 -58 34Z','#e6dfc4','#bdb18b',-8,-9)+line('M-40 -14 Q-30 6 -44 26 M22 -16 Q34 6 26 24',3,'#a89c74')+line('M44 -22 l8 48',7,'#c0453a')+ell(-14,0,12,9,'#a3905a')+ell(12,10,8,6,'#8a6a45')+ell(-34,8,5,5,'#8f9a52'),rot);}
+function germ(x,y,r=24,o={}){
+  const col=o.c||'#a9e04b',sh={'#a9e04b':'#6fae2a','#c98cf0':'#8e54c2','#ffb648':'#d9821c','#ff7d8c':'#d14a60'}[col]||'#6fae2a';
+  let d='';const n=9;for(let i=0;i<=n;i++){const a=i*2*Math.PI/n,b=(i-.5)*2*Math.PI/n,q=r*1.24;d+=i?`Q${f1(Math.cos(b)*q)} ${f1(Math.sin(b)*q)} ${f1(Math.cos(a)*r*.92)} ${f1(Math.sin(a)*r*.92)}`:`M${f1(r*.92)} 0`;}
+  let spikes='';for(let i=0;i<n;i++){const a=(i+.5)*2*Math.PI/n;spikes+=line(`M${f1(Math.cos(a)*r)} ${f1(Math.sin(a)*r)} L${f1(Math.cos(a)*r*1.45)} ${f1(Math.sin(a)*r*1.45)}`,r*.13)+circ(f1(Math.cos(a)*r*1.5),f1(Math.sin(a)*r*1.5),r*.13,col,2.5);}
+  let a=spikes+cel(d+'Z',col,sh,-r*.18,-r*.2,3.5);
+  a+=[-1,1].map(k=>ell(k*r*.33,-r*.18,r*.23,r*.28,'#fff',2.5)+circ(k*r*.3,-r*.14,r*.12,K,0)+circ(k*r*.34,-r*.2,r*.045,'#fff',0)).join('');
+  if(o.evil) a+=line(`M${-r*.6} ${-r*.6} L${-r*.14} ${-r*.42} M${r*.6} ${-r*.6} L${r*.14} ${-r*.42}`,4);
+  a+=shape(`M${-r*.46} ${r*.2} Q0 ${r*.34} ${r*.46} ${r*.2} Q${r*.3} ${r*.72} 0 ${r*.72} Q${-r*.3} ${r*.72} ${-r*.46} ${r*.2}Z`,'#63201d',2.5)+shape(`M${-r*.22} ${r*.27} h${r*.19} v${r*.16} h${-r*.19}z M${r*.05} ${r*.28} h${r*.19} v${r*.16} h${-r*.19}z`,'#fff',1.5);
+  if(o.hat) a+=cel(`M${-r*.55} ${-r*.82} Q0 ${-r*1.65} ${r*.55} ${-r*.82}Z`,'#e4472f','#b52f20',-3,-3,3)+line(`M${r*.4} ${-r*.84} h${r*.5}`,6);
+  if(o.bag) a+=G(r*1.35,r*.55,r/36,cel('M-20 -12 h40 v30 h-40z','#8a5434','#5f361f',-4,-4,4)+line('M-9 -12 v-9 h18 v9',5)+line('M-10 -12 v30 M10 -12 v30',3,'#ffc93c'));
+  return G(x,y,1,a,o.rot||0);
+}
+const drop=(x,y,s=1,rot=0)=>G(x,y,s,shape('M0 -16 C8 -2 14 6 10 14 C6 22 -6 22 -10 14 C-14 6 -8 -2 0 -16Z','#8fd6ff',3)+line('M-5 9 q0 6 5 8',2.5,'#fff'),rot);
+function star(x,y,r,fill='#ffc93c',n=10,inner=.62,w=4){let d='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,q=i%2?r*inner:r*(i%4?1:.9);d+=(i?'L':'M')+f1(x+Math.cos(a)*q)+' '+f1(y+Math.sin(a)*q);}return shape(d+'Z',fill,w);}
+const twinkle=(x,y,r)=>shape(`M${x} ${y-r} Q${x+r*.14} ${y-r*.14} ${x+r} ${y} Q${x+r*.14} ${y+r*.14} ${x} ${y+r} Q${x-r*.14} ${y+r*.14} ${x-r} ${y} Q${x-r*.14} ${y-r*.14} ${x} ${y-r}Z`,'#fff',3);
+const foam=list=>list.map(([x,y,r])=>circ(x,y,r,'#fff',3.5)+line(`M${x-r*.55} ${y-r*.1} q${r*.1} ${-r*.45} ${r*.55} ${-r*.5}`,3,'#a9d8f2')).join('');
+
+/* ================= HIỆU ỨNG ================= */
+function rays(cx,cy,c='#fff',op=.55,n=28,r0=170,r1=900){let d='';for(let i=0;i<n;i++){const a=i*2*Math.PI/n,h=.018+(i%3)*.014,q=r0+(i*53%90);d+=`M${f1(cx+Math.cos(a)*q)} ${f1(cy+Math.sin(a)*q)}L${f1(cx+Math.cos(a-h)*r1)} ${f1(cy+Math.sin(a-h)*r1)}L${f1(cx+Math.cos(a+h)*r1)} ${f1(cy+Math.sin(a+h)*r1)}Z`;}return `<path d="${d}" fill="${c}" opacity="${op}"/>`;}
+function burst(cx,cy,c1,c2,n=20){let s=`<rect width="600" height="720" fill="${c1}"/>`;for(let i=0;i<n;i+=2){const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;s+=`<path d="M${cx} ${cy}L${f1(cx+Math.cos(a)*900)} ${f1(cy+Math.sin(a)*900)}L${f1(cx+Math.cos(b)*900)} ${f1(cy+Math.sin(b)*900)}Z" fill="${c2}"/>`;}return s;}
+const halftone=(x,y,w,h,op=.12)=>{const id=uid();return `<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}g)"/></mask><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#dots)" opacity="${op}" mask="url(#${id})"/>`;};
+const sfx=(x,y,t,size=60,rot=-8,fill='#ff5436')=>{const a=`x="${x}" y="${y}" text-anchor="middle" font-size="${f1(size*.86)}" font-family="BG,PH,cursive" letter-spacing="1"`,w=Math.max(7,size*.15);
+  return `<g transform="rotate(${rot} ${x} ${y})"><text ${a} fill="${K}" stroke="${K}" stroke-width="${w+2}" stroke-linejoin="round" transform="translate(${size*.06} ${size*.08})">${esc(t)}</text><text ${a} fill="${fill}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" paint-order="stroke">${esc(t)}</text></g>`;};
+
+/* ================= PHÔNG NỀN ================= */
+function wall(o={}){
+  const c=o.c||'#bfe3dc',t=o.t||'#f4efe2',id=uid();
+  let s=`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${o.c2||'#e4f3ee'}"/></linearGradient><rect width="600" height="720" fill="url(#${id})"/>`;
+  if(o.tiles!==false){const y0=o.y0||300;s+=`<rect y="${y0}" width="600" height="${720-y0}" fill="${t}"/>`;
+    for(let j=0,y=y0;y<600;y+=38,j++){s+=line(`M0 ${y} H600`,2.5,'#cfc5b0');for(let x=(j%2)*38-38;x<600;x+=76){s+=line(`M${x} ${y} v38`,2.5,'#cfc5b0');if((x*7+j*13)%5===0)s+=line(`M${x+10} ${y+9} h20`,3,'#fff');}}
+    s+=`<rect y="${y0-9}" width="600" height="13" fill="#e4472f" ${S(3)}/>`;}
+  return s;
+}
+function windowArt(x,y,w=170,h=150){return `<g>`+shape(`M${x} ${y} h${w} v${h} h${-w}z`,'url(#sky)',0)+ell(x+w*.74,y+h*.27,18,18,'#ffe27a')
+  +[[.25,.38],[.6,.68]].map(([a,b])=>{const cx=x+w*a,cy=y+h*b;return shape(`M${cx-34} ${cy+10} q-4 -20 18 -18 q10 -22 32 -6 q22 -2 18 24z`,'#fff',0);}).join('')
+  +shape(`M${x} ${y+h} v-22 q${w*.2} -26 ${w*.4} -4 q${w*.3} -30 ${w*.6} -2 v28z`,'#7cc47a',0)
+  +`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#fff" stroke-width="12"/><rect x="${x-7}" y="${y-7}" width="${w+14}" height="${h+14}" fill="none" ${S(4)}/>`+line(`M${x+w/2} ${y} v${h} M${x} ${y+h/2} h${w}`,8,'#fff')+line(`M${x+14} ${y+44} l30 -30 M${x+14} ${y+64} l16 -16`,4,'#fff')
+  +shape(`M${x-16} ${y+h+7} h${w+32} v14 h${-w-32}z`,'#d99d66',4)+'</g>';}
+const plant=(x,y,s=1)=>G(x,y,s,[[-22,-46,-40],[0,-58,0],[22,-44,38],[-8,-36,-15],[12,-34,20]].map(([a,b,r])=>G(a,b,1,cel('M0 -20 C16 -12 14 12 0 20 C-14 12 -16 -12 0 -20Z','#5cae5a','#3b8a42',-4,-4,3),r)).join('')+cel('M-24 -22 h48 l-8 36 h-32z','#e8794a','#c25a30',-6,-4,3.5));
+const ledge=(x,y,w=84)=>cel(`M${x} ${y} h${w} v11 h${-w}z`,'#c98a55','#9c6336',0,-5,3)+line(`M${x+12} ${y+11} l10 14 M${x+w-12} ${y+11} l-10 14`,5);
+function rail(x,y,w=200){let s=line(`M${x} ${y} h${w}`,8)+line(`M${x} ${y} h${w}`,3,'#cfd8de');
+  s+=G(x+w*.14,y,1,line('M0 0 v62',8)+line('M0 0 v62',3,'#cfd8de')+cel('M-22 60 h44 q-2 32 -22 32 t-22 -32z','#aab8c2','#7e8d99',-5,-5,3.5));
+  s+=G(x+w*.46,y,1,line('M0 0 v38',7)+cel('M-18 38 h36 v36 q-18 12 -36 0z','#d99d66','#b0743f',-5,-5,3.5)+line('M-8 48 v18 M0 48 v20 M8 48 v18',3));
+  s+=G(x+w*.8,y,1,line('M0 0 v30',7)+circ(0,62,33,'#59636d',4)+circ(0,62,24,'#3f4850',0)+line('M-16 52 q8 -12 20 -12',4,'#9aa6b0'));
+  return s;}
+function shelf(x,y,w=170){const J=(a,h,c,c2)=>cel(`M${a} ${y-h} q0 -8 8 -8 h22 q8 0 8 8 v${h} h-38z`,c,c2,-6,-4,3.5)+shape(`M${a+5} ${y-h-18} h28 v11 h-28z`,'#8a5434',3)+shape(`M${a+5} ${y-h*.7} h28 v18 h-28z`,'#fff8ea',2)+line(`M${a+10} ${y-h*.7+9} h18`,2.5);
+  return J(x+10,56,'#ffd45c','#e0a826')+J(x+58,42,'#f48a6a','#d4603f')+(w>130?J(x+108,66,'#9bd489','#6fb05c'):'')+cel(`M${x} ${y} h${w} v14 h${-w}z`,'#c98a55','#9c6336',0,-6,3.5)+line(`M${x+16} ${y+14} l12 18 M${x+w-16} ${y+14} l-12 18`,6);}
+const clock=(x,y,r=34,h=9)=>circ(x,y,r,'#e4472f',4)+circ(x,y,r-8,'#fff',3)+line(`M${x} ${y} L${x+Math.cos((h-3)*Math.PI/6)*(r-18)} ${y+Math.sin((h-3)*Math.PI/6)*(r-18)} M${x} ${y} v${-(r-13)}`,4)+circ(x,y,4,K,0);
+function steam(x,y,s=1){return G(x,y,s,[[-30,0],[2,-16],[32,4]].map(([a,b])=>line(`M${a} ${b} q-20 -26 0 -50 q20 -24 0 -50`,9,'#fff','opacity=".85"')).join(''));}
+function pot(x,y,s=1){return steam(x,y-70,s*.8)+G(x,y,s,cel('M-62 -44 h124 v72 q0 16 -18 16 h-88 q-18 0 -18 -16z','url(#steel)','#8695a1',-12,-4)+shape('M-70 -52 h140 v14 h-140z','#dfe7ec',4)+line('M-62 -22 h-18 q-10 10 4 20 h14 M62 -22 h18 q10 10 -4 20 h-14',8)+line('M-42 -24 v48',7,'#fff')+cel('M-44 -52 q44 -34 88 0z','url(#steel)','#8695a1',-6,-4)+circ(0,-72,9,'#5b3a29',3));}
+/* mặt bàn + tủ, mép sau ở y */
+function counter(y=515,o={}){
+  let s=cel(`M-20 ${y+46} h640 v260 h-640z`,o.c||'#4f8f8b',o.sh||'#3b7471',0,-4);
+  [22,214,406].forEach(x=>{s+=`<rect x="${x}" y="${y+66}" width="172" height="46" rx="8" fill="${o.c||'#4f8f8b'}" ${S(3.5)}/><rect x="${x}" y="${y+124}" width="172" height="150" rx="8" fill="${o.c||'#4f8f8b'}" ${S(3.5)}/>`+line(`M${x+62} ${y+88} h48`,9)+line(`M${x+62} ${y+88} h48`,4,'#ffc93c')+line(`M${x+14} ${y+136} h100`,3,'#8cc4bf');});
+  s+=`<path d="M-20 ${y} h640 v34 h-640z" fill="url(#wood)" ${S(4.5)}/>`+cel(`M-20 ${y+32} h640 v18 h-640z`,'#b9774a','#96592f',0,-7,4)+line(`M40 ${y+10} q80 9 190 0 M300 ${y+22} q100 -10 250 -2`,2.5,'#c58c57')+`<path d="M-20 ${y+52} h640" stroke="#000" stroke-width="9" opacity=".18"/>`;
+  return s;
+}
+
+/* ================= CHỮ ================= */
+const cap=(t,y=14,x=14,w=572)=>{const l=t.split('\n'),h=l.length*31+20;return `<g class="ui"><rect x="${x+6}" y="${y+6}" width="${w}" height="${h}" fill="${K}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffe27a" ${S()}/>${l.map((s,i)=>txt(x+w/2,y+34+i*31,s,27)).join('')}</g>`;};
+const note=(x,y,w,h,lines,fill='#fffaf0',size=26)=>`<g class="ui"><rect x="${x+6}" y="${y+6}" width="${w}" height="${h}" rx="6" fill="${K}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" ${S()}/>${lines.map((l,i)=>txt(x+w/2,y+h/2+(i-(lines.length-1)/2)*size*1.18+size*.33,l,size)).join('')}</g>`;
+/* bong bóng: tâm (x,y), đuôi tới (tx,ty) — bỏ trống tx,ty nếu là thoại ngoài khung hình */
+const say=(x,y,t,tx='',ty='',o={})=>{const l=t.split('\n'),sz=o.size||29,lh=sz*1.1;
+  return `<g class="bub" data-tx="${tx}" data-ty="${ty}" data-shout="${o.shout?1:0}">${l.map((s,i)=>`<text x="${x}" y="${y+(i-(l.length-1)/2)*lh+sz*.33}" text-anchor="middle" font-size="${sz}" fill="${K}">${esc(s)}</text>`).join('')}</g>`;};
+/* khung tranh con */
+const panel=(pts,art)=>{const id=uid(),d='M'+pts.map(p=>p.join(' ')).join('L')+'Z';return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${art}</g><path d="${d}" fill="none" ${S(6)}/>`;};
+const paper='<rect width="600" height="720" fill="#fffaf0"/>';
+const vig='<rect width="600" height="720" fill="url(#vig)"/>';
+
+const P=[];
+const page=(alt,fn)=>P.push({alt,fn});
+
+/* 0. bìa */
+page('Bìa: chú Tám giơ chiếc thớt cũ như giơ cúp vô địch, Bống lo lắng nhìn theo.',()=>{
+  const t=ch('tam',300,505,{e:'happy',s:1.08,towel:1});
+  const b=ch('bong',520,600,{e:'sweat',s:.92,tilt:8});
+  return burst(300,330,'#f7a53b','#ffbd4f',24)+halftone(0,380,600,340,.2)+star(300,300,235,'#ffe27a',16,.78,0)
+  +b.body+arm([258,625],[168,298],[104,462],WHO.tam,1.08).d+arm([342,625],[432,298],[496,462],WHO.tam,1.08).d+t.body+board(300,260,{w:336,h:100,old:1,th:20})+fingers(168,322,-90,'tam',1.25)+fingers(432,322,-90,'tam',1.25)
+  +germ(205,262,22,{evil:1})+germ(384,246,18,{c:'#c98cf0',hat:1})+germ(300,296,14,{c:'#ffb648'})
+  +twinkle(100,215,24)+twinkle(505,200,30)+twinkle(462,372,15)
+  +sfx(300,94,'CHIẾC THỚT',82,-4,'#fff')+sfx(300,188,'VẠN NĂNG',104,-4,'#ff5436')
+  +note(92,648,416,52,['Chuyện vui trong bếp chú Tám'],'#fffaf0',29);
+});
+
+/* 1. giới thiệu */
+page('Chín giờ sáng, chú Tám khoe chiếc thớt đã theo chú mười năm với phụ bếp Bống.',()=>{
+  const t=ch('tam',200,335,{e:'proud',tilt:-4,towel:1,arms:[{to:[100,450],el:[46,486],h:'none'},{to:[300,450],el:[354,486],h:'none'}]});
+  const b=ch('bong',480,420,{e:'side',s:.96});
+  return wall()+windowArt(372,168,186,128)+rail(20,128,170)+clock(330,140,32,9)
+  +t.body+b.body+counter(515)+pot(535,510,.72)+t.sleeves+board(200,463,{w:214,h:100,old:1,th:14})+fingers(91,463,0,'tam',1.2)+fingers(309,463,180,'tam',1.2)+twinkle(322,400,18)+vig
+  +cap('9 giờ sáng, bếp ăn trưa.\nChú Tám khoe "báu vật" với phụ bếp mới.')
+  +say(165,158,'Em này theo chú 10 năm,\ncái gì cũng chặt!',190,226)
+  +say(455,265,'Dạ... nhìn là\nbiết 10 năm ạ.',478,355);
+});
+
+/* 2. tắm gà */
+page('Chú Tám rửa gà sống dưới vòi, nước mang vi khuẩn bắn sang rổ dưa leo.',()=>{
+  const t=ch('tam',188,322,{e:'happy',tilt:-6,towel:1,arms:[{to:[136,484],el:[92,488],h:'open',a:12},{to:[280,484],el:[324,486],h:'open',a:168}]});
+  const b=ch('bong',500,398,{e:'shock',tilt:7,arms:[{to:[405,378],el:[410,478],h:'open',a:-120},{to:[566,350],el:[590,468],h:'open',a:-60}]});
+  const tap=line('M298 512 V428 Q298 400 260 400 Q226 400 224 418',26)+line('M298 512 V428 Q298 400 260 400 Q226 400 224 418',17,'#c7d3db')+line('M292 500 V432',5,'#fff')+shape('M209 414 h30 v13 h-30z','#aab8c2',4)+line('M298 450 h26',10)+circ(330,450,10,'#e4472f',3.5);
+  const water=shape('M213 427 L235 427 L242 478 L204 478Z','#8fd6ff',3)+line('M218 434 L214 470 M229 434 L233 466',4,'#fff');
+  const sink=shape('M55 512 h285 l-16 30 h-253z','#7d8e9b',4.5)+ell(197,514,142,15,'url(#steel)',4.5);
+  const basket=cel('M385 505 h205 l-24 62 h-157z','#d9a356','#b07a30',-10,-6)+line('M392 525 h190 M400 545 h172 M430 505 l8 62 M485 505 v62 M540 505 l-8 62',3,'#8a5c22');
+  return wall({c:'#b7dff2',c2:'#e6f5fc'})+shelf(392,210)+ledge(28,298,84)+plant(70,286,.9)
+  +t.body+b.body+counter(515)+sink+t.sleeves+tap+water+chicken(208,492,.92)+t.hands+b.arms+cuke(440,500,-14)+cuke(525,492,12)+basket
+  +line('M250 455 Q330 300 455 470',3,'#4bb4ea','stroke-dasharray="4 12"')+line('M245 470 Q300 360 372 485',3,'#4bb4ea','stroke-dasharray="4 12"')
+  +drop(292,385,1.1,35)+drop(345,352,.9,70)+drop(398,402,1,120)+drop(366,455,.8,150)+drop(150,430,.9,-40)+drop(108,472,.8,-60)+drop(465,455,.9,150)
+  +germ(333,392,13)+germ(428,448,11,{c:'#c98cf0'})+sfx(362,318,'TÓE!',60,14,'#45b8ff')+vig
+  +cap('Trước khi chặt, chú cho gà đi tắm.')
+  +say(150,130,'Gà phải tắm kỹ\nthì mới thơm!',165,195)
+  +say(440,160,'Chú ơi! Nước văng\nqua rổ dưa rồi!',490,300,{shout:1});
+});
+
+/* 3. chặt */
+page('Chú Tám chặt gà bôm bốp, Bống lấy nắp nồi làm khiên.',()=>{
+  const t=ch('tam',200,370,{e:'angry',tilt:-8,towel:1,arms:[{to:[118,492],el:[66,478],h:'open',a:15},{to:[352,288],el:[345,450],h:'fist',a:-65}]});
+  const b=ch('bong',505,435,{e:'shut',s:.95,tilt:10,arms:[null,{to:[488,462],el:[555,508],h:'none'}]});
+  const lid=ell(408,455,88,92,'url(#steel)',5)+ell(408,455,66,70,'#9fb0bb',4)+ell(408,455,44,47,'none',3)+line('M350 415 q18 -36 54 -42',7,'#fff');
+  return wall({c:'#ffd2b8',c2:'#ffeadc',tiles:false})+rays(215,480,'#fff',.6)+halftone(0,0,600,300,.1)
+  +t.body+b.body+counter(525,{c:'#b4573f',sh:'#8f3f2c'})+board(212,525,{w:300,h:50,old:1})+chicken(208,492)
+  +line('M150 250 Q310 190 420 330',9,'#fff')+line('M170 292 Q290 245 370 360',6,'#fff')+t.sleeves+t.hd[0]+knife(392,270,-40)+t.hd[1]+b.sleeves+lid+fingers(495,462,180,'bong',1.15)
+  +star(92,420,62)+sfx(94,440,'BỐP!',54,-12)+line('M462 262 q30 -18 56 -10 M470 292 q28 -6 46 8',5)
+  +drop(120,350,.9,-60)+drop(315,455,.8,120)+drop(58,505,.8,-110)+sfx(300,668,'BỐP! BỐP!',92,-5,'#ffc93c')+vig
+  +say(165,85,'Chặt gà là phải\ncó khí thế!',195,200,{shout:1})
+  +say(455,125,'Khí thế bay\ntới tận đây luôn!',490,355);
+});
+
+/* 4. quẹt khăn */
+page('Chú Tám rút khăn trên vai quẹt thớt một đường rồi tuyên bố sạch bong.',()=>{
+  const t=ch('tam',300,372,{e:'proud',s:1.08,tilt:5,arms:[{to:[152,512],el:[140,462],h:'fist',a:75},{to:[482,348],el:[482,505],h:'point',a:-80}]});
+  return wall({c:'#c9eadf',c2:'#eefaf5',tiles:false})+burst(300,380,'#d5f0e6','#c2e8da',28)
+  +t.body+counter(525)+board(300,535,{w:430,h:58,old:1})
+  +line('M205 525 Q330 488 505 522',20,'#fff','stroke-dasharray="70 16" opacity=".9"')+line('M230 548 Q340 522 455 545',9,'#fff')
+  +t.sleeves+towelRag(148,526,-12)+t.hands+germ(352,540,16,{evil:1})+germ(428,528,13,{c:'#c98cf0'})+germ(492,545,15,{c:'#ffb648'})
+  +twinkle(468,240,38)+twinkle(528,292,20)+twinkle(110,320,24)+sfx(445,472,'QUẸT!',66,9,'#ffc93c')+vig
+  +cap('Cái khăn vắt vai xuất chiêu.')
+  +say(150,125,'Quẹt một phát...\nSẠCH BONG!',255,205);
+});
+
+/* 5. ba lần khăn */
+page('Bống kể cái khăn đã lau mồ hôi, lau bàn rồi lau dép.',()=>{
+  const tag=(x,y,t)=>`<g class="ui"><rect x="${x}" y="${y}" width="${t.length*11+26}" height="34" fill="#ffe27a" ${S(3)}/>${txt(x+13,y+25,t,23,K,'start')}</g>`;
+  const sleeve=(x0,y0,x1,y1)=>{const m=arm([x0,y0],[x1,y1],[(x0+x1)/2+6,(y0+y1)/2+14],WHO.tam,.72);return m.d;};
+  const a=`<rect x="14" y="132" width="281" height="212" fill="#ffd9c4"/>`+rays(155,235,'#fff',.5,18,80,300)+G(155,262,.82,headArt('tam','shut'))+towelRag(150,207,-6,.72)+drop(78,235,1,30)+drop(232,240,1,-30)+drop(250,290,.8,-30)+sleeve(312,296,240,212)+hand(238,212,210,'fist','#f6c497','#df9f72');
+  const b=`<rect x="305" y="132" width="281" height="212" fill="#cfeaf8"/>`+cel('M300 292 h300 v60 h-300z','#e9b783','#c98f5c',0,-10,4)+ell(468,300,52,12,'#a5452f',0,'opacity=".55"')+towelRag(405,284,8,.85)+sleeve(318,205,392,266)+hand(392,268,42,'open','#f6c497','#df9f72')+line('M490 270 h70 M500 250 h50',4)+germ(525,212,17,{evil:1});
+  const sandal=cel('M178 505 C186 452 262 468 332 468 C420 456 448 482 440 510 C434 538 380 530 320 532 L222 536 C182 538 174 528 178 505Z','#4f8ee0','#2f69b4',-10,-10)+line('M238 482 Q282 432 334 480',20)+line('M238 482 Q282 432 334 480',12,'#ffc93c')+ell(205,512,10,6,'#6b4a2b')+ell(415,500,12,8,'#6b4a2b');
+  const c=`<rect x="14" y="356" width="572" height="208" fill="#e6f2cf"/>`+halftone(14,356,572,208,.12)+sandal+towelRag(398,472,18,.9)+sleeve(590,396,440,451)+hand(438,452,160,'fist','#f6c497','#df9f72')+germ(130,476,26,{c:'#c98cf0',hat:1})+germ(505,520,24)+sfx(505,436,'XOẸT',42,10,'#ffc93c')+line('M150 548 h300',4);
+  const t=ch('tam',150,668,{e:'proud',s:.52}),g=ch('bong',490,670,{e:'side',s:.58});
+  const d=`<rect x="14" y="576" width="572" height="132" fill="#fff0d2"/>`+t.body+g.body;
+  return `<g class="ui"><rect width="600" height="720" fill="#fffaf0"/></g>`
+  +panel([[14,132],[300,132],[290,344],[14,344]],a)+panel([[310,132],[586,132],[586,344],[300,344]],b)+panel([[14,356],[586,356],[586,564],[14,564]],c)+panel([[14,576],[586,576],[586,708],[14,708]],d)
+  +tag(22,300,'1. Lau mồ hôi')+tag(312,300,'2. Lau bàn')+tag(22,520,'3. Lau... dép')
+  +say(300,66,'Khăn đó nãy chú lau mồ hôi,\nlau bàn, lau cả dép...',470,128)
+  +say(340,630,'Thì dép chú\ncũng sạch!',195,652);
+});
+
+/* 6. gỏi, nhìn từ trên xuống */
+page('Nhìn từ trên xuống: chú thái dưa leo ngay trên chiếc thớt vừa chặt gà sống.',()=>{
+  let steel=`<rect width="600" height="720" fill="#c9d5dd"/>`;for(let i=0;i<26;i++)steel+=line(`M0 ${i*29+10} l600 ${(i%3)*4-4}`,2,'#dbe5ea');
+  const sl=(x1,y1,x2,y2,c)=>{const m=arm([x1,y1],[x2,y2],[(x1+x2)/2+c,(y1+y2)/2],WHO.tam,1.5);return {d:m.d,h:hand(x2,y2,m.ang,'fist',WHO.tam.skin,WHO.tam.sh,1.8)};};
+  const L=sl(10,700,168,392,-30), R=sl(640,640,456,440,30), chop=`<g transform="translate(390 422) rotate(14) scale(-1.35 1.35)">${knife(0,0)}</g>`;
+  return steel+board(300,395,{w:524,h:380,old:1,rot:-5,th:26})
+  +ell(180,470,74,40,'#c4574a',0,'opacity=".38"')+ell(215,500,26,15,'#c4574a',0,'opacity=".38"')+ell(435,305,30,20,'#c4574a',0,'opacity=".3"')
+  +cuke(215,370,-14,1.55)+slice(322,338,1.25,-20)+slice(362,360,1.25,10)+slice(345,400,1.25,35)+slice(392,412,1.25,-8)+slice(300,415,1.15,60)
+  +germ(150,475,30,{evil:1})+germ(232,512,19,{c:'#c98cf0'})+germ(455,300,24,{c:'#ffb648',hat:1})+germ(318,372,13)+germ(380,425,11,{c:'#c98cf0'})
+  +L.d+L.h+R.d+chop+R.h
+  +drop(105,300,1,20)+drop(500,520,1.1,-30)+sfx(505,268,'CỘP CỘP',40,12,'#fff')+vig
+  +cap('Món tiếp theo: gỏi dưa leo.\nVẫn chiếc thớt đó, vẫn con dao đó.')
+  +say(425,158,'Gỏi mát ruột,\nlên bàn liền!')
+  +note(52,620,496,78,['Dưa leo ăn sống: không còn lần nấu nào','để diệt vi khuẩn dính vào.']);
+});
+
+/* 7. thế giới vi khuẩn */
+page('Phóng to mặt thớt: cả nhà vi khuẩn xách va li dọn sang dưa leo.',()=>{
+  let s=`<rect width="600" height="720" fill="#c9884c"/>`+halftone(0,0,600,420,.22);
+  s+=shape('M-20 330 C90 350 150 300 240 380 C300 430 280 520 380 560 C450 590 520 570 620 620 L620 670 C500 640 430 660 350 610 C260 560 260 470 200 430 C130 385 80 400 -20 385Z','#6e3f1c',6)
+   +shape('M620 250 C520 270 500 350 420 340 C360 335 330 290 300 250 L330 245 C360 290 390 310 430 305 C490 300 520 235 620 205Z','#6e3f1c',6)+line('M40 560 q60 -20 130 6 M60 640 q90 -26 170 -6 M380 180 q60 30 130 0',9,'#8a5228');
+  s+=G(470,520,2.3,slice(0,0,1,-18))+G(392,658,1.7,slice(0,0,1,25));
+  s+=germ(170,370,58,{bag:1,hat:1})+germ(330,472,48,{c:'#c98cf0',bag:1})+germ(462,330,40,{c:'#ffb648',evil:1})+germ(455,492,30)+germ(90,585,36,{c:'#ff7d8c',hat:1})+germ(235,580,22,{c:'#ffb648'})+germ(285,300,20,{c:'#c98cf0'})+germ(552,410,18);
+  s+=line('M225 405 q70 0 110 20',8,'#fff','stroke-dasharray="2 20"')+line('M370 495 q40 20 62 10',8,'#fff','stroke-dasharray="2 20"');
+  return s+vig+cap('Thứ mà mắt chú Tám không nhìn thấy...')
+  +say(170,180,'Anh em ơi,\ndọn nhà qua dưa leo!',165,285)
+  +say(445,190,'Có dao chở,\nkhỏe re!',462,278)
+  +say(165,654,'Mấy cái rãnh này\nấm cúng ghê.',232,608);
+});
+
+/* 8. dừng lại */
+page('Mắt Bống bốc lửa. Bống lao tới giật đĩa gỏi và hét dừng lại.',()=>{
+  const eyes=`<rect width="600" height="190" fill="#ffd9b3"/>`+rays(300,95,'#e4472f',.55,30,190,500)+G(300,112,2.5,(()=>{const f=face('bong','angry');return f.eyes+f.brow+`<g fill="#ffffff22" ${S(2.4)}><circle cx="-21" cy="-7" r="19"/><circle cx="21" cy="-7" r="19"/></g>`+line('M-2 -10 q2 -4 4 0',2.4)+line('M-34 -16 l9 -7 M8 -16 l9 -7',2.4,'#fff');})());
+  const t=ch('tam',135,535,{e:'shock',s:.95,tilt:-12,arms:[{to:[48,590],h:'open',a:150},{to:[182,568],el:[205,650],h:'none'}]});
+  const b=ch('bong',430,455,{e:'angry',s:1.12,tilt:-10,arms:[{to:[382,568],el:[352,648],h:'none'},{to:[540,318],el:[552,480],h:'open',a:-75}]});
+  const low=`<rect y="190" width="600" height="530" fill="#ff8450"/>`+rays(300,470,'#fff',.75,36,200,800)+t.body+b.body+t.sl[0]+t.hd[0]+t.sl[1]+b.sleeves+b.hd[1]+plate(282,560,1.05)+fingers(168,562,0,'tam',1.15)+fingers(397,562,180,'bong',1.15)
+    +slice(222,450,1,-30)+slice(318,412,1.1,25)+slice(128,388,.9,50)+slice(262,372,.8,-10)+line('M225 480 v-18 M315 445 v-20 M130 418 v-16',4)+halftone(0,560,600,160,.18);
+  return panel([[0,0],[600,0],[600,168],[0,206]],eyes)+panel([[0,218],[600,180],[600,720],[0,720]],low)
+  +sfx(300,286,'DỪNG LẠIIII!',86,-5,'#fff')
+  +say(130,362,'Gỏi của chú!',125,455)+sfx(486,696,'(quay chậm)',34,-4,'#ffc93c');
+});
+
+/* 9. ba thớt */
+page('Bống đưa ra ba chiếc thớt ba màu cho ba loại thực phẩm. Chú Tám kêu chỉ có hai tay.',()=>{
+  const b=ch('bong',145,372,{e:'happy',tilt:-5,arms:[{to:[44,412],el:[52,486],h:'open',a:-100},{to:[258,418],el:[250,490],h:'point',a:25}]});
+  const t=ch('tam',455,372,{e:'sweat',tilt:6,arms:[{to:[370,420],el:[366,494],h:'open',a:-110},{to:[552,420],el:[556,494],h:'open',a:-70}]});
+  const big=(x,c,sh,l1,l2,icon,ink='#fff')=>G(x,-8,1,cel('M-86 500 q0 -22 22 -22 h36 q4 -30 28 -30 t28 30 h36 q22 0 22 22 v150 q0 22 -22 22 h-128 q-22 0 -22 -22z',c,sh,-10,-9,5)+circ(0,470,9,'#3a2a24',3)+icon+txt(0,628,l1,30,ink)+txt(0,656,l2,21,ink));
+  return wall({c:'#c7e7e0'})+shelf(228,330,140)
+  +b.body+t.body+counter(520)+b.arms+t.arms
+  +big(105,'#e4472f','#b52f20','Thịt sống','gà, heo, cá',chicken(0,545,.55))
+  +big(300,'#3e9b5f','#2b7a47','Rau củ','rửa, cắt',cuke(0,545,-14,.85))
+  +big(495,'#fffaf0','#d9d2c2','Đồ ăn ngay','chín, gỏi, trái cây',cel('M-46 535 h92 q-6 46 -46 46 t-46 -46z','#ffc93c','#e0a11d',-7,-6,4)+steam(0,528,.34),K)+vig
+  +say(150,74,'Mỗi loại một thớt ạ.\nDao cũng vậy!',106,285)
+  +say(455,118,'Ba cái lận?\nChú có hai tay thôi!',455,218)
+  +say(268,232,'Thì mỗi lần chú\ncầm một cái!',188,315,{size:26})
+  +note(72,672,456,38,['Màu thớt là quy ước riêng của bếp này'],'#fffaf0',22);
+});
+
+/* 10. kiểm tra đột xuất */
+page('Chị Hạnh báo mười phút nữa đoàn kiểm tra tới. Chú Tám sốc đến đánh rơi vá.',()=>{
+  const h=ch('hanh',430,232,{e:'sweat',s:.92,arms:[{to:[318,250],h:'point',a:-100},null]});
+  const top=wall({c:'#cbe6f4',tiles:false})+shape('M325 90 h220 v300 h-220z','#7db7d9',6)+shape('M545 90 l55 -24 v340 l-55 -16z','#b9774a',5)+h.all+clock(130,190,46,10)+txt(130,268,'còn 10 phút',24);
+  let gloom='';for(let i=0;i<22;i++)gloom+=line(`M${18+i*27} 372 v${50+(i*37%80)}`,5,'#5b78b8','opacity=".8"');
+  const t=ch('tam',300,575,{e:'shock',s:1.55});
+  const up=(x0,x1)=>arm([x0,780],[x1,642],[x1+(x0-x1)*.15,730],WHO.tam,1.45).d;
+  const low=`<rect y="370" width="600" height="350" fill="#b9c8ee"/>`+rays(300,560,'#fff',.55,34,180,700)+gloom+t.body+up(205,74)+up(395,526)
+    +hand(70,640,-100,'open','#f6c497','#df9f72',1.7)+hand(530,640,-80,'open','#f6c497','#df9f72',1.7)
+    +G(505,480,1,line('M0 -52 v62',18)+line('M0 -52 v62',10,'#cfd8de')+cel('M-36 10 h72 q-4 42 -36 42 t-36 -42z','url(#steel)','#8695a1',-6,-6),128);
+  return paper+panel([[14,14],[586,14],[586,330],[14,362]],top)+panel([[14,376],[586,344],[586,706],[14,706]],low)
+  +say(160,78,'10 phút nữa có\nđoàn kiểm tra nha!',372,200,{shout:1})
+  +say(108,452,'HẢ?!',200,520,{shout:1,size:54})+sfx(505,590,'KENG!',58,-12,'#ffc93c');
+});
+
+/* 11. dán giấy */
+page('Chú Tám dán giấy ba màu lên thớt cũ để làm thớt ba trong một.',()=>{
+  const t=ch('tam',232,362,{e:'happy',tilt:-5,arms:[{to:[106,500],el:[72,458],h:'open',a:55},{to:[358,500],el:[398,458],h:'open',a:125}]});
+  const b=ch('bong',505,430,{e:'shut',s:.95,tilt:12,arms:[null,{to:[506,446],el:[584,514],h:'open',a:-82}]});
+  const strip=(x,c,r)=>G(x,532,1,shape('M-58 -36 L56 -40 L60 30 L44 26 L28 34 L8 27 L-12 35 L-34 28 L-56 34Z',c,4)+line('M-44 -22 l18 -2',4,'#fff'),r);
+  const tape=(x,y,r)=>G(x,y,1,shape('M-26 -10 h52 l-6 10 l6 10 h-52 l6 -10z','#f6e6a2',2.5),r);
+  return wall({c:'#e7dcf6',c2:'#f5effc'})+rail(380,140,200)+clock(60,215,34,10)
+  +t.body+b.body+counter(515,{c:'#7a62b3',sh:'#5d478f'})+board(232,532,{w:360,h:74,old:1,rot:-2})+strip(122,'#e4472f',-4)+strip(234,'#3e9b5f',1)+strip(346,'#fffaf0',-6)+tape(178,498,40)+tape(290,494,-35)+tape(372,560,20)+t.arms+b.arms
+  +germ(430,585,14,{c:'#c98cf0'})+germ(40,590,16,{evil:1})+twinkle(400,440,22)+sfx(95,452,'XÈO... XẸT',38,-10,'#ffc93c')+vig
+  +cap('Kế hoạch khẩn cấp: giấy màu và băng keo.')
+  +say(195,128,'Thớt BA TRONG MỘT.\nChú đúng là thiên tài!',224,208)
+  +say(480,240,'Chú ơi...',500,350)
+  +note(90,626,420,78,['Bên dưới vẫn là một chiếc thớt,','một lớp vi khuẩn.']);
+});
+
+/* 12. nhấc thớt */
+page('Đúng mười phút sau, trưởng đoàn nhấc thớt lên, giấy màu bong ra lủng lẳng.',()=>{
+  const d=ch('doan',388,278,{e:'side',s:1.1,arms:[{to:[262,378],el:[240,488],h:'none'},{to:[520,392],el:[546,492],h:'none'}]});
+  const t=ch('tam',100,450,{e:'sweat',s:.92,tilt:-8});
+  const hang=(x,y,c,w,h,r)=>G(x,y,1,cel(`M${-w/2} 0 h${w} q10 ${h*.5} -4 ${h} l-10 -10 l-10 12 l-12 -9 l-8 7 q-12 ${-h*.5} 0 ${-h}z`,c,c==='#fffaf0'?'#d9d2c2':c==='#e4472f'?'#b52f20':'#2b7a47',-6,-6,4),r);
+  return wall({c:'#d3e2ee',c2:'#edf4f9'})+windowArt(26,150,150,124)+ledge(536,312,72)+plant(570,300,.9)
+  +d.body+t.body+counter(540)+d.sleeves+hang(300,412,'#e4472f',62,128,8)+hang(394,418,'#3e9b5f',66,162,-6)+hang(482,412,'#fffaf0',56,92,-22)+board(390,385,{w:300,h:66,old:1,rot:3})+fingers(240,377,3,'doan',1.2)+fingers(541,393,183,'doan',1.2)
+  +germ(505,332,18,{evil:1})+germ(330,490,13,{c:'#ffb648'})+drop(175,390,1,-30)+sfx(235,478,'BỘP',42,-14,'#fffaf0')+vig
+  +cap('Đúng 10 phút sau...')
+  +say(400,116,'Thớt nhà mình...\nđang thay da hả anh?',392,200)
+  +say(135,245,'Dạ... nó\nđang tuổi lớn.',105,330);
+});
+
+/* 13. nhận lỗi */
+page('Trưởng đoàn giải thích phải có dụng cụ riêng. Chú Tám cúi đầu nhận lỗi.',()=>{
+  const d=ch('doan',420,330,{e:'angry',s:1.18,arms:[{to:[322,448],el:[318,520],h:'none'},{to:[545,268],el:[570,440],h:'point',a:-92}]});
+  const t=ch('tam',130,455,{e:'sad',s:.86,tilt:-10,arms:[]});
+  const clip=G(300,436,1,cel('M-48 -66 h96 v126 h-96z','#b9774a','#96592f',-6,-6)+shape('M-38 -50 h76 v100 h-76z','#fff',3)+shape('M-18 -74 h36 v18 h-36z','#aab8c2',3)+[-30,-10,10].map(y=>line(`M-28 ${y} l5 5 l9 -10`,4,'#e4472f')+line(`M-6 ${y} h34`,3)).join(''),-8);
+  return `<rect width="600" height="720" fill="#dbe7f0"/>`+burst(430,330,'#dbe7f0','#cbdcea',26)+`<rect width="250" height="720" fill="#8d9bc2" opacity=".35"/>`
+  +d.body+t.body+counter(528)+d.sleeves+d.hd[1]+clip+fingers(346,448,183,'doan',1.15)+fingers(78,532,90,'tam')+fingers(182,532,90,'tam')+vig
+  +say(360,105,'Thịt sống một bộ,\nđồ ăn ngay một bộ.\nGiấy dán không tính!',420,215)
+  +say(132,250,'Tôi sai rồi.\nTôi xin làm lại.',132,355)
+  +note(40,592,520,112,['Luật An toàn thực phẩm 2010, Điều 29:','có dụng cụ, đồ chứa đựng riêng','cho thực phẩm sống và thực phẩm chín.'],'#ffe27a',26);
+});
+
+/* 14. dọn lại */
+page('Đĩa gỏi bị bỏ vào thùng. Thớt, dao được cọ rửa lại.',()=>{
+  const t=ch('tam',165,358,{e:'sad',tilt:-9,arms:[{to:[88,470],h:'fist',a:-20},{to:[248,384],el:[258,488],h:'none'}]});
+  const b=ch('bong',462,385,{e:'flat',arms:[{to:[374,512],el:[366,474],h:'fist',a:60},{to:[534,508],el:[560,470],h:'fist',a:110}]});
+  const bin=cel('M235 520 h150 l-18 130 h-114z','#8b9aa6','#66757f',-12,-6)+shape('M222 500 h176 v24 h-176z','#66757f',4.5)+line('M270 540 l6 92 M310 540 v92 M350 540 l-6 92',5,'#66757f');
+  const sponge=G(505,520,1,cel('M-34 -16 h68 v32 h-68z','#ffd45c','#e0a826',-5,-5)+shape('M-34 -22 h68 v10 h-68z','#3e9b5f',3),-12);
+  return wall({c:'#c3e3f0',c2:'#e8f6fb'})+shelf(400,235,180)+windowArt(225,130,110,110)
+  +t.body+b.body+counter(528)+bin+t.sleeves+t.hd[0]+G(318,432,1,plate(0,0,.82),38)+fingers(250,381,38,'tam',1.1)+slice(322,488,.9,40)+slice(292,515,.8,-20)+slice(336,535,.7,70)
+  +board(462,545,{w:200,h:56,old:1})+b.sleeves+sponge+b.hands+foam([[392,498,22],[438,488,15],[470,530,26],[548,488,13],[428,545,16]])+vig
+  +cap('Đĩa gỏi bị bỏ. Thớt, dao, bàn được rửa lại.')
+  +say(160,140,'Tiếc đĩa gỏi quá...',165,195)
+  +say(440,165,'Khách đau bụng\ncòn tiếc hơn chú ơi.',455,305);
+});
+
+/* 15. rửa tay */
+page('Chú Tám rửa tay đầy bọt trong bồn. Bống cầm đồng hồ bắt đếm đủ hai mươi giây, và dặn đừng rửa gà sống.',()=>{
+  const t=ch('tam',195,348,{e:'shut',s:1.08,arms:[{to:[205,520],el:[88,506],h:'open',a:8},{to:[292,520],el:[386,510],h:'open',a:172}]});
+  const b=ch('bong',480,372,{e:'happy',s:.95,arms:[{to:[414,388],el:[408,482],h:'none'},null]});
+  const back=ell(250,548,232,40,'#dfe9ef',5)+ell(250,552,200,28,'#a9d8f2');
+  const front=shape('M18 548 C40 576 130 588 250 588 C370 588 460 576 482 548 C470 650 380 700 250 700 C120 700 30 650 18 548Z','url(#steel)',5)+line('M60 610 q30 46 90 58',7,'#fff');
+  const tap=ell(502,568,22,8,'#aab8c2',3.5)
+    +line('M502 566 V478 Q502 448 456 448 H382 Q352 448 352 478',24)
+    +line('M502 566 V478 Q502 448 456 448 H382 Q352 448 352 478',15,'#c7d3db')
+    +line('M496 554 V480',4,'#fff')
+    +shape('M338 474 h28 v12 h-28z','#aab8c2',3.5)
+    +line('M502 518 h24',9)+circ(532,518,9,'#3b7dd8',3);
+  const water=shape('M342 486 L362 486 L356 554 L336 554Z','#8fd6ff',2.5)+line('M347 492 L343 542 M356 492 L352 540',3.5,'#fff');
+  return wall({c:'#cdeefa',c2:'#eefaff'})+t.body+b.body+counter(560)+b.sleeves+clock(402,344,46,12)+fingers(424,384,215,'bong')
+  +back+water+tap+t.arms+foam([[246,516,16],[262,540,19],[232,546,13],[286,548,11],[190,546,10],[318,546,9],[272,478,9]])+front
+  +`<rect x="352" y="252" width="100" height="34" rx="17" fill="#ffe27a" ${S(3)}/>`+txt(402,277,'20 giây',25)+sfx(92,474,'CHÀ CHÀ',42,-12,'#45b8ff')+vig
+  +say(440,105,'Xà phòng, chà đủ\n20 giây. Chú đếm đi!',478,262)
+  +say(160,135,'Một... hai... ba...\nbảy... mười... HAI MƯƠI!',185,195,{size:25})
+  +note(40,640,520,68,['Bống dặn thêm: gà sống đừng rửa dưới vòi,','nước bắn mang vi khuẩn đi khắp nơi.'],'#fffaf0',25);
+});
+
+/* 16. nghỉ hưu */
+page('Chiếc thớt cũ được đóng khung treo tường, nghỉ hưu trong danh dự.',()=>{
+  const t=ch('tam',100,418,{e:'sad',s:.92,arms:[null,{to:[196,398],el:[222,500],h:'open',a:-60}]});
+  const b=ch('bong',480,420,{e:'happy',s:.9,arms:[{to:[454,508],el:[414,532],h:'open',a:-40},{to:[500,508],el:[546,532],h:'open',a:-140}]});
+  let conf='';for(let i=0;i<46;i++){const x=(i*137)%600,y=(i*89)%420+90;conf+=G(x,y,1,shape('M-6 -3 h12 v6 h-12z',['#e4472f','#ffc93c','#3e9b5f','#3b7dd8'][i%4],1.5),i*47);}
+  const frame=cel('M150 130 h300 v260 h-300z','#f2b93a','#c48a14',-9,-9,6)+shape('M172 152 h256 v216 h-256z','#8c2f39',4)+board(300,232,{w:200,h:76,old:1,rot:-4})+shape('M196 292 h208 v62 h-208z','#f6e2a8',3)+txt(300,320,'NGHỈ HƯU',27)+txt(300,346,'TRONG DANH DỰ',24);
+  return `<rect width="600" height="720" fill="#5a3a46"/>`+`<path d="M230 0 h140 l180 560 h-500z" fill="#ffe9a8" opacity=".3"/>`+frame+conf+t.body+b.body+counter(540,{c:'#8c4a55',sh:'#6b333d'})+t.arms+b.arms+twinkle(455,140,26)+twinkle(140,290,18)+vig
+  +cap('Thớt mòn, nhiều rãnh sâu khó rửa thì nên thay.')
+  +say(165,650,'10 năm bên nhau...\nem đi nghỉ nhé.',120,500)
+  +sfx(486,316,'BỘP BỘP',44,10,'#ffc93c');
+});
+
+/* 17. kết */
+page('Chú Tám lại định chặt gà sống trên thớt trắng, cả bếp hét lên.',()=>{
+  const t=ch('tam',265,240,{e:'happy',s:.9,arms:[{to:[150,348],el:[138,304],h:'fist',a:60},{to:[432,205],el:[408,322],h:'fist',a:-70}]});
+  const top=wall({c:'#c9eadf',tiles:false})+rays(300,230,'#fff',.6)+t.body+counter(362)+board(268,372,{w:260,h:46,c:'#fffaf0',sh:'#d9d2c2'})+t.sleeves+chicken(262,346,.86)+t.hd[0]+knife(470,185,-40,.9)+t.hd[1]+twinkle(110,200,24)+twinkle(535,300,18);
+  const a=ch('bong',105,598,{e:'shock',s:.92,tilt:-10}),h=ch('hanh',300,610,{e:'shock',s:.95}),d=ch('doan',498,598,{e:'shock',s:.9,tilt:10});
+  const low=`<rect y="430" width="600" height="290" fill="#e4472f"/>`+rays(300,590,'#ffc93c',.8,32,120,700)+a.body+h.body+d.body+halftone(0,620,600,100,.18);
+  return paper+panel([[14,14],[586,14],[586,432],[14,466]],top)+panel([[14,480],[586,446],[586,706],[14,706]],low)
+  +say(210,66,'Rồi! Thớt mới bóng loáng,\nmình chặt gà thôi!',255,135)
+  +sfx(300,492,'CHÚ TÁMMMM!',72,-4,'#fff')+note(96,656,408,44,['(Thớt trắng là của đồ ĂN NGAY!)'],'#ffe27a',27);
+});
+
+/* 18. sổ tay */
+page('Sổ tay của Bống: năm điều nhớ để tránh nhiễm chéo.',()=>{
+  const rows=[['Thịt, cá sống dùng thớt, dao riêng;','đồ ăn ngay, kể cả gỏi, dùng bộ khác.'],['Xong đồ sống: rửa tay bằng xà phòng','đủ 20 giây, rửa thớt và dao.'],['Đừng rửa gà sống dưới vòi:','nước bắn mang vi khuẩn đi xa.'],['Khăn lau phải sạch, thay thường xuyên;','đừng vắt vai lau mọi thứ.'],['Thớt mòn, rãnh sâu thì thay.','Giấy màu không cứu được!']];
+  let s=`<rect width="600" height="720" fill="#3e9b5f"/>`+halftone(0,0,600,720,.16)+shape('M46 34 h530 v656 h-530z','#fffdf4',5);
+  for(let y=170;y<575;y+=30)s+=line(`M60 ${y} h500`,1.5,'#cfe3f4');
+  s+=line('M112 40 v644',2,'#f2a7a0');for(let y=60;y<680;y+=42)s+=circ(46,y,8,'#2b7a47',3)+line(`M22 ${y} q14 -14 30 0`,6,'#8d99a3');
+  s+=txt(324,98,'SỔ TAY CỦA BỐNG',50,K,'middle','font-family="BG,PH" letter-spacing="1"')+line('M160 114 q164 -12 330 0',6,'#ffc93c');
+  rows.forEach((r,i)=>{const y=166+i*82;s+=star(86,y+10,25,'#ffc93c',9,.8,3)+txt(86,y+20,String(i+1),28)+txt(126,y,r[0],25,K,'start')+txt(126,y+30,r[1],25,K,'start');});
+  s+=line('M70 572 h480',3,K,'stroke-dasharray="8 10"')+txt(324,606,'Thớt sạch không phải là thớt trông sạch.',27,'#c2362b')
+   +txt(274,646,'Tham khảo: Luật ATTP 55/2010/QH12;',19)+txt(274,668,'WHO, "Năm chìa khóa"; khuyến cáo USDA.',19);
+  return s+G(520,668,.55,headArt('bong','happy'))+germ(512,118,17,{c:'#c98cf0'});
+});
+
+const book=document.getElementById('book'),num=document.getElementById('num'),prev=document.getElementById('prev'),next=document.getElementById('next'),bar=document.getElementById('bar');
+const NS='http://www.w3.org/2000/svg';
+const label=i=>i===0?'Bìa':i===P.length-1?'Sổ tay':`Trang ${i} / ${P.length-2}`;
+
+book.innerHTML=P.map((p,i)=>`<section class="page" aria-label="${esc(label(i)+': '+p.alt)}"><svg viewBox="0 0 600 720" aria-hidden="true">${p.fn()}</svg></section>`).join('');
+document.querySelectorAll('.page').forEach(sec=>{
+  const says=[...sec.querySelectorAll('text')].map(t=>t.textContent).join(' ');
+  sec.insertAdjacentHTML('beforeend',`<p class="sr">${esc(says)}</p>`);
+});
+
+/* vẽ bong bóng quanh chữ, đo sau khi phông đã tải — tự kẹp 4 cạnh và chọn cạnh đuôi */
+function bubbles(){
+  document.querySelectorAll('.bub').forEach(g=>{
+    g.querySelectorAll('.bg').forEach(e=>e.remove());
+    const texts=[...g.querySelectorAll('text')];
+    texts.forEach(t=>{
+      t.dataset.x??=t.getAttribute('x');
+      t.dataset.y??=t.getAttribute('y');
+      t.setAttribute('x',t.dataset.x);
+      t.setAttribute('y',t.dataset.y);
+    });
+    const bb=g.getBBox(), shout=g.dataset.shout==='1';
+    const hasTail=g.dataset.tx!==''&&g.dataset.ty!==''&&!isNaN(+g.dataset.tx)&&!isNaN(+g.dataset.ty);
+    const tx=+g.dataset.tx, ty=+g.dataset.ty;
+    const w=shout?bb.width*1.2+54:bb.width+48, h=shout?bb.height*1.3+38:bb.height+28;
+    const cx=Math.max(w/2+10,Math.min(590-w/2,bb.x+bb.width/2));
+    const cy=Math.max(h/2+10,Math.min(706-h/2,bb.y+bb.height/2));
+    const dx=cx-(bb.x+bb.width/2), dy=cy-(bb.y+bb.height/2);
+    texts.forEach(t=>{
+      t.setAttribute('x',+t.dataset.x+dx);
+      t.setAttribute('y',+t.dataset.y+dy);
+    });
+    const x=cx-w/2, y=cy-h/2;
+    let d;
+    if(shout){
+      d='';const n=30;
+      for(let i=0;i<n;i++){
+        const a=i*2*Math.PI/n, q=i%2?.9:1.09;
+        d+=(i?'L':'M')+f1(cx+Math.sign(Math.cos(a))*Math.abs(Math.cos(a))**.75*w/2*q)+' '+f1(cy+Math.sign(Math.sin(a))*Math.abs(Math.sin(a))**.75*h/2*q);
+      }
+      d+='Z';
+    }else{
+      d=`M${cx} ${y}C${x+w*.9} ${y} ${x+w} ${y+h*.1} ${x+w} ${cy}C${x+w} ${y+h*.9} ${x+w*.9} ${y+h} ${cx} ${y+h}C${x+w*.1} ${y+h} ${x} ${y+h*.9} ${x} ${cy}C${x} ${y+h*.1} ${x+w*.1} ${y} ${cx} ${y}Z`;
+    }
+    let tail='', cover='';
+    const inside=tx>=x&&tx<=x+w&&ty>=y&&ty<=y+h;
+    if(hasTail&&!inside){
+      if(ty>=y+10&&ty<=y+h-10){
+        const right=tx>cx, bx=right?x+w-7:x+7, pad=Math.min(22,h*.35);
+        const by=Math.max(y+pad,Math.min(y+h-pad,cy+(ty-cy)*.45));
+        tail=`M${bx} ${by-12}Q${(bx+tx)/2} ${(by+ty)/2-7} ${tx} ${ty}Q${(bx+tx)/2} ${(by+ty)/2+9} ${bx} ${by+12}`;
+        cover=`M${right?bx-3:bx+3} ${by-10}L${bx+(tx-bx)*.35} ${by+(ty-by)*.35}L${right?bx-3:bx+3} ${by+10}Z`;
+      }else{
+        const down=ty>cy, by=down?y+h-7:y+7, pad=Math.min(34,w*.35);
+        const bx=Math.max(x+pad,Math.min(x+w-pad,cx+(tx-cx)*.45));
+        tail=`M${bx-14} ${by}Q${(bx+tx)/2-8} ${(by+ty)/2} ${tx} ${ty}Q${(bx+tx)/2+10} ${(by+ty)/2} ${bx+14} ${by}`;
+        cover=`M${bx-11} ${down?by-3:by+3}L${bx+(tx-bx)*.3} ${by+(ty-by)*.3}L${bx+11} ${down?by-3:by+3}Z`;
+      }
+    }
+    const sw=shout?5.5:4;
+    const tmp=document.createElementNS(NS,'svg');
+    tmp.innerHTML=`<path class="bg" d="${d}" fill="${K}" opacity=".18" transform="translate(5 7)"/><path class="bg" d="${d}" fill="#fff" ${S(sw)}/>`
+      +(tail?`<path class="bg" d="${tail}" fill="#fff" ${S(sw)}/><path class="bg" d="${cover}" fill="#fff"/>`:'');
+    g.prepend(...tmp.childNodes);
+  });
+}
+
+let cur=0, target=0, scrollTimer=0;
+function sync(){
+  cur=Math.round(book.scrollLeft/book.clientWidth)||0;
+  const end=cur===P.length-1;
+  num.textContent=label(cur);
+  prev.disabled=cur===0;
+  next.textContent=end?'↺':'▶';
+  next.setAttribute('aria-label',end?'Đọc lại từ đầu':'Trang sau');
+  bar.style.width=(cur/(P.length-1)*100)+'%';
+  clearTimeout(scrollTimer);
+  scrollTimer=setTimeout(()=>{target=cur;},120);
+}
+const go=i=>{
+  target=Math.max(0,Math.min(P.length-1,i));
+  book.scrollTo({left:target*book.clientWidth,behavior:'smooth'});
+};
+prev.onclick=()=>go(target-1);
+next.onclick=()=>go(target===P.length-1?0:target+1);
+book.addEventListener('click',e=>{
+  const b=book.getBoundingClientRect();
+  const forward=e.clientX-b.left>=b.width*.35;
+  go(forward?(target===P.length-1?0:target+1):target-1);
+});
+addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return;
+  if(e.key==='ArrowRight'){e.preventDefault();go(target+1);}
+  if(e.key==='ArrowLeft'){e.preventDefault();go(target-1);}
+});
+book.addEventListener('scroll',sync,{passive:true});
+book.addEventListener('scrollend',()=>{target=cur;});
+addEventListener('resize',()=>{book.scrollTo({left:cur*book.clientWidth});target=cur;});
+Promise.all([document.fonts.load('29px PH','Chú ơi đ'),document.fonts.load('60px BG','CHÚ TÁM THỚT')]).finally(()=>document.fonts.ready.then(bubbles));
+bubbles(); sync();
+</script>
+</body>
+</html>
