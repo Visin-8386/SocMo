@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { useMediaFlags } from "@/hooks/useMediaFlags";
-import { MascotSocMo } from "@/components/ui/MascotSocMo";
+import { withBasePath } from "@/lib/base-path";
 
 export type SocMascotState =
   | "idle"
@@ -62,28 +62,24 @@ export function SocMascot3D(props: SocMascot3DProps) {
     decorative = false,
   } = props;
   const flags = useMediaFlags();
-  // Màn hẹp / cảm ứng / giảm chuyển động: không tải engine Three.js — hiện Sóc Mơ SVG tĩnh.
+  // Màn hẹp / cảm ứng / giảm chuyển động: không tải engine Three.js —
+  // hiện ảnh tĩnh nền trong suốt render từ chính model Sóc Dẻ 3D.
   const useStatic = flags.narrow || flags.coarsePointer || flags.reducedMotion;
 
   if (!flags.mounted || useStatic) {
     return (
-      <div
-        className={className}
-        aria-label={decorative ? undefined : label}
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={withBasePath("/mascot/soc-3d-static.webp")}
+        alt={decorative ? "" : label}
         aria-hidden={decorative ? true : undefined}
         role={decorative ? undefined : "img"}
-        style={{
-          width: `${size}px`,
-          maxWidth: "100%",
-          aspectRatio: "1",
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          color: "#8a4510",
-        }}
-      >
-        <MascotSocMo variant="chef" size={size} title="" className="h-full w-full" />
-      </div>
+        width={size}
+        height={size}
+        draggable={false}
+        className={className}
+        style={{ width: `${size}px`, maxWidth: "100%", aspectRatio: "1", display: "block" }}
+      />
     );
   }
 
