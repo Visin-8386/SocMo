@@ -158,9 +158,9 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
 function WorldOfKitchensArt() {
   const places = [
     { theme: "anh-dao" as const, label: "Hiểu mình", style: { left: "0%", top: "0%", width: "31%", zIndex: 2 } },
-    { theme: "quan-an" as const, label: "Khám phá", style: { left: "34%", top: "16%", width: "33%", zIndex: 3 } },
+    { theme: "mua-dong" as const, label: "Khám phá", style: { left: "34%", top: "16%", width: "33%", zIndex: 3 } },
     { theme: "sa-mac" as const, label: "Bản đồ tương lai", style: { right: "0%", top: "0%", width: "31%", zIndex: 2 } },
-    { theme: "mua-thu" as const, label: "Hành trang", style: { left: "10%", bottom: "-2%", width: "32%", zIndex: 4 } },
+    { theme: "khung-long" as const, label: "Hành trang", style: { left: "10%", bottom: "-2%", width: "32%", zIndex: 4 } },
     { theme: "keo-ngot" as const, label: "Hành động", style: { right: "9%", bottom: "-2%", width: "32%", zIndex: 4 } },
   ];
 

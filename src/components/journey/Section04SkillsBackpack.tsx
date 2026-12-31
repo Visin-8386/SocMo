@@ -181,14 +181,14 @@ export function Section04SkillsBackpack() {
   );
 
   return (
-    <section id="muc-04" className="sky-chapter island-theme-mua-thu scroll-mt-20 bg-paper" aria-labelledby="muc-04-title">
+    <section id="muc-04" className="sky-chapter island-theme-khung-long scroll-mt-20 bg-paper" aria-labelledby="muc-04-title">
       <IslandChapterBanner
         no="04"
         kicker="ĐẢO 04 · TRANG BỊ HÀNH TRANG"
         title="Đóng gói hành trang của bạn"
         lead="Mười hai kỹ năng nền của nghề đầu bếp, chia vào ba ngăn. Đánh giá đúng mức của mình: chưa biết, đang tập hay đã làm được."
-        theme="mua-thu"
-        islandName="Nông trại mùa thu"
+        theme="khung-long"
+        islandName="Đảo khủng long"
         titleId="muc-04-title"
       />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">

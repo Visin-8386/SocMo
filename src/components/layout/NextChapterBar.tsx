@@ -36,7 +36,7 @@ export function NextChapterBar({ currentIndex }: { currentIndex: number }) {
         <Link
           href={isLast ? "/#ban-do" : next.route}
           onClick={() => sound.paperRustle()}
-          className="flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full border-2 border-white bg-gradient-to-b from-[#ffc94f] to-[#f58a1f] px-7 text-[15px] font-semibold text-[#3a1c04] shadow-[0_4px_0_#c25d06] transition-transform active:translate-y-1 [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-105"
+          className="sky-next-cta flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold transition-transform active:translate-y-1 [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-105"
         >
           {isLast ? "Xem bản đồ 5 chặng" : "Đi tiếp"}
           <ArrowRight className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />

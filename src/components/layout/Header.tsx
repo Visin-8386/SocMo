@@ -10,15 +10,7 @@ import type { ChapterStatus } from "@/lib/scoring";
 import { MascotSocMo } from "@/components/ui/MascotSocMo";
 import { cn } from "@/lib/utils";
 import { withBasePath } from "@/lib/base-path";
-
-/** Mỗi chặng đứng trên một đảo riêng → Header lấy tông màu của đảo đó. */
-const ROUTE_ISLAND_THEME: Record<string, string> = {
-  "/muc-01-hieu-minh": "island-theme-anh-dao",
-  "/muc-02-kham-pha": "island-theme-quan-an",
-  "/muc-03-ban-do-tuong-lai": "island-theme-sa-mac",
-  "/muc-04-hanh-trang": "island-theme-mua-thu",
-  "/muc-05-hanh-dong": "island-theme-keo-ngot",
-};
+import { islandThemeClass } from "@/components/journey/sky/island-themes";
 
 interface HeaderProps {
   blueprint: CareerBlueprint;
@@ -74,7 +66,7 @@ export function Header({
     <header
       className={cn(
         "sky-header sticky top-0 z-50 border-b border-hairline bg-paper/95 supports-[backdrop-filter]:bg-paper/88 supports-[backdrop-filter]:backdrop-blur-md",
-        ROUTE_ISLAND_THEME[normalizedPath],
+        islandThemeClass(normalizedPath),
       )}
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >

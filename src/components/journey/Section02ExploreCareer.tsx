@@ -239,14 +239,14 @@ export function Section02ExploreCareer() {
     : 0;
 
   return (
-    <section id="muc-02" className="sky-chapter island-theme-quan-an scroll-mt-20" aria-labelledby="muc-02-title">
+    <section id="muc-02" className="sky-chapter island-theme-mua-dong scroll-mt-20" aria-labelledby="muc-02-title">
       <IslandChapterBanner
         no="02"
         kicker={`ĐẢO 02 · KHÁM PHÁ NGHỀ ${blueprint.careerName.toUpperCase()}`}
         title="Một ngày trong bếp thật"
         lead="Năm mốc giờ dưới đây là một ca làm việc thường gặp. Giờ giấc ở mỗi bếp khác nhau (quán nhỏ, nhà hàng, trường học), nhưng thứ tự công việc đại loại thế này."
-        theme="quan-an"
-        islandName="Quán ăn cổ tích"
+        theme="mua-dong"
+        islandName="Đảo mùa đông"
         titleId="muc-02-title"
       />
       {/* ---------- 2.1 Timeline ---------- */}

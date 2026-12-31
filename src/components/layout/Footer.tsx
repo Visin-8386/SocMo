@@ -21,7 +21,7 @@ export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
             <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
               Khép lại hành trình hôm nay
             </p>
-            <h2 className="mt-3 font-display text-[clamp(2rem,6vw,3.75rem)] font-medium leading-[1.08] text-[#164a74]">
+            <h2 className="mt-3 font-display text-[clamp(2rem,6vw,3.75rem)] font-medium leading-[1.08] text-ink">
               Ước mơ không đến từ
               <span className="block italic text-accent">một cú nhảy vọt.</span>
             </h2>
@@ -72,7 +72,7 @@ export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-6">
-          <p className="font-display text-lg italic text-[#164a74]">
+          <p className="font-display text-lg italic text-ink">
             Viết lên ước mơ <span className="not-italic text-accent">— Hành trình trở thành {blueprint.careerName.toLowerCase()}.</span>
           </p>
           <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">

@@ -7,21 +7,14 @@ import type { ChapterStatus } from "@/lib/scoring";
 import type { CareerBlueprint } from "@/types/career";
 import { MascotSocMo } from "@/components/ui/MascotSocMo";
 import { sound } from "@/lib/sound";
-import { Island, type IslandTheme } from "./Island";
+import { Island } from "./Island";
 import { Island3D } from "./Island3D";
+import { ISLAND_THEME_BY_ROUTE } from "./island-themes";
 
 interface SkyChapterMapProps {
   blueprint: CareerBlueprint;
   statuses: ChapterStatus[];
 }
-
-const THEME_BY_CHAPTER: Record<string, IslandTheme> = {
-  "chapter-1": "anh-dao",
-  "chapter-2": "quan-an",
-  "chapter-3": "mua-thu",
-  "chapter-4": "sa-mac",
-  "chapter-5": "keo-ngot",
-};
 
 const SPARKLES = [
   { left: "12%", top: "20%", delay: 0, size: 10 },
@@ -90,7 +83,7 @@ export function SkyChapterMap({ blueprint, statuses }: SkyChapterMapProps) {
           </svg>
 
           {statuses.map((chapter) => {
-            const theme = THEME_BY_CHAPTER[chapter.id] ?? "quan-an";
+            const theme = ISLAND_THEME_BY_ROUTE[chapter.route] ?? "quan-an";
             const isActive = activeId === chapter.id;
             return (
               <Link
@@ -124,6 +117,7 @@ export function SkyChapterMap({ blueprint, statuses }: SkyChapterMapProps) {
                   sound.paperRustle();
                 }}
                 className={`sky-island-card${isActive ? " is-3d-active" : ""}`}
+                data-island-theme={theme}
               >
                 <div className={`sky-island-scene${isActive ? " is-3d-live" : ""}`}>
                   <span className="sky-island-no" aria-hidden="true">{chapter.no}</span>
