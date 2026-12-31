@@ -5,6 +5,7 @@ import type { SkillLevel } from "@/types/career";
 import {
   computeArchetype,
   computeRadarScores,
+  countRatedSkills,
   getChapterStatuses,
   getPrioritySkills,
   scoreInspectionDish,
@@ -120,6 +121,11 @@ describe("getPrioritySkills — ưu tiên theo mức và trường priority", ()
     for (const skill of chefBlueprint.skills) skills[skill.id] = 3;
     const priorities = getPrioritySkills(chefBlueprint, skills);
     expect(priorities.map((p) => p.skillId)).toEqual(["sk-food-safety", "sk-knife"]);
+  });
+
+  it("countRatedSkills chỉ đếm kỹ năng đã chấm (dùng để ẩn ưu tiên khi chưa làm Mục 04)", () => {
+    expect(countRatedSkills(chefBlueprint, {})).toBe(0);
+    expect(countRatedSkills(chefBlueprint, { [chefBlueprint.skills[0].id]: 1 })).toBe(1);
   });
 });
 

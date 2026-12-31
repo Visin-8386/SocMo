@@ -136,13 +136,20 @@ export function getPrioritySkills(
   }));
 }
 
+/** Số kỹ năng đã được học sinh chấm mức (không tính mức mặc định khi chưa chấm). */
+export function countRatedSkills(
+  blueprint: CareerBlueprint,
+  skills: Record<string, SkillLevel>,
+): number {
+  return blueprint.skills.filter((s) => skills[s.id] !== undefined).length;
+}
+
 export function skillReadinessPercent(
   blueprint: CareerBlueprint,
   skills: Record<string, SkillLevel>,
 ): number {
   if (blueprint.skills.length === 0) return 0;
-  const rated = blueprint.skills.filter((s) => skills[s.id] !== undefined).length;
-  return Math.round((rated / blueprint.skills.length) * 100);
+  return Math.round((countRatedSkills(blueprint, skills) / blueprint.skills.length) * 100);
 }
 
 export type ChapterStatus = {

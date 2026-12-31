@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check, Download, RefreshCcw, Upload, X } from "lucide-react";
 import type { CareerBlueprint, JourneyState } from "@/types/career";
 import type { ChapterStatus } from "@/lib/scoring";
-import { computeArchetype, getPrioritySkills } from "@/lib/scoring";
+import { computeArchetype, countRatedSkills, getPrioritySkills } from "@/lib/scoring";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useRouter } from "next/navigation";
@@ -43,8 +43,8 @@ export function NotebookDrawer({
 
   const summary = useMemo(() => {
     const archetype = computeArchetype(blueprint, state.quizAnswers);
-    const priorities = getPrioritySkills(blueprint, state.skills);
-    const ratedSkills = blueprint.skills.filter((s) => state.skills[s.id] !== undefined).length;
+    const ratedSkills = countRatedSkills(blueprint, state.skills);
+    const priorities = ratedSkills > 0 ? getPrioritySkills(blueprint, state.skills) : [];
     const kitchenStars = Object.values(state.kitchen);
     const avgStars =
       kitchenStars.length > 0
@@ -236,8 +236,9 @@ export function NotebookDrawer({
                   <div>
                     <dt className="text-ink-muted">Hành trang đã đánh giá</dt>
                     <dd className="font-medium">
-                      {summary.ratedSkills}/{blueprint.skills.length} kỹ năng · Ưu tiên rèn:{" "}
-                      {summary.priorities.map((p) => p.label).join(", ")}
+                      {summary.ratedSkills > 0
+                        ? `${summary.ratedSkills}/${blueprint.skills.length} kỹ năng · Ưu tiên rèn: ${summary.priorities.map((p) => p.label).join(", ")}`
+                        : "Chưa chấm kỹ năng nào — cần vào Mục 04"}
                     </dd>
                   </div>
                   <div>

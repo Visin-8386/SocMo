@@ -2,6 +2,7 @@ import type { CareerBlueprint, JourneyState } from "@/types/career";
 import {
   computeArchetype,
   countCompletedChapters,
+  countRatedSkills,
   getPrioritySkills,
   skillReadinessPercent,
 } from "@/lib/scoring";
@@ -68,9 +69,10 @@ export function buildPosterLines(
   if (ladder) line3Parts.push(`Bậc thang hướng tới: ${ladder.title}`);
   const line3 = line3Parts.length > 0 ? line3Parts.join(" · ") : fallback(chapter(2)?.no ?? "03");
 
-  // Mục 04 (hành trang)
+  // Mục 04 (hành trang): chưa chấm kỹ năng nào thì không giả định "ưu tiên rèn" từ dữ liệu gợi ý.
+  const ratedSkills = countRatedSkills(blueprint, state.skills);
   const percent = skillReadinessPercent(blueprint, state.skills);
-  const priorities = getPrioritySkills(blueprint, state.skills);
+  const priorities = ratedSkills > 0 ? getPrioritySkills(blueprint, state.skills) : [];
   const line4 =
     priorities.length > 0
       ? `Sẵn sàng ${percent}% · Ưu tiên rèn trước: ${priorities.map((p) => p.label).join(", ")}`
