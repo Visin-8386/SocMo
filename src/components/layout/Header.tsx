@@ -262,7 +262,7 @@ export function Header({
             <BookOpen className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             <span className="font-mono text-[12px] tracking-[0.12em]">
               <span className="hidden min-[420px]:inline">SỔ TAY </span>
-              <span className="text-parchment">{completedCount}/{blueprint.chapters.length}</span>
+              <span>{completedCount}/{blueprint.chapters.length}</span>
             </span>
           </button>
         </div>
