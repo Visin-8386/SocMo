@@ -144,8 +144,16 @@ export function Section03FutureMap() {
 
                   {route.sources && route.sources.length > 0 ? (
                     <div className="mt-3 space-y-1.5">
-                      {route.sources.map((source) => (
-                        <p key={source.statement} className="flex items-start gap-1.5 text-[11.5px] leading-snug text-ink-muted">
+                      {/* Một nguồn có thể nêu nhiều statement: gộp dòng hiển thị theo sourceName,
+                          giữ nguyên dữ liệu statement và cờ needsReview trong blueprint. */}
+                      {Array.from(
+                        route.sources
+                          .reduce((map, source) => {
+                            if (!map.has(source.sourceName)) map.set(source.sourceName, source);
+                            return map;
+                          }, new Map<string, (typeof route.sources)[number]>()),
+                      ).map(([sourceName, source]) => (
+                        <p key={sourceName} className="flex items-start gap-1.5 text-[11.5px] leading-snug text-ink-muted">
                           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-honey-deep" strokeWidth={1.5} aria-hidden="true" />
                           <span>
                             {source.sourceName}
