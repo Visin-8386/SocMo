@@ -239,7 +239,7 @@ export function Section02ExploreCareer() {
     : 0;
 
   return (
-    <section id="muc-02" data-perch data-perch-side="right" className="sky-chapter island-theme-quan-an scroll-mt-20" aria-labelledby="muc-02-title">
+    <section id="muc-02" className="sky-chapter island-theme-quan-an scroll-mt-20" aria-labelledby="muc-02-title">
       <IslandChapterBanner
         no="02"
         kicker={`ĐẢO 02 · KHÁM PHÁ NGHỀ ${blueprint.careerName.toUpperCase()}`}
@@ -501,7 +501,7 @@ export function Section02ExploreCareer() {
             </p>
           </header>
 
-          <div data-perch data-perch-side="left" data-perch-mode="peek" className="relative z-[5] mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="relative z-[5] mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {blueprint.environments.map((env) => (
               <FlipEnvironmentCard
                 key={env.id}
@@ -517,7 +517,7 @@ export function Section02ExploreCareer() {
           </p>
 
           {/* Ledger cơ hội / thách thức */}
-          <div data-perch data-perch-side="right" className="mt-16">
+          <div className="mt-16">
             <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">
               2.4 / Cơ hội &amp; thách thức
             </p>
@@ -611,7 +611,7 @@ export function Section02ExploreCareer() {
             </div>
 
             {/* Phim ảnh vs Thực tế */}
-            <div data-perch data-perch-side="left" className="mt-14">
+            <div className="mt-14">
               <h3 className="font-display text-2xl font-medium text-ink">
                 Phim ảnh <span className="italic text-accent">vs</span> Thực tế
               </h3>
@@ -644,8 +644,6 @@ export function Section02ExploreCareer() {
       {/* Không đặt z-index ở đây: ThePassFrame phủ toàn màn hình bằng fixed z-[260]
           cần nổi trên cả header (z-50) và footer (z-2). */}
       <div
-        data-perch
-        data-perch-side="right"
         className="relative bg-linen py-14 lg:py-20"
       >
         <div className="mx-auto w-full max-w-wide px-4 sm:px-5 lg:px-8">

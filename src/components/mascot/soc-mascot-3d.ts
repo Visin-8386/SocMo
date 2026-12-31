@@ -353,14 +353,14 @@ class SocMascot3D extends HTMLElement {
     if (this.renderer) return this.start();
     const size = +this.getAttribute('size') || 360;
     this.attachShadow({ mode: 'open' }).innerHTML = `<style>:host{display:inline-block;width:${size}px;max-width:100%;aspect-ratio:1;cursor:grab;touch-action:pan-y;user-select:none;transition:scale .18s ease,filter .18s ease,rotate .2s ease}
-      :host([data-dragging]){cursor:grabbing;scale:1.07;filter:drop-shadow(0 22px 26px rgba(87,60,30,.38))}
+      :host([data-dragging]){cursor:grabbing;scale:1.07}
       @keyframes soc-land{0%{scale:1.07}45%{scale:.93}100%{scale:1}}
       :host([data-landed]){animation:soc-land .34s ease-out}
       canvas{display:block;width:100%!important;height:100%!important}</style>`;
     try { this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
     catch { this.shadowRoot.innerHTML += '<p>Trình duyệt này không hỗ trợ 3D.</p>'; return; }
     const R = this.renderer;
-    this.ratio = LITE ? Math.min(devicePixelRatio, 2.5) : Math.min(Math.max(devicePixelRatio * 1.5, 2), 3);
+    this.ratio = Math.min(devicePixelRatio, 2); // giới hạn DPR cho máy yếu
     R.setPixelRatio(this.ratio); this.slow = { n: 0, t: 0 }; 
     this.shadowRoot.appendChild(R.domElement);
     const S = this.scene = new THREE.Scene();
@@ -485,8 +485,8 @@ class SocMascot3D extends HTMLElement {
       this.frame(dt);
       // Đo tốc độ: dưới ~35 khung/giây thì giảm dần độ phân giải
       const m = this.slow; m.n++; m.t += dt;
-      if (m.n >= 90) {
-        if (m.t / m.n > 1 / 35 && this.ratio > 1.25) { this.ratio -= .25; this.renderer.setPixelRatio(this.ratio); const w = this.clientWidth || 300; this.renderer.setSize(w, w, false); }
+      if (m.n >= 20) {
+        if (m.t / m.n > 1 / 25 && this.ratio > 1) { this.ratio = Math.max(1, this.ratio - .25); this.renderer.setPixelRatio(this.ratio); const w = this.clientWidth || 300; this.renderer.setSize(w, w, false); }
         m.n = m.t = 0;
       } });
   }

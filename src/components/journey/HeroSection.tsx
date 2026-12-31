@@ -37,7 +37,7 @@ export function HeroSection({ blueprint }: HeroSectionProps) {
   const startRoute = blueprint.chapters[0]?.route ?? "/muc-01-hieu-minh";
 
   return (
-    <section id="hero" data-perch data-perch-side="right" className="relative overflow-hidden bg-paper" aria-label="Trang mở đầu hành trình">
+    <section id="hero" className="relative overflow-hidden bg-paper" aria-label="Trang mở đầu hành trình">
       <div className="mx-auto w-full max-w-wide px-4 pb-0 pt-8 sm:px-5 lg:flex lg:min-h-[min(100svh,720px)] lg:flex-col lg:justify-center lg:px-8 lg:py-10">
         <div className="grid items-center gap-10 md:grid-cols-12 md:gap-10 lg:gap-12">
           {/* Khối chữ — 7 cột (hiện ảnh vòm ngay từ màn 768px để không trống nửa phải) */}

@@ -43,7 +43,7 @@ export function Section03FutureMap() {
     blueprint.ladder.find((step) => step.id === state.ladderId) ?? blueprint.ladder[0];
 
   return (
-    <section id="muc-03" data-perch data-perch-side="right" className="sky-chapter island-theme-sa-mac dot-grid scroll-mt-20 bg-linen text-ink" aria-labelledby="muc-03-title">
+    <section id="muc-03" className="sky-chapter island-theme-sa-mac dot-grid scroll-mt-20 bg-linen text-ink" aria-labelledby="muc-03-title">
       <IslandChapterBanner
         no="03"
         kicker="ĐẢO 03 · BẢN ĐỒ TƯƠNG LAI"
@@ -94,7 +94,7 @@ export function Section03FutureMap() {
           })}
         </div>
 
-        <div data-perch data-perch-side="left" data-perch-mode="peek" className="relative z-[5] mt-5 grid gap-4 lg:grid-cols-3">
+        <div className="relative z-[5] mt-5 grid gap-4 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {visibleRoutes.map((route) => {
               const selected = state.routeId === route.id;
@@ -301,8 +301,6 @@ export function Section03FutureMap() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                data-perch
-                data-perch-side="right"
                 className="mt-5 rounded-3xl border border-hairline bg-paper p-6 sm:p-7"
                 aria-live="polite"
               >
@@ -328,7 +326,7 @@ export function Section03FutureMap() {
         <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink-muted">
           Ba mẩu giấy nhớ dán trên tủ lạnh nhà mình. Đánh dấu đã đọc khi em đã nghiền ngẫm xong từng mẩu.
         </p>
-        <div data-perch data-perch-side="left" data-perch-mode="peek" className="relative z-[5] mt-8 grid gap-5 sm:grid-cols-3 sm:gap-4 lg:gap-6">
+        <div className="relative z-[5] mt-8 grid gap-5 sm:grid-cols-3 sm:gap-4 lg:gap-6">
           {blueprint.stickyNotes.map((note, i) => {
             const read = state.notesRead.includes(note.id);
             return (

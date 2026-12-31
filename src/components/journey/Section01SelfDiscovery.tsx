@@ -108,7 +108,7 @@ export function Section01SelfDiscovery() {
   const ArchetypeIcon = archetype ? ARCHETYPE_ICONS[archetype.icon] : ChefHat;
 
   return (
-    <section id="muc-01" data-perch data-perch-side="right" className="sky-chapter island-theme-anh-dao scroll-mt-20 bg-linen" aria-labelledby="muc-01-title">
+    <section id="muc-01" className="sky-chapter island-theme-anh-dao scroll-mt-20 bg-linen" aria-labelledby="muc-01-title">
       <IslandChapterBanner
         no="01"
         kicker="ĐẢO 01 · HIỂU MÌNH"
@@ -120,7 +120,7 @@ export function Section01SelfDiscovery() {
       />
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
         {/* Khung quiz / kết quả */}
-        <div data-perch data-perch-side="left" className="mt-10">
+        <div className="mt-10">
           <AnimatePresence mode="wait">
             {showQuiz && question ? (
               <motion.div
@@ -129,9 +129,6 @@ export function Section01SelfDiscovery() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                data-perch
-                data-perch-side="left"
-                data-perch-mode="peek"
                 className="relative z-[5] mx-auto max-w-3xl rounded-3xl border border-hairline bg-paper p-5 shadow-[0_18px_50px_-30px_rgba(28,25,23,0.45)] sm:p-8"
               >
                 <div className="flex items-center justify-between gap-3">
@@ -198,6 +195,7 @@ export function Section01SelfDiscovery() {
                           <button
                             key={option.id}
                             type="button"
+                            data-quiz-answer
                             aria-pressed={isChosen}
                             onClick={() => chooseOption(index)}
                             disabled={pendingIndex !== null}
@@ -332,7 +330,7 @@ export function Section01SelfDiscovery() {
         </div>
 
         {/* 1.2 Điểm mạnh hiện có */}
-        <div id="diem-manh" data-perch data-perch-side="right" className="mt-16 scroll-mt-24">
+        <div id="diem-manh" className="mt-16 scroll-mt-24">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-[62ch]">
               <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep">1.2 / Điểm mạnh hiện có</p>

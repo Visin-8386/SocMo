@@ -142,7 +142,7 @@ export function Section05ActionPlan() {
   ];
 
   return (
-    <section id="muc-05" data-perch data-perch-side="right" className="sky-chapter island-theme-keo-ngot scroll-mt-20 bg-paper text-ink" aria-labelledby="muc-05-title">
+    <section id="muc-05" className="sky-chapter island-theme-keo-ngot scroll-mt-20 bg-paper text-ink" aria-labelledby="muc-05-title">
       <IslandChapterBanner
         no="05"
         kicker="ĐẢO 05 · BẮT ĐẦU HÀNH ĐỘNG"
@@ -180,9 +180,6 @@ export function Section05ActionPlan() {
 
         {/* Punch-card 7 ngày */}
         <div
-          data-perch
-          data-perch-side="left"
-          data-perch-mode="peek"
           className="relative z-[5] mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           role="group"
           aria-label="Chọn một ngày thử thách"
@@ -384,8 +381,6 @@ export function Section05ActionPlan() {
         {/* 5.2 Kế hoạch cá nhân — trang sổ tay dòng kẻ */}
         <div className="mt-16 grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <div
-            data-perch
-            data-perch-side="right"
             className="rounded-3xl border border-hairline bg-paper p-6 shadow-[0_20px_50px_-34px_rgba(28,25,23,0.5)] sm:p-8"
             style={{
               backgroundImage:

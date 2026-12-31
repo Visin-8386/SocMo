@@ -181,7 +181,7 @@ export function Section04SkillsBackpack() {
   );
 
   return (
-    <section id="muc-04" data-perch data-perch-side="right" className="sky-chapter island-theme-mua-thu scroll-mt-20 bg-paper" aria-labelledby="muc-04-title">
+    <section id="muc-04" className="sky-chapter island-theme-mua-thu scroll-mt-20 bg-paper" aria-labelledby="muc-04-title">
       <IslandChapterBanner
         no="04"
         kicker="ĐẢO 04 · TRANG BỊ HÀNH TRANG"
@@ -195,7 +195,7 @@ export function Section04SkillsBackpack() {
         {/* Dưới 1024px: balo gọn trên đầu tab */}
         <div className="mt-8 lg:hidden">{backpackSummary}</div>
 
-        <div data-perch data-perch-side="left" className="mt-8 grid items-start gap-8 lg:mt-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-10">
+        <div className="mt-8 grid items-start gap-8 lg:mt-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-10">
           {/* >=1024px: cột trái sticky */}
           <div className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto lg:pr-1">
             {backpackSummary}
@@ -317,9 +317,6 @@ export function Section04SkillsBackpack() {
 
             {/* Hộp tóm tắt 2 kỹ năng ưu tiên */}
             <div
-              data-perch
-              data-perch-side="right"
-              data-perch-mode="peek"
               className="relative z-[5] mt-6 rounded-3xl border border-hairline bg-linen p-5 sm:p-6"
               aria-live="polite"
             >
