@@ -7,7 +7,7 @@
  * mục lục bản đọc, axe-core, ảnh chụp desktop + mobile, tràn ngang, ngân sách JS.
  *
  * Mốc thời gian dưới đây là bản sao ĐỘC LẬP của src/data/demo-cuon.ts để đối chiếu
- * (431 khung, nội suy 48 fps):
+ * (trục logic 431 vị trí / 48 fps, trên đĩa chỉ lưu 216 khung chẵn):
  *  01 [0, 0.142] 0–60 · 02 [0.142, 0.416] 60–208 · 03 [0.416, 0.565] 208–272 ·
  *  04 [0.565, 0.693] 272–324 · 05 [0.693, 0.814] 324–372 · seam [0.814, 0.858] 372–384 ·
  *  06 [0.858, 0.931] 384–408 · cuối [0.931, 1] 408–430 (phân bổ nén khung^0,724).

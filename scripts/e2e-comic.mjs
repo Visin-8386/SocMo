@@ -666,8 +666,8 @@ async function main() {
         return { ok: Boolean(navigator.serviceWorker.controller), active: Boolean(reg.active), keys, scope: reg.scope };
       });
       check(
-        "Offline: SW kích hoạt, scope đúng và có cache v21",
-        sw.ok && sw.scope?.endsWith(`${base}/`) && sw.keys?.includes("viet-len-uoc-mo-v21"),
+        "Offline: SW kích hoạt, scope đúng và có cache v22",
+        sw.ok && sw.scope?.endsWith(`${base}/`) && sw.keys?.includes("viet-len-uoc-mo-v22"),
         JSON.stringify(sw),
       );
       let offlineOk = false;

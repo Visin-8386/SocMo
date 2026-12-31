@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T05:26:50.265Z",
+  "generatedAt": "2026-12-31T11:32:18.500Z",
   "total": 64,
   "passed": 64,
   "failed": 0,
@@ -177,12 +177,12 @@
     {
       "name": "E6 Bản đọc (nền giấy): bài viết tĩnh hiện ảnh + ghi chú nghề + 6 cảnh + thẻ kết, ray ẩn, ghi session",
       "pass": true,
-      "detail": "{\"stillVisible\":true,\"beatPos\":\"static\",\"panelPos\":\"static\",\"stored\":\"article\",\"rail\":\"none\",\"inlineCleared\":true,\"introPos\":\"static\",\"bodyBg\":\"rgb(250, 247, 242)\",\"topbarPos\":\"sticky\",\"topbarBg\":\"rgb(250, 247, 242)\",\"topbarTop\":0,\"tocDisplay\":\"block\",\"tocLinks\":6,\"skipDisplay\":\"block\",\"skipHref\":\"#cinema-beats\",\"replayCount\":0,\"outroLinks\":0,\"notes\":6}"
+      "detail": "{\"stillVisible\":true,\"beatPos\":\"static\",\"panelPos\":\"static\",\"stored\":\"article\",\"rail\":\"none\",\"inlineCleared\":true,\"introPos\":\"static\",\"bodyBg\":\"rgb(223, 242, 255)\",\"topbarPos\":\"sticky\",\"topbarBg\":\"rgb(223, 242, 255)\",\"topbarTop\":0,\"tocDisplay\":\"block\",\"tocLinks\":6,\"skipDisplay\":\"block\",\"skipHref\":\"#cinema-beats\",\"replayCount\":0,\"outroLinks\":0,\"notes\":6}"
     },
     {
       "name": "E6 Bản đọc: nền giấy, topbar sticky nền đặc, mục lục 6 cảnh, skip link tới nội dung, không nút Xem lại, outro không lặp CTA",
       "pass": true,
-      "detail": "{\"bg\":\"rgb(250, 247, 242)\",\"topbar\":\"sticky/rgb(250, 247, 242)\",\"toc\":\"block\",\"skip\":\"block:#cinema-beats\",\"replay\":0,\"outroLinks\":0}"
+      "detail": "{\"bg\":\"rgb(223, 242, 255)\",\"topbar\":\"sticky/rgb(223, 242, 255)\",\"toc\":\"block\",\"skip\":\"block:#cinema-beats\",\"replay\":0,\"outroLinks\":0}"
     },
     {
       "name": "E6 quay lại Bản chiếu phim: đúng cảnh đang xem, session=cinema, về nền tối, không chữ/mục lục/skip link",
@@ -192,7 +192,7 @@
     {
       "name": "E6 chuyển chế độ ở vùng cuối phim: bản đọc hiện thẻ kết trong tầm nhìn, quay lại phim ở p>0,9",
       "pass": true,
-      "detail": "panelInView=true p=0.9698"
+      "detail": "panelInView=true p=0.9755"
     },
     {
       "name": "E18 bàn phím: Home → đầu phim (cảnh 01), → lần lượt cảnh 02, 03; End → cuối phim; → về cảnh 06; ← về cảnh 05",
@@ -207,7 +207,7 @@
     {
       "name": "E10 mobile: phim phủ kín viewport (object-fit cover, canvas & .cinema-scale ≥ 390×844), không chữ phủ, topbar + thanh tua trong màn",
       "pass": true,
-      "detail": "{\"objectFit\":\"cover\",\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390,\"w\":390,\"h\":844},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390,\"height\":844,\"w\":390},\"copyNodes\":0,\"rail\":[16,794,374,838],\"topbarBottom\":66,\"availW\":390,\"vw\":390,\"bodyText\":\"← Bản đọc Cảnh 04: Bày món trước khi ra đĩa CUỘN ĐỂ BƯỚC VÀO BẾP\"}"
+      "detail": "{\"objectFit\":\"cover\",\"canvasRect\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390,\"w\":390,\"h\":844},\"strip\":{\"top\":0,\"bottom\":844,\"left\":0,\"right\":390,\"height\":844,\"w\":390},\"copyNodes\":0,\"rail\":[16,794,374,838],\"topbarBottom\":66,\"availW\":390,\"vw\":390,\"bodyText\":\"← Về trang chủ Bản đọc Cảnh 04: Bày món trước khi ra đĩa CUỘN ĐỂ BƯỚC VÀO BẾP\"}"
     },
     {
       "name": "E13 axe-core serious/critical = 0 (cinema + article)",
@@ -247,7 +247,7 @@
     {
       "name": "E15 CPU throttle 4× (headless, tham khảo một phần): cuộn liên tục hết runway — hội tụ khung cuối, chuỗi khung đơn điệu không lùi, đúng khung ≥75% số mẫu, không lỗi trang",
       "pass": true,
-      "detail": "{\"samples\":793,\"median\":6.9,\"dropped\":0,\"droppedPct\":0,\"longTasks\":0,\"maxLong\":0,\"endP\":1,\"endTarget\":1,\"endFrame\":\"215\",\"settleMs\":121,\"uniqueFrames\":214,\"backwardSteps\":0,\"maxFrameJump\":1,\"exactPct\":100,\"framePairs\":793,\"errors\":[]}"
+      "detail": "{\"samples\":757,\"median\":6.9,\"dropped\":31,\"droppedPct\":4.1,\"longTasks\":0,\"maxLong\":0,\"endP\":1,\"endTarget\":1,\"endFrame\":\"215\",\"settleMs\":187,\"uniqueFrames\":214,\"backwardSteps\":0,\"maxFrameJump\":1,\"exactPct\":100,\"framePairs\":757,\"errors\":[]}"
     },
     {
       "name": "E16 rớt mạng giữa chừng (>10% khung lỗi): hạ cấp article, đủ 6 cảnh chữ, không lỗi trang",
@@ -322,7 +322,7 @@
     {
       "name": "JS riêng của route /demo-cuon ≤ 12 KB gzip",
       "pass": true,
-      "detail": "11.21 KB gzip (0pca6ci2prbrx.js=11.21 KB; nối trong demo-cuon.html=true)"
+      "detail": "11.77 KB gzip (2gf-3eu31od2-.js=11.77 KB; nối trong demo-cuon.html=true)"
     }
   ]
 }

@@ -24,7 +24,7 @@ import {
 import { getCareerBlueprint, DEFAULT_CAREER_ID } from "@/data/careers";
 import { parseSavedJourney, useJourneyProgress } from "@/hooks/useJourneyProgress";
 import { countCompletedChapters, getChapterStatuses, type ChapterStatus } from "@/lib/scoring";
-import { safeGetItem, safeSetItem } from "@/lib/storage";
+import { safeSessionGetItem, safeSessionSetItem } from "@/lib/storage";
 import { sound } from "@/lib/sound";
 import { Header } from "@/components/layout/Header";
 import { SharedDeviceBanner } from "@/components/layout/SharedDeviceBanner";
@@ -126,13 +126,15 @@ export function JourneyShell({ children }: PropsWithChildren) {
     setSoundOn(sound.isEnabled());
   }, []);
 
-  // Banner máy dùng chung: chỉ hiện một lần duy nhất trên thiết bị này
-  // (tránh lặp lại mỗi phiên mới gây phiền cho học sinh dùng máy cá nhân).
+  // Banner máy dùng chung: hiển thị khi mở lại hồ sơ có tiến trình thật, và chỉ
+  // tắt trong PHIÊN TRÌNH DUYỆT hiện tại (sessionStorage), không ghi cờ vĩnh viễn
+  // vào localStorage — nếu không, học sinh thứ hai trên cùng máy phòng máy sẽ
+  // không bao giờ được hỏi "Phiên mới" và thấy thẳng dữ liệu của người trước.
   useEffect(() => {
     if (!hydrated || !hadSaved) return;
     let seen = false;
     try {
-      seen = safeGetItem(bannerSessionKey) === "1";
+      seen = safeSessionGetItem(bannerSessionKey) === "1";
     } catch {
       seen = false;
     }
@@ -159,7 +161,7 @@ export function JourneyShell({ children }: PropsWithChildren) {
 
   const dismissBanner = useCallback(() => {
     try {
-      safeSetItem(bannerSessionKey, "1");
+      safeSessionSetItem(bannerSessionKey, "1");
     } catch {
       /* bỏ qua */
     }
@@ -176,14 +178,9 @@ export function JourneyShell({ children }: PropsWithChildren) {
   }, [resetSession, dismissSavedBanner]);
 
   const handleBannerNewSession = useCallback(() => {
-    try {
-      safeSetItem(bannerSessionKey, "1");
-    } catch {
-      /* bỏ qua */
-    }
     handleResetAll();
     router.push("/");
-  }, [bannerSessionKey, handleResetAll, router]);
+  }, [handleResetAll, router]);
 
   /* ---------- Sao lưu / nhập dữ liệu dự phòng (.json) ---------- */
 

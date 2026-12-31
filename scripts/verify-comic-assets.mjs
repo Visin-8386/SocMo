@@ -2,7 +2,7 @@
  * Kiểm tra bộ asset & ràng buộc tĩnh của truyện tranh 3D “Hộp mẫu biến mất”:
  *   - Đủ 6 panel × 2 kích thước WebP (900×675, 1600×1200), đọc kích thước từ header.
  *   - Đủ 9 file font Be Vietnam Pro tự host (500/700/800 × 3 subset), dung lượng hợp lý.
- *   - Không còn tham chiếu iframe/trang HTML cũ trong mã nguồn; sw.js đã lên v21 + precache /truyen-tranh.
+ *   - Không còn tham chiếu iframe/trang HTML cũ trong mã nguồn; sw.js đã lên v22 + precache /truyen-tranh.
  *   - Không gọi mạng ngoài (http/https) trong mã truyện.
  *   - Dữ liệu dùng đủ 6 panel; các file crop không phải ảnh rỗng.
  *
@@ -110,7 +110,7 @@ for (const file of [...comicSources, join(ROOT, "src", "components", "comics", "
 
 /* 4. Service worker */
 const sw = readFileSync(join(ROOT, "public", "sw.js"), "utf8");
-if (!/const CACHE = "viet-len-uoc-mo-v21"/.test(sw)) errors.push("sw.js: cache chưa lên v21");
+if (!/const CACHE = "viet-len-uoc-mo-v22"/.test(sw)) errors.push("sw.js: cache chưa lên v22");
 if (!/"truyen-tranh"/.test(sw)) errors.push("sw.js: thiếu precache \"truyen-tranh\"");
 if (/truyen-tranh\/hop-mau-bien-mat\.html/.test(sw)) errors.push("sw.js: còn precache trang HTML cũ");
 
@@ -154,4 +154,4 @@ if (errors.length) {
 console.log("ĐẠT kiểm tra asset truyện tranh 3D:");
 for (const line of info) console.log(" · " + line);
 console.log(` · ${comicSources.length} file mã nguồn truyện đã quét (không iframe, không URL ngoài)`);
-console.log(" · SW v21 precache /truyen-tranh · đủ 6 panel · bản iframe cũ đã xoá");
+console.log(" · SW v22 precache /truyen-tranh · đủ 6 panel · bản iframe cũ đã xoá");

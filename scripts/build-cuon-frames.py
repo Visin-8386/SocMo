@@ -5,17 +5,19 @@ Sinh bo asset cho trang demo /demo-cuon tu mot doan video nguon (mac dinh:
 Restaurant Massimo FPV Flythrough 4K, cat tu giay 8 den giay 17).
 
 Dau ra (mac dinh public/media/cuon):
-  poster.webp                 - khung 0 (1600x900, q=78) cho LCP / che cho
-  hd/f-000.webp ... f-430.webp   - 1600x900 WebP (man Retina / rong)
-  md/f-000.webp ... f-430.webp   - 1280x720 WebP (laptop pho thong DPR 1)
-  sm/f-000.webp ... f-430.webp   - 854x480 WebP (dien thoai / mang cham)
+  poster.webp                   - khung 0 (1600x900, q=78) cho LCP / che cho
+  hd/f-000.webp ... f-430.webp  - 1600x900 WebP (chi KHUNG CHAN: 216 file)
+  md/f-000.webp ... f-430.webp  - 1280x720 WebP (chi KHUNG CHAN: 216 file)
+  sm/f-000.webp ... f-430.webp  - 854x480 WebP (chi KHUNG CHAN: 216 file)
   still/f-000.webp ... f-005.webp - 6 anh tinh cho che do doc (1280x720)
-  manifest.json               - thong so ky thuat + kich thuoc + sha256
+  manifest.json                 - thong so ky thuat + kich thuoc + sha256
 
-Nguon 4K 24 fps: cat [start, end) giay -> 216 khung that. De cuon muot hon, giua
-moi cap khung that duoc noi suy 1 khung trung gian bang optical flow (Farneback
-hai chieu + warp doi xung + tron 50/50) => 431 khung, nhip 48 khung/giay.
-Khung that nam o chi so chan (0, 2, 4, ...); khung noi suy nam o chi so le.
+Nguon 4K 24 fps: cat [start, end) giay -> 216 khung that. Runtime phan bổ trục
+cuộn trên 431 vi tri logic (nhịp 48 fps, stride 2), NHƯNG chỉ lưu khung that ở
+chỉ số chẵn 0, 2, ..., 430; engine hòa khung phân số giữa hai khung chẵn kề nhau
+nên không cần file lẻ (từng thử optical flow Farneback nhưng mềm/ghost và tốn
+gấp đôi request/byte nên đã bỏ). Giữ nguyên chỉ số chẵn để CINEMA_DELIVERY.assetStep
+= 2, CINEMA_SEGMENTS, stillFrames và E2E không đổi.
 
 Anh duoc thu nho bang INTER_AREA + unsharp nhe (khong phong to, khong them chi tiet gia).
 
@@ -44,9 +46,9 @@ DEFAULT_SRC = os.path.join(
 DEFAULT_START = 8.0
 DEFAULT_END = 17.0
 
-# Noi suy giua moi cap khung that: 1 = giu nguyen, 2 = them 1 khung trung gian (48 fps).
+# Bước chỉ số logic giữa hai khung thật lưu trên đĩa: 2 → trục 431 vị trí (48 fps),
+# nhưng chỉ ghi file ở chỉ số chẵn 0, 2, ..., 430 (216 file/tier).
 INTERPOLATION = 2
-FLOW_WIDTH, FLOW_HEIGHT = 960, 540
 
 # (ten tier, rong, cao, chat luong webp, ngan sach byte, do net unsharp, sigma blur)
 # uu tien net tren man hinh that (ban q55/1024 bi mo khi phong to toan man hinh):
@@ -85,23 +87,6 @@ def open_reader(src: str, start: float, end: float | None):
     if first > 0:
         cap.set(cv2.CAP_PROP_POS_FRAMES, first)
     return cap, fps, first, last
-
-
-def interpolate_mid(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """Khung trung gian giua a va b: optical flow Farneback hai chieu + warp doi xung."""
-    h, w = a.shape[:2]
-    ga = cv2.cvtColor(cv2.resize(a, (FLOW_WIDTH, FLOW_HEIGHT), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
-    gb = cv2.cvtColor(cv2.resize(b, (FLOW_WIDTH, FLOW_HEIGHT), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
-    fab = cv2.calcOpticalFlowFarneback(ga, gb, None, 0.5, 4, 31, 5, 7, 1.5, 0)
-    fba = cv2.calcOpticalFlowFarneback(gb, ga, None, 0.5, 4, 31, 5, 7, 1.5, 0)
-    sx = w / FLOW_WIDTH
-    sy = h / FLOW_HEIGHT
-    fab = cv2.resize(fab, (w, h), interpolation=cv2.INTER_LINEAR) * np.array([sx, sy], dtype=np.float32)
-    fba = cv2.resize(fba, (w, h), interpolation=cv2.INTER_LINEAR) * np.array([sx, sy], dtype=np.float32)
-    gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
-    aw = cv2.remap(a, gx + 0.5 * fab[..., 0], gy + 0.5 * fab[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    bw = cv2.remap(b, gx + 0.5 * fba[..., 0], gy + 0.5 * fba[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    return cv2.addWeighted(aw, 0.5, bw, 0.5, 0)
 
 
 def prepare_frame(frame: np.ndarray, tw: int, th: int, sharp: float, sigma: float) -> np.ndarray:
@@ -172,9 +157,8 @@ def main() -> int:
             st["max"] = max(st["max"], len(data))
 
     print(f"Nguon: {args.src}")
-    prev: np.ndarray | None = None
     still_lookup = {idx: k for k, idx in enumerate(STILL_SOURCE_FRAMES)}
-    out_count = 0
+    emitted = 0
 
     while last is None or (first + src_count) < last:
         ok, frame = cap.read()
@@ -196,14 +180,10 @@ def main() -> int:
             poster_bytes = len(poster)
             print(f"poster.webp: {len(poster) / 1024:.1f} KB ({POSTER_WIDTH}x{POSTER_HEIGHT} q={POSTER_QUALITY})")
             emit(frame, 0)
-            out_count = 1
+            emitted = 1
         else:
-            assert prev is not None
-            mid = interpolate_mid(prev, frame)
-            emit(mid, out_count)
-            out_count += 1
-            emit(frame, out_count)
-            out_count += 1
+            emit(frame, idx * INTERPOLATION)
+            emitted += 1
 
         if idx in still_lookup:
             k = still_lookup[idx]
@@ -219,44 +199,44 @@ def main() -> int:
                 "bytes": len(data),
             })
 
-        prev = frame
         last_source_idx = idx
         src_count += 1
         if src_count % 24 == 0:
-            print(f"  ... {src_count} khung nguon -> {out_count} khung ra", flush=True)
+            print(f"  ... {src_count} khung nguon -> {emitted} file da luu", flush=True)
 
     cap.release()
     if src_count == 0:
         raise SystemExit("Video nguon khong co khung hinh nao trong doan da chon.")
 
     n_src = src_count
-    n_out = out_count
+    n_out = (n_src - 1) * INTERPOLATION + 1  # truc logic 431 vi tri (48 fps)
     duration = n_src / fps
-    print(f"  {n_src} khung nguon ({duration:.3f} s) -> {n_out} khung ra @ {fps * INTERPOLATION:.2f} fps (noi suy ×{INTERPOLATION})")
+    print(f"  {n_src} khung nguon ({duration:.3f} s) -> {emitted} file/tier (chi so chan cua {n_out} vi tri logic @ {fps * INTERPOLATION:.2f} fps)")
 
     tier_meta = {}
     for name, tw, th, quality, budget, _sharp, _sigma in TIERS:
         st = tier_stats[name]
-        if st["frames"] != n_out:
-            raise SystemExit(f"Tier {name}: chi ghi {st['frames']} khung, mong doi {n_out}")
+        if st["frames"] != emitted:
+            raise SystemExit(f"Tier {name}: chi ghi {st['frames']} file, mong doi {emitted}")
         total = st["total"]
         tier_meta[name] = {
             "dir": name,
             "width": tw,
             "height": th,
-            "pattern": "f-{i}.webp",
+            "pattern": "f-{i}.webp (chi so chan)",
             "pad": 3,
-            "frames": n_out,
+            "stride": INTERPOLATION,
+            "frames": emitted,
             "quality": quality,
             "bytes": total,
-            "avgBytes": round(total / n_out, 1),
+            "avgBytes": round(total / emitted, 1),
             "minBytes": st["min"],
             "maxBytes": st["max"],
             "budgetBytes": budget,
         }
         status = "OK" if total <= budget else "VUOT NGAN SACH"
-        print(f"{name}: {n_out} khung {tw}x{th} q={quality} - {total / 1048576:.2f} MB "
-              f"(TB {total / n_out / 1024:.1f} KB, min {st['min'] / 1024:.1f}, max {st['max'] / 1024:.1f}) [{status}]")
+        print(f"{name}: {emitted} file {tw}x{th} q={quality} - {total / 1048576:.2f} MB "
+              f"(TB {total / emitted / 1024:.1f} KB, min {st['min'] / 1024:.1f}, max {st['max'] / 1024:.1f}) [{status}]")
         if total > budget:
             problems.append(f"Tier {name} vuot ngan sach: {total} > {budget}")
 
@@ -269,7 +249,7 @@ def main() -> int:
         problems.append(f"So anh still {len(stills)} != {len(STILL_SOURCE_FRAMES)}")
 
     manifest = {
-        "version": 4,
+        "version": 5,
         "source": {
             "file": os.path.basename(args.src),
             "width": width,
@@ -284,7 +264,9 @@ def main() -> int:
             "sourceFrameStart": first,
             "sourceFrameEnd": first + n_src - 1,
             "interpolation": INTERPOLATION,
-            "interpolatedFrames": n_out - n_src,
+            "storedFrameStride": INTERPOLATION,
+            "storedFramesPerTier": emitted,
+            "interpolatedFrames": 0,
         },
         "poster": {"file": "poster.webp", "width": POSTER_WIDTH, "height": POSTER_HEIGHT, "bytes": poster_bytes},
         "tiers": tier_meta,

@@ -8,7 +8,7 @@
  * Worker được phục vụ tại <base>/sw.js (vd /SocMo/sw.js) với scope là thư mục
  * chứa nó. Mọi đường dẫn trong file này tính tương đối theo scope để chạy được
  * cả ở gốc tên miền lẫn thư mục con (GitHub Pages). */
-const CACHE = "viet-len-uoc-mo-v21";
+const CACHE = "viet-len-uoc-mo-v22";
 
 const SCOPE = self.registration.scope;
 /** URL tuyệt đối cho một đường dẫn tương đối theo scope ("", "muc-01-hieu-minh", ...). */
@@ -18,8 +18,10 @@ function scopeUrl(path) {
 const SCOPE_PATH = new URL(SCOPE).pathname;
 const NEXT_STATIC_PATH = new URL("_next/static/", SCOPE).pathname;
 
-const COMIC_ART = [1, 2, 3, 4, 5, 6].flatMap(function (n) {
-  return ["comic/art/panel-" + n + "-900.webp", "comic/art/panel-" + n + "-1600.webp"];
+// Chỉ precache bản 900px (đủ cho tier thấp/trung bình); bản 1600px tải online rồi
+// tự vào cache khi dùng, tránh tranh băng thông lúc cài worker.
+const COMIC_ART = [1, 2, 3, 4, 5, 6].map(function (n) {
+  return "comic/art/panel-" + n + "-900.webp";
 });
 const COMIC_FONTS = [500, 700, 800].flatMap(function (w) {
   return ["latin-ext", "latin", "vietnamese"].map(function (subset) {
@@ -27,7 +29,7 @@ const COMIC_FONTS = [500, 700, 800].flatMap(function (w) {
   });
 });
 
-const PRECACHE = [
+const HTML_PAGES = [
   "",
   "hanh-trinh",
   "muc-01-hieu-minh",
@@ -37,17 +39,23 @@ const PRECACHE = [
   "muc-05-hanh-dong",
   "thepass/index.html",
   "truyen-tranh",
-  "avatar-soc.png",
-  "avatar-soc-sm.png",
-  "apple-touch-icon.png",
-  "icon-192.png",
-  "icon-512.png",
-  "favicon.svg",
-  "manifest.webmanifest",
-  "islands/quan-an.webp",
-  ...COMIC_ART,
-  ...COMIC_FONTS,
 ].map(scopeUrl);
+
+const PRECACHE = [
+  ...HTML_PAGES,
+  ...[
+    "avatar-soc.png",
+    "avatar-soc-sm.png",
+    "apple-touch-icon.png",
+    "icon-192.png",
+    "icon-512.png",
+    "favicon.svg",
+    "manifest.webmanifest",
+    "islands/quan-an.webp",
+    ...COMIC_ART,
+    ...COMIC_FONTS,
+  ].map(scopeUrl),
+];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -64,67 +72,32 @@ self.addEventListener("install", function (event) {
           }
         }),
       );
-      // Thu hoạch CSS/JS/font mà các trang tham chiếu (trang chủ, Mục 02 có khung
-      // truyện, trang truyện riêng): lần tải đầu chưa qua worker nên nếu không chủ
-      // động cache trước, lần offline đầu sẽ mất định dạng / thiếu chunk. Quét tiếp
-      // trong JS để lấy cả chunk dynamic (engine 3D + three) và font trong CSS.
+      // Precache shell JS/CSS/font + chunk động (Three.js) theo danh sách do
+      // scripts/flatten-pages-segments.mjs sinh ra lúc build (sw-assets.json).
+      // Không fetch lại HTML, không đoán tên chunk bằng regex nội dung JS/CSS →
+      // offline ổn định kể cả khi Next đổi cách đặt tên chunk.
       try {
-        const visited = new Set();
-        const queue = [];
-        const enqueue = (raw) => {
-          try {
-            const abs = new URL(raw, SCOPE).href;
-            if (!abs.startsWith(SCOPE) || visited.has(abs)) return;
-            visited.add(abs);
-            queue.push(abs);
-          } catch {
-            /* bỏ qua URL không hợp lệ */
-          }
-        };
-        for (const page of [SCOPE, scopeUrl("truyen-tranh"), scopeUrl("muc-02-kham-pha")]) {
-          try {
-            const res = await fetch(page);
-            if (!res.ok) continue;
-            const html = await res.text();
-            const re = /(?:href|src)="([^"]+)"/g;
-            let m;
-            while ((m = re.exec(html)) !== null) {
-              if (m[1].includes("/_next/") || m[1].includes("/comic/")) enqueue(m[1]);
-            }
-          } catch {
-            /* bỏ qua trang không tải được */
-          }
-        }
-        while (queue.length) {
-          const u = queue.shift();
-          try {
-            let r = await cache.match(u);
-            if (!r) {
-              r = await fetch(u);
-              if (!r.ok) continue;
-              await cache.put(u, r.clone());
-            }
-            if (u.endsWith(".css")) {
-              const cssText = await r.text();
-              const fontRe = /url\((['"]?)([^)'"]+)\1\)/g;
-              let fm;
-              while ((fm = fontRe.exec(cssText)) !== null) enqueue(new URL(fm[2], u).href);
-            } else if (u.endsWith(".js")) {
-              const jsText = await r.text();
-              const chunkRe = /(?:static\/chunks\/|\/_next\/static\/chunks\/)[A-Za-z0-9_\-]+\.(?:js|css)/g;
-              let jm;
-              while ((jm = chunkRe.exec(jsText)) !== null) {
-                const raw = jm[0];
-                if (raw.includes("/_next/")) enqueue(new URL(raw.replace(/^\/+/, ""), SCOPE).href);
-                else enqueue(new URL(raw, new URL("_next/", SCOPE)).href);
-              }
-            }
-          } catch {
-            /* bỏ qua tài nguyên lỗi không tải được */
+        const listRes = await fetch(scopeUrl("sw-assets.json"));
+        if (listRes.ok) {
+          const files = await listRes.json();
+          if (Array.isArray(files)) {
+            await Promise.allSettled(
+              files.map(async function (rel) {
+                try {
+                  const u = scopeUrl(rel);
+                  if (!(await cache.match(u))) {
+                    const r = await fetch(u);
+                    if (r.ok) await cache.put(u, r.clone());
+                  }
+                } catch {
+                  /* bỏ qua tài nguyên không tải được */
+                }
+              }),
+            );
           }
         }
       } catch {
-        /* không thu hoạch được cũng không chặn cài đặt worker */
+        /* không đọc được danh sách cũng không chặn cài đặt worker */
       }
       await self.skipWaiting();
     })(),

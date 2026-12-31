@@ -9,8 +9,8 @@
  * prefetch hoạt động đúng trên GitHub Pages. Chạy tự động sau `next build`
  * qua npm script "postbuild".
  */
-import { copyFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { copyFileSync, existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -45,4 +45,24 @@ function walk(parent) {
 }
 
 walk(outDir);
-console.log(`[flatten-pages-segments] đã tạo ${copied} file payload phẳng cho GitHub Pages.`);
+
+/**
+ * Danh sách tĩnh mọi file _next/static (chunk JS/CSS + font tự host) để service
+ * worker precache chính xác mà không phải đoán tên chunk bằng regex nội dung JS.
+ * Chạy sau mỗi build → offline vẫn đầy đủ kể cả chunk động của truyện 3D.
+ */
+const nextStatic = join(outDir, "_next", "static");
+const swAssets = [];
+function collectStatic(dir) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    const rel = relative(outDir, full).replace(/\\/g, "/");
+    if (statSync(full).isDirectory()) collectStatic(full);
+    else swAssets.push(rel);
+  }
+}
+if (existsSync(nextStatic)) collectStatic(nextStatic);
+swAssets.sort();
+writeFileSync(join(outDir, "sw-assets.json"), JSON.stringify(swAssets) + "\n", "utf8");
+
+console.log(`[flatten-pages-segments] đã tạo ${copied} file payload phẳng + sw-assets.json (${swAssets.length} file _next/static) cho GitHub Pages.`);

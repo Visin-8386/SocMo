@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-29T07:37:33.548Z",
+  "generatedAt": "2026-12-31T11:34:29.892Z",
   "total": 55,
-  "passed": 54,
-  "failed": 1,
+  "passed": 55,
+  "failed": 0,
   "results": [
     {
       "name": "Trang tải, tiêu đề đúng",
@@ -10,8 +10,8 @@
       "detail": ""
     },
     {
-      "name": "Hero H1 + 2 CTA hiện",
-      "pass": false,
+      "name": "Hero H1 + CTA bắt đầu hiện",
+      "pass": true,
       "detail": ""
     },
     {
@@ -122,12 +122,12 @@
     {
       "name": "Tổng kết ca hiện sau 5 đĩa",
       "pass": true,
-      "detail": "Tổng kết ca 5 đĩa · Thong thả ★★☆☆☆ 3/5 điểm · Kỷ lục mới đã ghi vào Sổ tay Bạn đã để lọt món gây dị ứng. Ngoài đời, đây là lỗi nguy hiểm tính mạng: luôn đọc dò"
+      "detail": "Tổng kết ca 5 đĩa · Thong thả ★★☆☆☆ 2/5 điểm · Kỷ lục mới đã ghi vào Sổ tay Ca này hơi rối. Thử chế độ Thong thả và mở “Món chuẩn” để làm quen. Cơm Tấm Sườn Bì "
     },
     {
       "name": "Điểm game nối về hồ sơ trang chính (5 đĩa)",
       "pass": true,
-      "detail": "pho,bunbo,goicuon,caphe,buncha"
+      "detail": "comtam,goicuon,buncha,banhmi,caphe"
     },
     {
       "name": "Header lên 2/5 sau Mục 02 (timeline+môi trường+game)",

@@ -334,19 +334,22 @@ describe("manifest.json khớp hằng số TS (chống trôi cấu hình)", () =
     const manifest = JSON.parse(
       readFileSync(new URL("../../../../public/media/cuon/manifest.json", import.meta.url), "utf8"),
     ) as {
-      source: { frameCount: number; fps: number; width: number; height: number };
-      tiers: Record<string, { width: number; height: number; bytes: number; frames: number }>;
+      source: { frameCount: number; fps: number; width: number; height: number; storedFrameStride: number; storedFramesPerTier: number };
+      tiers: Record<string, { width: number; height: number; bytes: number; frames: number; stride: number }>;
       stills: Array<{ file: string }>;
     };
     expect(manifest.source.frameCount).toBe(CINEMA_SOURCE.frameCount);
     expect(manifest.source.fps).toBe(CINEMA_SOURCE.fps);
     expect(manifest.source.width).toBe(CINEMA_SOURCE.width);
     expect(manifest.source.height).toBe(CINEMA_SOURCE.height);
+    expect(manifest.source.storedFrameStride).toBe(CINEMA_DELIVERY.assetStep);
+    expect(manifest.source.storedFramesPerTier).toBe(CINEMA_DELIVERY.frameCount);
     for (const tier of ["hd", "md", "sm"] as const) {
       expect(manifest.tiers[tier].width, tier).toBe(CINEMA_TIERS[tier].width);
       expect(manifest.tiers[tier].height, tier).toBe(CINEMA_TIERS[tier].height);
       expect(manifest.tiers[tier].bytes, tier).toBe(CINEMA_TIERS[tier].bytes);
-      expect(manifest.tiers[tier].frames, tier).toBe(CINEMA_SOURCE.frameCount);
+      expect(manifest.tiers[tier].frames, tier).toBe(CINEMA_DELIVERY.frameCount);
+      expect(manifest.tiers[tier].stride, tier).toBe(CINEMA_DELIVERY.assetStep);
     }
     expect(manifest.stills.map((s) => s.file)).toEqual(CINEMA_BEATS.map((b) => b.still));
   });

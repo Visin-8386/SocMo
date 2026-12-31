@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { MotionConfig } from "motion/react";
 import type { PropsWithChildren } from "react";
 import { JourneyShell } from "@/components/layout/JourneyShell";
@@ -13,12 +14,19 @@ import { withBasePath } from "@/lib/base-path";
  * transform/layout — marquee/curtain/smooth-scroll tự xử lý bằng CSS media query.
  */
 export function Providers({ children }: PropsWithChildren) {
+  const pathname = usePathname();
+  const registeredRef = useRef(false);
+
   // Đăng ký service worker offline chỉ ở bản production (dev giữ nguyên để
   // không cache lẫn các bản sửa đang làm; lỗi đăng ký thì bỏ qua lặng).
+  // Trên trang chủ (~1,8 MB khung phim mở đầu) trì hoãn 2,5 s để SW không
+  // tranh băng thông với phim; các tuyến chặng đăng ký ngay như cũ.
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
     if (!("serviceWorker" in navigator)) return;
     const register = () => {
+      if (registeredRef.current) return;
+      registeredRef.current = true;
       navigator.serviceWorker
         .register(withBasePath("/sw.js"), { updateViaCache: "none" })
         .then((registration) => {
@@ -33,15 +41,21 @@ export function Providers({ children }: PropsWithChildren) {
         })
         .catch(() => {
           /* offline là lớp dự phòng — lỗi thì trang vẫn chạy bình thường */
+          registeredRef.current = false;
         });
     };
-    if (document.readyState === "complete") {
-      register();
-    } else {
-      window.addEventListener("load", register, { once: true });
-      return () => window.removeEventListener("load", register);
-    }
-  }, []);
+    const timer = window.setTimeout(() => {
+      if (document.readyState === "complete") {
+        register();
+      } else {
+        window.addEventListener("load", register, { once: true });
+      }
+    }, pathname === "/" ? 2500 : 0);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("load", register);
+    };
+  }, [pathname]);
 
   return (
     <MotionConfig reducedMotion="user">

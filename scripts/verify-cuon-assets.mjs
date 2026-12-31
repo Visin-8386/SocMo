@@ -40,6 +40,8 @@ export function verifyCuonAssets(dir = DIR) {
   const sha = manifest.sha256 ?? {};
   const n = manifest.source?.frameCount ?? 0;
   if (n !== 431) errors.push(`frameCount lạ: ${n} (mong đợi 431)`);
+  const stride = manifest.source?.storedFrameStride ?? 0;
+  if (stride !== 2) errors.push(`storedFrameStride lạ: ${stride} (mong đợi 2 — chỉ lưu khung chẵn)`);
 
   const checkFile = (rel, expectSize) => {
     const p = join(dir, rel);
@@ -72,21 +74,24 @@ export function verifyCuonAssets(dir = DIR) {
     summary.poster = posterBuf.length;
   }
 
-  // Các tier
+  // Các tier — trên đĩa chỉ lưu khung chẵn 0, 2, …, 430 (trục logic 431)
   for (const [name, tier] of Object.entries(manifest.tiers ?? {})) {
+    const tierStride = tier.stride ?? stride;
+    if (tierStride !== stride) errors.push(`Tier ${name}: stride ${tierStride} ≠ ${stride}`);
     let total = 0;
-    for (let i = 0; i < tier.frames; i += 1) {
+    for (let i = 0; i < n; i += tierStride) {
       const rel = `${tier.dir}/f-${String(i).padStart(tier.pad, "0")}.webp`;
       total += checkFile(rel, { width: tier.width, height: tier.height });
     }
-    if (tier.frames !== n) errors.push(`Tier ${name}: frames ${tier.frames} ≠ ${n}`);
+    const expected = Math.ceil(n / tierStride);
+    if (tier.frames !== expected) errors.push(`Tier ${name}: frames ${tier.frames} ≠ ${expected}`);
     if (total !== tier.bytes) errors.push(`Tier ${name}: tổng byte thực ${total} ≠ manifest ${tier.bytes}`);
     if (total > tier.budgetBytes) errors.push(`Tier ${name}: ${total} byte vượt ngân sách ${tier.budgetBytes}`);
     const extra = existsSync(join(dir, tier.dir))
-      ? readdirCount(join(dir, tier.dir)) - tier.frames
+      ? readdirCount(join(dir, tier.dir)) - expected
       : 0;
     if (extra > 0) errors.push(`Tier ${name}: thừa ${extra} file không có trong manifest`);
-    summary.tiers[name] = { frames: tier.frames, bytes: total, budget: tier.budgetBytes };
+    summary.tiers[name] = { frames: expected, bytes: total, budget: tier.budgetBytes };
   }
 
   // Ảnh still

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-29T02:58:16.518Z",
-  "url": "http://127.0.0.1:65480/",
+  "generatedAt": "2026-12-31T11:35:36.471Z",
+  "url": "http://127.0.0.1:62587/",
   "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "viewports": [
     {
@@ -20,9 +20,9 @@
       "consoleErrors": 0,
       "axeSerious": null,
       "perf": {
-        "lcp": 188,
+        "lcp": 192,
         "cls": 0,
-        "fcp": 188
+        "fcp": 192
       }
     },
     {
@@ -60,9 +60,9 @@
       "consoleErrors": 0,
       "axeSerious": [],
       "perf": {
-        "lcp": 260,
-        "cls": 0,
-        "fcp": 260
+        "lcp": 224,
+        "cls": 0.001,
+        "fcp": 224
       }
     },
     {

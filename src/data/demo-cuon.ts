@@ -16,9 +16,9 @@ import { withBasePath } from "@/lib/base-path";
 
 /**
  * Nguồn: Restaurant Massimo FPV Flythrough (4K, 24 fps), cắt [8 s, 17 s) = 216 khung
- * thật (khung 192…407 của video gốc). Bộ asset trên đĩa có 431 khung: khung thật ở
- * chỉ số chẵn (0, 2, …, 430), khung nội suy optical-flow ở chỉ số lẻ (nhịp 48 fps).
- * Ảnh trong public/media/cuon sinh bởi scripts/build-cuon-frames.py.
+ * thật (khung 192…407 của video gốc). Trục tiến độ logic có 431 vị trí (nhịp 48 fps),
+ * nhưng public/media/cuon **chỉ lưu 216 khung thật ở chỉ số chẵn** 0, 2, …, 430;
+ * không còn file khung lẻ nội suy optical-flow. Ảnh sinh bởi scripts/build-cuon-frames.py.
  */
 export const CINEMA_SOURCE = {
   fps: 48,
@@ -34,12 +34,13 @@ export const CINEMA_SOURCE = {
 } as const;
 
 /**
- * Bộ khung runtime thực sự tải và vẽ: CHỈ 216 khung thật (chỉ số chẵn của bộ 431).
- * Khung nội suy optical-flow ở chỉ số lẻ vừa mềm/ghost hơn vừa gấp đôi số request và
- * byte tải — trên mạng thật (GitHub Pages, ~5–12 Mbps, RTT 150–250ms) cuộn sẽ đứng
- * hình vì không kịp tải. Engine tự nội suy liên tục bằng hòa khung phân số giữa hai
- * khung thật kề nhau (frac 0..1) ở mọi tốc độ, nên hình vẫn mượt và nét hơn.
- * `assetStep` = chỉ số file trên đĩa = frame runtime × 2 (f-000, f-002, … f-430).
+ * Bộ khung runtime thực sự tải và vẽ: 216 khung thật (chỉ số chẵn của trục 431).
+ * Engine nội suy liên tục bằng hòa khung phân số giữa hai khung thật kề nhau
+ * (frac 0..1) ở mọi tốc độ — không cần file khung lẻ nội suy optical-flow vừa
+ * mềm/ghost vừa tốn gấp đôi request/byte.
+ * `assetStep` = bước chỉ số file trên đĩa = frame runtime × 2 (f-000, f-002, … f-430).
+ * ⚠️ public/media/cuon chỉ chứa khung chẵn; không đổi assetStep về 1 nếu chưa sinh
+ * lại đủ 431 file (sẽ 404 hàng loạt và hạ cấp sang bản đọc).
  */
 export const CINEMA_DELIVERY = {
   frameCount: 216,
@@ -128,23 +129,23 @@ export const CINEMA_TUNING = {
 export type CinemaTier = "hd" | "md" | "sm";
 
 /**
- * Kích thước canvas theo tier (khớp manifest.json, v4 — nét trên màn hình thật,
+ * Kích thước canvas theo tier (khớp manifest.json, v5 — nét trên màn hình thật,
  * không phóng to từ ảnh nhỏ):
  *  - hd: 1600×900 q=64 — màn Retina / rộng ≥ 1900 CSS px.
  *  - md: 1280×720 q=64 — laptop phổ thông DPR 1 (gần 1:1 với viewport 1280–1366).
  *  - sm: 854×480 q=64 — điện thoại / mạng chậm.
- * `bytes` là tổng của cả 431 asset trên đĩa; runtime chỉ tải khung thật:
+ * `bytes` là tổng các file trên đĩa (216 khung chẵn/tier):
  * hd 10,3 MB (216 khung, 24 fps) · md 8,1 MB (216 khung, 24 fps) · sm 2,4 MB
- * (108 khung, 12 fps — `frameDivisor: 2`, asset 0, 4, …, 428).
+ * (108 khung runtime, 12 fps — `frameDivisor: 2`, asset 0, 4, …, 428).
  * `cacheSize` là số bitmap giải mã giữ trong LRU (RAM ≈ cacheSize × width × height × 4 byte).
  */
 export const CINEMA_TIERS: Record<
   CinemaTier,
   { width: number; height: number; pad: number; bytes: number; cacheSize: number; frameDivisor: number }
 > = {
-  hd: { width: 1600, height: 900, pad: 3, bytes: 20_227_172, cacheSize: 16, frameDivisor: 1 },
-  md: { width: 1280, height: 720, pad: 3, bytes: 15_826_662, cacheSize: 20, frameDivisor: 1 },
-  sm: { width: 854, height: 480, pad: 3, bytes: 9_318_524, cacheSize: 24, frameDivisor: 2 },
+  hd: { width: 1600, height: 900, pad: 3, bytes: 10_765_286, cacheSize: 16, frameDivisor: 1 },
+  md: { width: 1280, height: 720, pad: 3, bytes: 8_450_370, cacheSize: 20, frameDivisor: 1 },
+  sm: { width: 854, height: 480, pad: 3, bytes: 5_012_822, cacheSize: 24, frameDivisor: 2 },
 };
 
 /** Kích thước ảnh poster (khớp poster.webp) và ảnh tĩnh chế độ đọc (khớp still/*.webp). */
