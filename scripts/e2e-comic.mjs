@@ -460,7 +460,7 @@ async function main() {
         await page.waitForTimeout(150);
         const after = await readDebug(page);
         check("Kéo ngang trên nửa phải bắt đầu lượt lật", Boolean(dragging.active && dragging.active.kind === "drag" && dragging.active.p > 0.2), JSON.stringify(dragging.active));
-        check("Thả tay hoàn tất lượt lật (spring hoặc đã sang trang)", Boolean(afterUp.active === null || afterUp.active.kind === "spring"), JSON.stringify(afterUp.active));
+        check("Thả tay hoàn tất lượt lật (LeafThrough tự rơi hoặc đã sang trang)", Boolean(afterUp.active === null || afterUp.active.kind === "auto" || afterUp.active.kind === "spring"), JSON.stringify(afterUp.active));
         check("Sau khi kéo trang tới spread 1", after.state.spread === 1, `spread=${after.state.spread}`);
       } else {
         check("Lấy được hộp canvas", false);
@@ -666,8 +666,8 @@ async function main() {
         return { ok: Boolean(navigator.serviceWorker.controller), active: Boolean(reg.active), keys, scope: reg.scope };
       });
       check(
-        "Offline: SW kích hoạt, scope đúng và có cache v22",
-        sw.ok && sw.scope?.endsWith(`${base}/`) && sw.keys?.includes("viet-len-uoc-mo-v22"),
+        "Offline: SW kích hoạt, scope đúng và có cache v23",
+        sw.ok && sw.scope?.endsWith(`${base}/`) && sw.keys?.includes("viet-len-uoc-mo-v23"),
         JSON.stringify(sw),
       );
       let offlineOk = false;

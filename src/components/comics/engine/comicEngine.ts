@@ -39,26 +39,11 @@ import {
   type TierConfig,
 } from "./tiers";
 import { createStage, type StageHandle } from "./stage";
-import {
-  createBook,
-  restPages,
-  turnPages,
-  type ActiveTurn,
-  type BookHandle,
-  type BookSurfaceId,
-} from "./book";
+import { restPages, turnPages, type BookSurfaceId } from "./book";
+import { createLeafBook, type LeafBookHandle } from "./leafBook";
 import { CameraRig, type CameraRegion } from "./camera";
 import { planPrebake } from "./prebake";
-import {
-  autoTurnProgress,
-  clamp01,
-  isSpringSettled,
-  shouldCommitRelease,
-  stepSpring,
-  SPRING_COVER,
-  SPRING_PAPER,
-  type SpringState,
-} from "./turn";
+import { clamp01 } from "./turn";
 import { createPaperSound, type PaperSound } from "./audio";
 
 export type DisplayMode = "spread" | "narrow";
@@ -169,8 +154,9 @@ const NARROW_MIN_ASPECT = 1.15;
 const COVER_REGION: CameraRegion = { cx: 0.5, halfW: 0.64, halfD: 0.82 };
 const SPREAD_REGION: CameraRegion = { cx: 0, halfW: 1.05, halfD: 0.7 };
 const TURN_PULLBACK_REGION: CameraRegion = { cx: 0, halfW: 1.12, halfD: 0.92 };
-const AUDIO_TURN_MS = 660;
-const AUDIO_COVER_MS = 900;
+/** Thứ tự 19 mặt giấy từ bìa trước tới bìa sau, khớp đúng SPREADS. */
+const LEAF_PAGE_ORDER: BookSurfaceId[] = ["cover", ...SPREADS.flatMap((s) => s.pages)];
+const BLANK_PAGE_COLOR = "#fffaf0";
 
 function narrowPageRegion(cx: number): CameraRegion {
   return { cx, halfW: 0.54, halfD: 0.7, limitX: 0.94, limitTop: 0.84, limitBottom: -0.68 };
@@ -188,54 +174,6 @@ function readGpuRenderer(gl: WebGLRenderingContext | WebGL2RenderingContext): st
   } catch {
     return "";
   }
-}
-
-type LiveKind = "auto" | "drag" | "spring" | "debug";
-
-interface LiveTurn {
-  leaf: number;
-  from: 0 | 1;
-  forward: boolean;
-  p: number;
-  kind: LiveKind;
-  target: number;
-  startP: number;
-  elapsedMs: number;
-  durationMs: number;
-  spring: SpringState | null;
-  velocity: number;
-}
-
-interface DragState {
-  pointerId: number;
-  startX: number;
-  startY: number;
-  startT: number;
-  lastX: number;
-  lastT: number;
-  lastP: number;
-  forward: boolean;
-  moved: boolean;
-  rejected: boolean;
-  vel: number;
-  side: "left" | "right";
-}
-
-function emptyDrag(): DragState {
-  return {
-    pointerId: -1,
-    startX: 0,
-    startY: 0,
-    startT: 0,
-    lastX: 0,
-    lastT: 0,
-    lastP: 0,
-    forward: true,
-    moved: false,
-    rejected: false,
-    vel: 0,
-    side: "right",
-  };
 }
 
 export async function createComicEngine(options: ComicEngineOptions): Promise<ComicEngineHandle> {
@@ -327,14 +265,13 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
   let built = false;
   let disposed = false;
   let stage: StageHandle | null = null;
-  let book: BookHandle | null = null;
+  let book: LeafBookHandle | null = null;
 
   let restTurned = 0;
   let focusSide: FocusSide = "right";
   let mode: DisplayMode = aspect0 >= NARROW_MIN_ASPECT ? "spread" : "narrow";
-  let active: LiveTurn | null = null;
+  let turning = false;
   let queued: "next" | "prev" | null = null;
-  let drag = emptyDrag();
 
   let pointerX = 0;
   let pointerY = 0;
@@ -366,6 +303,37 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
     tex: THREE.CanvasTexture;
     lastUsed: number;
   }
+  /**
+   * LeafThrough giữ cố định 19 canvas/texture này và gọi renderer.initTexture() ngay lúc dựng.
+   * Canvas phải có đúng kích thước bake ngay từ đầu: WebGL2 cấp phát texStorage2D bất biến,
+   * nên đổi kích thước ảnh sau đó sẽ làm upload thất bại (trang hiện giấy trắng).
+   */
+  const pageCanvases = new Map<BookSurfaceId, HTMLCanvasElement>();
+  const pageTextures = new Map<BookSurfaceId, THREE.CanvasTexture>();
+  const makeBlankCanvas = (): HTMLCanvasElement => {
+    const canvas = document.createElement("canvas");
+    canvas.width = tierCfg.bakeWidth;
+    canvas.height = tierCfg.bakeHeight;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = BLANK_PAGE_COLOR;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    return canvas;
+  };
+  for (const id of LEAF_PAGE_ORDER) {
+    const canvas = makeBlankCanvas();
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.anisotropy = Math.min(tierCfg.maxAnisotropy, maxAniso);
+    pageCanvases.set(id, canvas);
+    pageTextures.set(id, tex);
+  }
   const texCache = new Map<PageId, CacheEntry>();
   let useCounter = 0;
   const prebakeQueue: PageId[] = [];
@@ -376,6 +344,7 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
   function pinnedPages(): Set<PageId> {
     const set = new Set<PageId>();
     for (const p of restPages(restTurned)) set.add(p);
+    const active = book?.activeTurn();
     if (active) {
       for (const p of turnPages(active.leaf)) set.add(p);
     }
@@ -397,8 +366,15 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
     return bakePage(id, { width: widthPx, fonts, art: lookupArt });
   }
 
+  /** Đuổi bản bake nhưng giữ nguyên canvas + Texture để LeafThrough không phải dựng lại. */
   function disposeEntry(entry: CacheEntry): void {
-    entry.tex.dispose();
+    const canvas = entry.tex.image as HTMLCanvasElement;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = BLANK_PAGE_COLOR;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    entry.tex.needsUpdate = true;
   }
 
   function evictIfNeeded(): void {
@@ -426,18 +402,26 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
       existing.lastUsed = ++useCounter;
       return existing.tex;
     }
-    const canvasEl = paintPageCanvas(id);
-    const tex = new THREE.CanvasTexture(canvasEl);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = THREE.ClampToEdgeWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.generateMipmaps = true;
+    const tex = pageTextures.get(id);
+    const canvas = pageCanvases.get(id);
+    if (!tex || !canvas) throw new Error(`Không có texture cho trang ${id}`);
+    // Đổi tier → đổi kích thước bake: phải giải phóng storage WebGL2 trước khi cấp phát lại.
+    if (canvas.width !== tierCfg.bakeWidth || canvas.height !== tierCfg.bakeHeight) {
+      canvas.width = tierCfg.bakeWidth;
+      canvas.height = tierCfg.bakeHeight;
+      tex.dispose();
+    }
+    const baked = paintPageCanvas(id);
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(baked, 0, 0, canvas.width, canvas.height);
+    }
     tex.anisotropy = Math.min(tierCfg.maxAnisotropy, maxAniso);
     tex.needsUpdate = true;
     texCache.set(id, { tex, lastUsed: ++useCounter });
     evictIfNeeded();
+    invalidate();
     return tex;
   }
 
@@ -537,15 +521,7 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
   }
 
   function computeMood(): Mood {
-    let t = restTurned;
-    if (active) {
-      if (active.forward) {
-        t = active.p > 0.45 ? Math.min(TOTAL_TURNS, restTurned + 1) : restTurned;
-      } else {
-        t = active.p < 0.55 ? Math.max(0, restTurned - 1) : restTurned;
-      }
-    }
-    return t === 0 ? "cover" : SPREADS[t - 1].mood;
+    return restTurned === 0 ? "cover" : SPREADS[Math.min(restTurned, SPREADS.length) - 1].mood;
   }
 
   let currentMood: Mood | "" = "";
@@ -560,14 +536,16 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
   }
 
   function targetRegion(): CameraRegion {
-    if (active && active.leaf === 0 && active.from === 1) return COVER_REGION;
+    if (turning) {
+      const a = book?.activeTurn();
+      if (a && a.leaf === 0 && a.from === 1) return COVER_REGION;
+      return TURN_PULLBACK_REGION;
+    }
     if (mode === "narrow") {
-      if (active) return TURN_PULLBACK_REGION;
       if (restTurned === 0) return COVER_REGION;
       return narrowPageRegion(focusSide === "left" ? -0.5 : 0.5);
     }
-    if (restTurned === 0 && !active) return COVER_REGION;
-    if (active) return TURN_PULLBACK_REGION;
+    if (restTurned === 0) return COVER_REGION;
     return SPREAD_REGION;
   }
 
@@ -575,22 +553,37 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
     cameraRig.setRegion(targetRegion(), immediate);
   }
 
-  function activeToBook(): ActiveTurn | null {
-    if (!active) return null;
-    return { leaf: active.leaf, from: active.from, p: active.p, velocity: active.velocity };
+  /** LeafThrough xác nhận vị trí spread mới (bắt đầu hoặc kết thúc lượt lật). */
+  function onPositionChange(position: number): void {
+    const next = clampNumber(Math.round(position), 0, TOTAL_TURNS);
+    if (next === restTurned) return;
+    restTurned = next;
+    normalizeSide();
+    updateMood(false);
+    updateCameraTarget(false);
+    emitState();
+    schedulePrebake();
+    invalidate();
   }
 
   function buildScene(): void {
     stage = createStage(scene, tierCfg, reducedMotion);
-    book = createBook(resolveTexture, tierCfg);
+    book = createLeafBook({
+      renderer,
+      camera: cameraRig.camera,
+      domElement: canvas,
+      pages: LEAF_PAGE_ORDER.map((id) => pageTextures.get(id)!),
+      reducedMotion,
+      onChange: invalidate,
+    });
+    book.jumpTo(restTurned);
+    book.tick(performance.now());
     scene.add(book.root);
     const ids = new Set<PageId>(restPages(restTurned));
-    if (active) for (const p of turnPages(active.leaf)) ids.add(p);
     for (const id of ids) resolveTexture(id);
     currentMood = "";
     updateMood(true);
     updateCameraTarget(true);
-    book.apply(restTurned, activeToBook());
     built = true;
   }
 
@@ -676,7 +669,7 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
       progress,
       canPrev,
       canNext,
-      isTurning: active !== null,
+      isTurning: turning,
       mood: computeMood(),
       tier,
       soundEnabled,
@@ -712,7 +705,6 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
 
   function renderOnce(now: number): void {
     if (!book || !stage) return;
-    book.apply(restTurned, activeToBook());
     const t0 = performance.now();
     renderer.render(scene, cameraRig.camera);
     const dtRender = performance.now() - t0;
@@ -728,37 +720,6 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
   }
 
   function advance(dt: number): void {
-    const turn = active;
-    if (turn) {
-      if (turn.kind === "auto") {
-        turn.elapsedMs += dt * 1000;
-        const t = clamp01(turn.elapsedMs / turn.durationMs);
-        const eased = autoTurnProgress(turn.elapsedMs, turn.durationMs);
-        turn.p = turn.startP + (turn.target - turn.startP) * eased;
-        const durSec = turn.durationMs / 1000;
-        turn.velocity = ((turn.target - turn.startP) * 3 * (1 - t) * (1 - t)) / durSec;
-        if (turn.elapsedMs >= turn.durationMs) {
-          turn.p = turn.target;
-          settleTurn(turn, turn.target);
-        }
-      } else if (turn.kind === "spring" && turn.spring) {
-        const opts = turn.leaf === 0 ? SPRING_COVER : SPRING_PAPER;
-        let spring = turn.spring;
-        let rem = Math.min(0.08, Math.max(0.001, dt));
-        while (rem > 0.0001) {
-          const h = Math.min(rem, 0.02);
-          spring = stepSpring(spring, h, opts);
-          rem -= h;
-        }
-        turn.spring = spring;
-        turn.p = spring.value;
-        turn.velocity = spring.velocity;
-        if (isSpringSettled(spring, 0.003)) {
-          turn.p = spring.target;
-          settleTurn(turn, Math.round(spring.target));
-        }
-      }
-    }
     updateMood(false);
     cameraRig.update(dt, timeSec, { x: pointerX, y: pointerY }, reducedMotion);
     stage?.update(dt, timeSec, pointerX, pointerY, reducedMotion);
@@ -773,7 +734,27 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
     lastFrameTime = timestamp;
     timeSec += dt;
 
-    const idle = active === null && !cameraRig.isMoving;
+    const bookMoving = book?.tick(timestamp) ?? false;
+    const wasTurning = turning;
+    turning = book?.turning ?? false;
+    if (turning && !wasTurning) {
+      turnFrames.length = 0;
+      playSoundFor(book?.activeTurn()?.leaf ?? 0);
+      updateMood(false);
+      updateCameraTarget(false);
+      emitState();
+    }
+    if (!turning && wasTurning) {
+      // Chỉ cập nhật trạng thái công khai khi tờ giấy đã nằm hẳn sang phía mới,
+      // giữ đúng nhịp thông báo / CTA như cơ chế cũ.
+      if (book) onPositionChange(book.position);
+      measureAdaptive();
+      finishQueue();
+      // Để khung sau nhận diện lượt lật nối tiếp (nếu có) và phát âm thanh đúng.
+      turning = false;
+    }
+
+    const idle = !turning && !bookMoving && !cameraRig.isMoving;
     if (idle && reducedMotion && !needsRender) {
       // Chế độ reduced-motion đứng yên: dừng hẳn vòng lặp, chỉ vẽ khi có thay đổi.
       return;
@@ -785,7 +766,7 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
 
     const rendered = needsRender || !idle || !reducedMotion;
     if (rendered) {
-      if (active) {
+      if (turning) {
         turnFrames.push(dtMs);
         if (turnFrames.length > 90) turnFrames.shift();
       }
@@ -821,7 +802,7 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
     prebakeTimer = 0;
     if (disposed || !visible || document.hidden || !built) return;
     // Chỉ bake lười khi đang rảnh (không kéo/lật) để không giật khung hình.
-    if (active && active.kind !== "debug") {
+    if (turning) {
       prebakeTimer = window.setTimeout(pumpPrebake, 60);
       return;
     }
@@ -840,7 +821,7 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
   function schedulePrebake(): void {
     const ids = planPrebake({
       restTurned,
-      activeLeaf: active ? active.leaf : null,
+      activeLeaf: book?.activeTurn()?.leaf ?? null,
       residentPages: tierCfg.residentPages,
       totalTurns: TOTAL_TURNS,
       cached: texCache.keys(),
@@ -856,31 +837,6 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
     if (!q || disposed) return;
     if (q === "next") nextInternal();
     else prevInternal();
-  }
-
-  function settleTurn(turn: LiveTurn, target: number): void {
-    if (active !== turn) return;
-    const completed = turn.forward ? target === 1 : target === 0;
-    if (completed) {
-      if (turn.forward) {
-        restTurned = Math.min(TOTAL_TURNS, restTurned + 1);
-        focusSide = restTurned === 1 ? "right" : "left";
-      } else {
-        restTurned = Math.max(0, restTurned - 1);
-        focusSide = "right";
-      }
-    }
-    active = null;
-    normalizeSide();
-    drag = emptyDrag();
-    canvas.style.cursor = "";
-    updateMood(false);
-    updateCameraTarget(false);
-    emitState();
-    schedulePrebake();
-    invalidate();
-    measureAdaptive();
-    finishQueue();
   }
 
   function measureAdaptive(): void {
@@ -908,41 +864,22 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
     }
   }
 
-  function createAutoTurn(forward: boolean): LiveTurn | null {
-    if (forward && restTurned >= TOTAL_TURNS) return null;
-    if (!forward && restTurned <= 0) return null;
+  /** Lật một lá: LeafThrough lo toàn bộ chuyển động (kéo, chạm, giữ, nhấc, rung, bóng). */
+  function startTurn(forward: boolean): void {
+    if (forward && restTurned >= TOTAL_TURNS) return;
+    if (!forward && restTurned <= 0) return;
     const leaf = forward ? restTurned : restTurned - 1;
-    return {
-      leaf,
-      from: forward ? 0 : 1,
-      forward,
-      p: forward ? 0 : 1,
-      kind: "auto",
-      target: forward ? 1 : 0,
-      startP: forward ? 0 : 1,
-      elapsedMs: 0,
-      durationMs: leaf === 0 ? AUDIO_COVER_MS : AUDIO_TURN_MS,
-      spring: null,
-      velocity: 0,
-    };
-  }
-
-  function startAutoTurn(forward: boolean): void {
-    const turn = createAutoTurn(forward);
-    if (!turn) return;
+    for (const p of turnPages(leaf)) resolveTexture(p);
     if (reducedMotion) {
-      // Không hoạt ảnh: đổi trạng thái tức thì nhưng vẫn đảm bảo đủ texture.
-      active = turn;
-      for (const p of turnPages(turn.leaf)) resolveTexture(p);
-      const quick = { ...turn, p: turn.target };
-      active = quick;
-      settleTurn(quick, quick.target);
+      // Giảm chuyển động: đổi trang tức thì như bản cũ.
+      const target = forward ? restTurned + 1 : restTurned - 1;
+      book?.jumpTo(target);
+      onPositionChange(target);
       return;
     }
-    active = turn;
-    for (const p of turnPages(turn.leaf)) resolveTexture(p);
+    const started = forward ? book?.next() : book?.prev();
+    if (!started) return;
     turnFrames.length = 0;
-    playSoundFor(turn.leaf);
     updateMood(false);
     updateCameraTarget(false);
     emitState();
@@ -962,7 +899,7 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
   function nextInternal(): void {
     if (mode === "narrow") {
       if (restTurned === 0) {
-        startAutoTurn(true);
+        startTurn(true);
         return;
       }
       if (focusSide === "left") {
@@ -970,10 +907,10 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
         panNarrow("right");
         return;
       }
-      startAutoTurn(true);
+      startTurn(true);
       return;
     }
-    startAutoTurn(true);
+    startTurn(true);
   }
 
   function prevInternal(): void {
@@ -981,21 +918,21 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
       if (restTurned === 0) return;
       if (focusSide === "right") {
         if (restTurned === 1) {
-          startAutoTurn(false); // đóng bìa từ trang tiêu đề p1
+          startTurn(false); // đóng bìa từ trang tiêu đề p1
           return;
         }
         panNarrow("left");
         return;
       }
-      startAutoTurn(false);
+      startTurn(false);
       return;
     }
-    startAutoTurn(false);
+    startTurn(false);
   }
 
   function next(): void {
     if (disposed) return;
-    if (active && active.kind !== "debug") {
+    if (turning) {
       if (queued === null) queued = "next";
       return;
     }
@@ -1004,7 +941,7 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
 
   function prev(): void {
     if (disposed) return;
-    if (active && active.kind !== "debug") {
+    if (turning) {
       if (queued === null) queued = "prev";
       return;
     }
@@ -1012,19 +949,18 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
   }
 
   function openCover(): void {
-    if (disposed || restTurned !== 0 || active) return;
-    startAutoTurn(true);
+    if (disposed || restTurned !== 0 || turning) return;
+    startTurn(true);
   }
 
   function restart(): void {
     if (disposed) return;
-    active = null;
     queued = null;
-    drag = emptyDrag();
     turnFrames.length = 0;
-    canvas.style.cursor = "";
+    book?.jumpTo(0);
     restTurned = 0;
     focusSide = "right";
+    turning = false;
     for (const p of restPages(0)) resolveTexture(p);
     updateMood(false);
     updateCameraTarget(false);
@@ -1036,14 +972,13 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
   function goToSpread(spreadIndex: number): void {
     if (disposed) return;
     const k = clampNumber(Math.round(spreadIndex), 0, SPREADS.length - 1);
-    active = null;
     queued = null;
-    drag = emptyDrag();
     turnFrames.length = 0;
-    canvas.style.cursor = "";
+    book?.jumpTo(k + 1);
     restTurned = k + 1;
     focusSide = restTurned === TOTAL_TURNS ? "left" : "right";
     normalizeSide();
+    turning = false;
     for (const p of restPages(restTurned)) resolveTexture(p);
     updateMood(false);
     updateCameraTarget(false);
@@ -1052,209 +987,20 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
     invalidate();
   }
 
-  /* ------------------------------ kéo / chạm ------------------------------ */
-  function forwardTurnAvailable(): boolean {
-    if (mode === "narrow") {
-      if (restTurned === 0) return true;
-      return restTurned < TOTAL_TURNS && focusSide === "right";
-    }
-    return restTurned < TOTAL_TURNS;
-  }
-
-  function backwardTurnAvailable(): boolean {
-    if (restTurned <= 0) return false;
-    if (mode === "narrow") {
-      if (restTurned === 1) return focusSide === "right";
-      return focusSide === "left";
-    }
-    return true;
-  }
-
-  function pointerPos(e: PointerEvent): { nx: number; ny: number; relX: number; relY: number } {
-    const rect = canvas.getBoundingClientRect();
-    const rx = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0.5;
-    const ry = rect.height > 0 ? (e.clientY - rect.top) / rect.height : 0.5;
-    return {
-      nx: clampNumber(rx * 2 - 1, -1, 1),
-      ny: clampNumber(-(ry * 2 - 1), -1, 1),
-      relX: rx,
-      relY: ry,
-    };
-  }
-
-  function startDragTurn(forward: boolean): void {
-    if (forward && restTurned >= TOTAL_TURNS) return;
-    if (!forward && restTurned <= 0) return;
-    const leaf = forward ? restTurned : restTurned - 1;
-    const turn: LiveTurn = {
-      leaf,
-      from: forward ? 0 : 1,
-      forward,
-      p: forward ? 0 : 1,
-      kind: "drag",
-      target: forward ? 1 : 0,
-      startP: forward ? 0 : 1,
-      elapsedMs: 0,
-      durationMs: 0,
-      spring: null,
-      velocity: 0,
-    };
-    active = turn;
-    for (const p of turnPages(leaf)) resolveTexture(p);
-    turnFrames.length = 0;
-    updateMood(false);
-    updateCameraTarget(false);
-    emitState();
-    invalidate();
-  }
-
-  function handleTap(side: "left" | "right", relX: number): void {
-    if (mode === "narrow") {
-      // Chạm mép trái = lùi; chạm phần còn lại = tiến (lia trang hoặc lật).
-      if (relX < 0.3) prevInternal();
-      else nextInternal();
-      return;
-    }
-    if (side === "right") nextInternal();
-    else prevInternal();
-  }
-
-  const onPointerDown = (e: PointerEvent) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    const pos = pointerPos(e);
-    pointerX = pos.nx;
-    pointerY = pos.ny;
-    if (active && active.kind !== "debug") return;
-    const side: "left" | "right" = mode === "narrow" ? (pos.relX < 0.34 ? "left" : "right") : pos.relX < 0.5 ? "left" : "right";
-    const forward = side === "right";
-    // Chỉ bắt đầu kéo nếu phía đó thực sự có lượt lật; nếu không vẫn ghi nhận để chạm = lật/lia.
-    drag = {
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      startT: performance.now(),
-      lastX: e.clientX,
-      lastT: performance.now(),
-      lastP: forward ? 0 : 1,
-      forward,
-      moved: false,
-      rejected: false,
-      vel: 0,
-      side,
-    };
-    try {
-      canvas.setPointerCapture(e.pointerId);
-    } catch {
-      /* bỏ qua */
-    }
-    invalidate();
-  };
-
+  /* -------------------- con trỏ cho camera (lật do LeafThrough) -------------------- */
   const onPointerMove = (e: PointerEvent) => {
-    const pos = pointerPos(e);
-    pointerX = pos.nx;
-    pointerY = pos.ny;
-    if (drag.pointerId !== e.pointerId) {
-      invalidate();
-      return;
-    }
-    const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
-    if (!drag.moved) {
-      if (Math.hypot(dx, dy) < 7) return;
-      // Ở màn hẹp chỉ có một trang: chiều kéo quyết định lật tới (kéo trái) hay lùi (kéo phải).
-      // Ở chế độ spread: nửa phải kéo sang trái để lật tới, nửa trái kéo sang phải để lật lui.
-      const forward = mode === "narrow" ? dx < 0 : drag.forward;
-      const canTurn = forward ? forwardTurnAvailable() : backwardTurnAvailable();
-      if (!canTurn) {
-        drag.rejected = true;
-        return;
-      }
-      drag.forward = forward;
-      drag.moved = true;
-      drag.lastP = forward ? 0 : 1;
-      drag.lastT = performance.now();
-      drag.lastX = e.clientX;
-      startDragTurn(forward);
-      if (!active) return;
-      canvas.style.cursor = "grabbing";
-    }
-    if (!active || active.kind !== "drag") return;
-    const pagePx = Math.max(120, width * (mode === "narrow" ? 0.82 : 0.37));
-    const p = drag.forward ? clamp01(-dx / pagePx) : clamp01(1 - dx / pagePx);
-    const now = performance.now();
-    const dt = (now - drag.lastT) / 1000;
-    if (dt > 0.004) {
-      const inst = clampNumber((p - drag.lastP) / dt, -6, 6);
-      drag.vel = drag.vel * 0.35 + inst * 0.65;
-      drag.lastP = p;
-      drag.lastT = now;
-    }
-    drag.lastX = e.clientX;
-    active.p = p;
-    active.velocity = drag.vel;
-    updateMood(false);
+    const rect = canvas.getBoundingClientRect();
+    pointerX = rect.width > 0 ? clampNumber(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1) : 0;
+    pointerY = rect.height > 0 ? clampNumber(-(((e.clientY - rect.top) / rect.height) * 2 - 1), -1, 1) : 0;
     invalidate();
   };
-
-  const endDrag = (e: PointerEvent, cancelled: boolean) => {
-    if (drag.pointerId !== e.pointerId) return;
-    try {
-      canvas.releasePointerCapture(e.pointerId);
-    } catch {
-      /* bỏ qua */
-    }
-    const wasMoved = drag.moved;
-    const side = drag.side;
-    const forward = drag.forward;
-    const pos = pointerPos(e);
-    const vel = !cancelled && performance.now() - drag.lastT < 120 ? drag.vel : 0;
-    const started = active && active.kind === "drag" ? active : null;
-    if (started && wasMoved) {
-      const p = started.p;
-      let target: number;
-      if (cancelled) {
-        target = forward ? 0 : 1;
-      } else if (forward) {
-        target = shouldCommitRelease(p, vel) ? 1 : 0;
-      } else {
-        target = shouldCommitRelease(1 - p, -vel) ? 0 : 1;
-      }
-      started.kind = "spring";
-      started.target = target;
-      started.startP = p;
-      started.velocity = vel;
-      started.spring = { value: p, target, velocity: vel };
-      playSoundFor(started.leaf);
-      canvas.style.cursor = "";
-      drag = emptyDrag();
-      invalidate();
-      return;
-    }
-    const rejected = drag.rejected;
-    drag = emptyDrag();
-    canvas.style.cursor = "";
-    // Kéo theo hướng không có lượt lật (bị từ chối) thì không tính là chạm.
-    if (!cancelled && !rejected) {
-      handleTap(side, pos.relX);
-    }
-    invalidate();
-  };
-
-  const onPointerUp = (e: PointerEvent) => endDrag(e, false);
-  const onPointerCancel = (e: PointerEvent) => endDrag(e, true);
   const onPointerLeave = () => {
-    if (drag.pointerId === -1) {
-      pointerX = 0;
-      pointerY = 0;
-      invalidate();
-    }
+    pointerX = 0;
+    pointerY = 0;
+    invalidate();
   };
 
-  canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("pointercancel", onPointerCancel);
   canvas.addEventListener("pointerleave", onPointerLeave);
 
   /* ------------------------- context loss / visibility ------------------------- */
@@ -1358,10 +1104,12 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
 
   /* ---------------------------------- API ---------------------------------- */
   function snapTurn(p: number): void {
-    if (disposed) return;
+    if (disposed || !book) return;
+    const wasDebug = book.activeTurn()?.kind === "debug";
+    book.snapTurn(p);
     if (!(p > 0 && p < 1)) {
-      if (active?.kind === "debug") {
-        active = null;
+      if (wasDebug) {
+        turning = false;
         updateMood(false);
         updateCameraTarget(true);
         emitState();
@@ -1369,24 +1117,9 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
       }
       return;
     }
-    const leaf = restTurned === 0 ? 0 : restTurned < TOTAL_TURNS ? restTurned : SHEET_COUNT;
-    const from: 0 | 1 = restTurned === TOTAL_TURNS ? 1 : 0;
-    const forward = from === 0;
-    const turn: LiveTurn = {
-      leaf,
-      from,
-      forward,
-      p,
-      kind: "debug",
-      target: 1,
-      startP: 0,
-      elapsedMs: 0,
-      durationMs: 0,
-      spring: null,
-      velocity: 0,
-    };
-    active = turn;
+    const leaf = book.activeTurn()?.leaf ?? restTurned;
     for (const pg of turnPages(leaf)) resolveTexture(pg);
+    turning = true;
     updateMood(false);
     updateCameraTarget(false);
     emitState();
@@ -1473,7 +1206,7 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
       tier,
       mode,
       restTurned,
-      active: active ? { leaf: active.leaf, from: active.from, p: active.p, kind: active.kind } : null,
+      active: book?.activeTurn() ?? null,
       cameraMoving: cameraRig.isMoving,
       renderInfo: { ...renderInfo },
       stats: getStats,
@@ -1496,13 +1229,13 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
   function setReducedMotion(value: boolean): void {
     if (reducedMotion === value) return;
     reducedMotion = value;
-    if (reducedMotion) {
-      // Hoàn tất ngay lượt đang lật về đích đã chọn.
-      if (active && active.kind !== "drag" && active.kind !== "debug") {
-        const target = active.kind === "spring" && active.spring ? active.spring.target : active.target;
-        active.p = target;
-        settleTurn(active, Math.round(target));
-      }
+    book?.setReducedMotion(value);
+    if (reducedMotion && turning) {
+      // LeafThrough đã dời vị trí đích ngay khi bắt đầu lật: nhảy thẳng tới đó.
+      const target = book?.position ?? restTurned;
+      book?.jumpTo(target);
+      onPositionChange(target);
+      turning = false;
     }
     emitState();
     invalidate();
@@ -1587,14 +1320,12 @@ export async function createComicEngine(options: ComicEngineOptions): Promise<Co
     window.removeEventListener("resize", onWindowResize);
     rmQuery?.removeEventListener?.("change", onReducedMotionChange);
     document.removeEventListener("visibilitychange", onVisibilityChange);
-    canvas.removeEventListener("pointerdown", onPointerDown);
     canvas.removeEventListener("pointermove", onPointerMove);
-    canvas.removeEventListener("pointerup", onPointerUp);
-    canvas.removeEventListener("pointercancel", onPointerCancel);
     canvas.removeEventListener("pointerleave", onPointerLeave);
     canvas.removeEventListener("webglcontextlost", onContextLost);
     canvas.removeEventListener("webglcontextrestored", onContextRestored);
     disposeScene();
+    for (const tex of pageTextures.values()) tex.dispose();
     audio.dispose();
     if (envRT) {
       scene.environment = null;
