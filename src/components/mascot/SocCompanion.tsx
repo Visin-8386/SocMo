@@ -142,7 +142,7 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
     [writeVisual],
   );
 
-  /** Hình học cache + ô đang focus (luôn tính là vùng bấm được). */
+  /** Hình học cache + ô đang focus + đảo 3D kéo được (luôn tính là vùng bấm được). */
   const viewportRects = useCallback((): Rect[] => {
     const extra: Rect[] = [];
     const focused = focusElRef.current;
@@ -150,6 +150,12 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
       const r = focused.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) extra.push([r.left, r.top, r.right, r.bottom, 3]);
     }
+    // Đảo 3D nằm trong khối aria-hidden nên bị soc-geometry bỏ qua; vẫn phải
+    // coi là vùng tương tác (trọng số 3) để Sóc không đậu đè lên lúc xoay đảo.
+    document.querySelectorAll<HTMLElement>(".island-3d-stage").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) extra.push([r.left, r.top, r.right, r.bottom, 3]);
+    });
     return toViewportRects(geomRef.current, window.scrollY, extra);
   }, []);
 

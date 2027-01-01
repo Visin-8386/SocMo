@@ -471,6 +471,33 @@ async function main() {
       (await page.locator(".island-theme-phep-thuat").count()) > 0 &&
         (await page.locator(".dream-poster-hero").count()) === 1,
     );
+    const heroGuards = await page.evaluate(() => {
+      const hero = document.querySelector(".dream-poster-hero");
+      const kicker = hero?.querySelector(".dream-poster-hero-kicker");
+      const title = hero?.querySelector("#ho-so-title");
+      const lead = hero?.querySelector(".dream-poster-hero-lead");
+      const island = hero?.querySelector(".island-3d-stage");
+      const bg = kicker ? getComputedStyle(kicker).backgroundColor : "";
+      const alpha = /rgba?\([^)]*,\s*([\d.]+)\s*\)/.exec(bg);
+      return {
+        kicker: kicker?.textContent?.trim(),
+        title: title?.textContent?.trim(),
+        lead: lead?.textContent?.trim(),
+        kickerAlpha: alpha ? Number(alpha[1]) : 1,
+        extraMoon: hero ? getComputedStyle(hero, "::after").content : "none",
+        islandDecorative: island?.getAttribute("aria-hidden") === "true",
+      };
+    });
+    check(
+      "Hero Hồ sơ ước mơ: chữ đúng, nhãn đặc (chống mất tương phản), một mặt trăng, đảo trang trí",
+      heroGuards.kicker === "Đảo phù thủy" &&
+        heroGuards.title === "Hồ sơ ước mơ" &&
+        /5 chặng đã đi/.test(heroGuards.lead ?? "") &&
+        heroGuards.kickerAlpha >= 0.8 &&
+        (heroGuards.extraMoon === "none" || heroGuards.extraMoon === '""') &&
+        heroGuards.islandDecorative,
+      JSON.stringify(heroGuards),
+    );
 
     // Sổ tay: mở, Escape, focus trả về
     const notebookBtn = page.locator('button[aria-label^="Sổ tay"]');

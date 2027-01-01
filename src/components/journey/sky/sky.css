@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Sky Islands — giao diện "các đảo nổi trên mây" cho bản đồ hành trình.
-   Phạm vi: .sky-* (không ảnh hưởng các trang chặng đang dùng phong cách tạp chí).
+   Sky Islands — giao diện "các đảo nổi trên mây" cho toàn bộ hành trình:
+   nền trời, .sky-* (trang chủ), .island-banner* (dải mở đầu mỗi chặng),
+   .dream-poster-hero (Hồ sơ ước mơ), .island-3d-* và bảng màu .island-theme-*.
    ========================================================================== */
 
 .sky-world {
@@ -340,7 +341,8 @@
   width: 42%;
   transform: translateX(-50%);
   z-index: 3;
-  pointer-events: auto;
+  /* Sóc đứng trang trí trên đảo: không được chặn cú kéo xoay đảo bên dưới. */
+  pointer-events: none;
 }
 
 .sky-stage-mascot soc-mascot-3d {
@@ -369,6 +371,7 @@
   top: 6%;
   left: 2%;
   z-index: 4;
+  pointer-events: none;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1050,6 +1053,7 @@
   top: 10px;
   right: 10px;
   z-index: 3;
+  pointer-events: none;
   padding: 4px 10px;
   border-radius: 999px;
   background: #e5f6dc;
@@ -1303,6 +1307,13 @@
   --t-cta-2: #7c4dff;
   --t-cta-text: #1c0b45;
   --t-dot: rgba(107, 47, 196, 0.14);
+  /* Hero đêm phép thuật (nguồn màu duy nhất cho .dream-poster-hero) */
+  --t-hero-top: #140b33;
+  --t-hero-mid: #3b2079;
+  --t-hero-bot: #7c53c9;
+  --t-hero-title: #fff7df;
+  --t-hero-kicker: #f3ddff;
+  --t-hero-kicker-bg: rgba(42, 23, 107, 0.9);
 }
 
 .island-theme-phep-thuat {
@@ -1315,27 +1326,6 @@
   --color-accent-deep: var(--t-accent);
   --color-accent-hover: var(--t-stroke);
   --color-control: #6f5aa8;
-}
-
-.island-theme-phep-thuat .island-banner {
-  background:
-    radial-gradient(55% 70% at 82% 20%, rgba(186, 150, 255, 0.35) 0%, rgba(186, 150, 255, 0) 70%),
-    linear-gradient(180deg, var(--t-sky-top) 0%, var(--t-sky-mid) 62%, var(--t-sky-bot) 100%);
-  border-bottom-color: var(--t-line);
-}
-
-.island-theme-phep-thuat .island-banner-title {
-  color: #fff7df;
-  -webkit-text-stroke-color: var(--t-stroke);
-  text-shadow: 0 3px 0 var(--t-stroke), 0 8px 16px rgba(10, 4, 40, 0.45);
-}
-
-.island-theme-phep-thuat .island-banner-kicker {
-  color: var(--t-accent);
-}
-
-.island-theme-phep-thuat .island-banner-lead {
-  color: var(--t-stroke);
 }
 
 .island-theme-phep-thuat .text-accent {
@@ -1371,7 +1361,8 @@
   color: var(--t-accent) !important;
 }
 
-/* Hero riêng của trang Hồ sơ ước mơ: trời đêm phép thuật + sao lấp lánh */
+/* Hero riêng của trang Hồ sơ ước mơ: trời đêm phép thuật + sao rải không theo lưới.
+   Mặt trăng chỉ có một (nằm trong artwork hòn đảo) nên không vẽ thêm ::after. */
 .dream-poster-hero {
   position: relative;
   overflow: hidden;
@@ -1379,7 +1370,7 @@
   background:
     radial-gradient(45% 60% at 78% 30%, rgba(255, 224, 150, 0.32) 0%, rgba(255, 224, 150, 0) 70%),
     radial-gradient(60% 70% at 12% 100%, rgba(140, 90, 255, 0.4) 0%, rgba(140, 90, 255, 0) 70%),
-    linear-gradient(180deg, #140b33 0%, #3b2079 55%, #7c53c9 100%);
+    linear-gradient(180deg, var(--t-hero-top, #140b33) 0%, var(--t-hero-mid, #3b2079) 55%, var(--t-hero-bot, #7c53c9) 100%);
 }
 
 .dream-poster-hero::before {
@@ -1387,32 +1378,37 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.65;
+  opacity: 0.72;
+  /* 3 chu kỳ nguyên tố khác nhau theo cả 2 trục → không tạo hàng chéo lặp lưới. */
   background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.2px, transparent 1.6px),
-    radial-gradient(circle, rgba(255, 224, 150, 0.9) 1px, transparent 1.4px),
-    radial-gradient(circle, rgba(160, 240, 255, 0.9) 1px, transparent 1.4px);
-  background-size: 86px 86px, 137px 137px, 191px 191px;
-  background-position: 0 0, 34px 58px, 92px 22px;
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.1px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 224, 150, 0.9) 0.95px, transparent 1.35px),
+    radial-gradient(circle, rgba(160, 240, 255, 0.9) 0.95px, transparent 1.35px);
+  background-size: 89px 97px, 127px 139px, 173px 181px;
+  background-position: 17px 10px, 143px 53px, 311px 211px;
 }
 
-.dream-poster-hero::after {
-  content: "";
-  position: absolute;
-  top: -70px;
-  right: 12%;
-  width: 190px;
-  height: 190px;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle at 38% 36%, #fffbe6 0%, #ffe9a8 45%, rgba(255, 233, 168, 0) 72%);
-  opacity: 0.55;
+.dream-poster-hero-kicker {
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--t-hero-kicker-bg, rgba(42, 23, 107, 0.9));
+  color: var(--t-hero-kicker, #f3ddff);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dream-poster-hero::before {
-    opacity: 0.45;
-  }
+.dream-poster-hero-title {
+  color: var(--t-hero-title, #fff7df);
+  text-shadow: 0 3px 0 var(--t-stroke, #2a176b), 0 8px 16px rgba(10, 4, 40, 0.45);
+}
+
+.dream-poster-hero-lead {
+  background: var(--t-card, #fcfaff);
+  color: var(--t-stroke, #2a176b);
 }
 
 /* Chứng chỉ luôn giữ bảng màu giấy kem + mực nâu son ổn định,
@@ -1707,7 +1703,6 @@
 .island-theme-mua-dong .island-banner-title,
 .island-theme-bien .island-banner-title,
 .island-theme-khung-long .island-banner-title {
-  -webkit-text-stroke-color: var(--t-stroke);
   text-shadow: 0 3px 0 var(--t-stroke), 0 8px 16px rgba(20, 60, 94, 0.22);
 }
 

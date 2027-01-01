@@ -37,11 +37,8 @@ export function IslandChapterBanner({
           <h1 id={titleId} className="island-banner-title">{title}</h1>
           <p className="island-banner-lead">{lead}</p>
         </div>
-        <div className="island-banner-art" aria-hidden="true">
-          <Island3D
-            theme={theme ?? "quan-an"}
-            label={`Hòn đảo 3D đại diện cho chặng ${no}: ${title}`}
-          />
+        <div className="island-banner-art">
+          <Island3D theme={theme ?? "quan-an"} />
         </div>
       </div>
     </div>

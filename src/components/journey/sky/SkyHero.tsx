@@ -88,10 +88,7 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
               <div className="sky-stage-mascot">
                 <SocMascot3D size={320} autoWave decorative label="" />
               </div>
-              <Island3D
-                theme="quan-an"
-                label="Hòn đảo 3D Quán ăn cổ tích nơi Sóc Mơ đứng chào bạn — kéo để xoay"
-              />
+              <Island3D theme="quan-an" />
             </div>
 
             <aside className="sky-benefits" aria-label="Trong hành trình có gì">

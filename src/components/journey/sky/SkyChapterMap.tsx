@@ -138,7 +138,6 @@ export function SkyChapterMap({ blueprint, statuses }: SkyChapterMapProps) {
                           enableZoom={false}
                           zoom={0.82}
                           spin={1.15}
-                          label={`Hòn đảo 3D chặng ${chapter.no}: ${chapter.label} — kéo để xoay`}
                         />
                       </div>
                       <span className="sky-island-sparkles" aria-hidden="true">

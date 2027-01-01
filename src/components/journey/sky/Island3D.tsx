@@ -7,30 +7,33 @@ import type { IslandTheme } from "./Island";
 
 interface Island3DProps {
   theme: IslandTheme;
-  label?: string;
   className?: string;
   enableZoom?: boolean;
   /** < 1 để camera lại gần, đảo to và nổi bật hơn. */
   zoom?: number;
   /** Tốc độ tự xoay (mặc định 0.55). */
   spin?: number;
+  /** Ưu tiên tải ảnh dự phòng khi đảo nằm ngay above-the-fold (hero). */
+  priority?: boolean;
 }
 
 /**
  * Hòn đảo bay 3D thật (Three.js low-poly): kéo để xoay, tự xoay nhẹ, tôn trọng
  * prefers-reduced-motion. Trong lúc engine nạp, hiện ảnh render dự phòng để không trống khung.
+ * Toàn bộ khối là trang trí (`aria-hidden="true"`): tương tác kéo chỉ có chuột/cảm ứng,
+ * không có phương án bàn phím nên không công bố `role="img"` hay nhắc "kéo để xoay" với AT.
  *
  * Tối ưu tải:
  * - Chỉ nạp engine (chunk Three.js ~590KB) khi canvas sắp vào viewport (IntersectionObserver).
- * - Màn hẹp / cảm ứng / reduced-motion: không nạp Three.js, dùng ảnh WebP tĩnh có alt.
+ * - Màn hẹp / cảm ứng / reduced-motion: không nạp Three.js, dùng ảnh WebP tĩnh.
  */
 export function Island3D({
   theme,
-  label,
   className = "",
   enableZoom = false,
   zoom,
   spin,
+  priority = false,
 }: Island3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const flags = useMediaFlags();
@@ -110,25 +113,21 @@ export function Island3D({
 
   const painted = paintedKey === key && !staticMode;
   const failed = failedKey === key || staticMode;
-  const alt = label ?? `Hòn đảo bay 3D ${theme}`;
 
   return (
-    <div className={`island-3d-stage ${className}`}>
+    <div className={`island-3d-stage ${className}`} aria-hidden="true">
       {(!painted || failed) ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={withBasePath(`/islands/${theme}.webp`)}
-          alt={failed ? alt : ""}
-          aria-hidden={failed ? undefined : true}
+          alt=""
           className={`island-3d-fallback ${painted && !failed ? "is-hidden" : ""}`}
+          fetchPriority={priority ? "high" : undefined}
         />
       ) : null}
       <canvas
         ref={canvasRef}
         className={`island-3d-canvas ${painted && !failed ? "is-ready" : ""}`}
-        role={painted && !failed ? "img" : undefined}
-        aria-label={painted && !failed ? `${alt} — kéo để xoay` : undefined}
-        aria-hidden={painted && !failed ? undefined : true}
       />
     </div>
   );

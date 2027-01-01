@@ -168,26 +168,20 @@ export function DreamPosterPage() {
               <span className="island-banner-no" aria-hidden="true">
                 ✦
               </span>
-              <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1 font-mono text-[12px] font-bold uppercase tracking-[0.12em] text-[#f3ddff]">
-                Đảo phù thủy
-              </span>
+              <span className="dream-poster-hero-kicker">Đảo phù thủy</span>
             </div>
             <h1
               id="ho-so-title"
-              className="mt-3 font-display text-[clamp(2.2rem,5vw,3.8rem)] font-medium uppercase leading-[1.05] tracking-[0.03em] text-[#fff7df]"
-              style={{ textShadow: "0 3px 0 #2a176b, 0 8px 16px rgba(10,4,40,0.45)" }}
+              className="dream-poster-hero-title mt-3 font-display text-[clamp(2.2rem,5vw,3.8rem)] font-medium uppercase leading-[1.05] tracking-[0.03em]"
             >
               Hồ sơ ước mơ
             </h1>
-            <p className="mx-auto mt-3 inline-block max-w-[46ch] rounded-2xl border border-white/25 bg-white/90 px-4 py-2 text-[15px] font-semibold leading-relaxed text-[#2a176b] md:mx-0">
-              Chứng chỉ ghi tên em và 5 chặng đã đi.
+            <p className="dream-poster-hero-lead mx-auto mt-3 inline-block max-w-[46ch] rounded-2xl border border-white/25 px-4 py-2 text-[15px] font-semibold leading-relaxed md:mx-0">
+              Chứng chỉ ghi tên em và {blueprint.chapters.length} chặng đã đi.
             </p>
           </div>
           <div className="mx-auto w-[min(340px,70vw)] md:w-full">
-            <Island3D
-              theme="phep-thuat"
-              label="Đảo phù thủy 3D — biểu tượng trang Hồ sơ ước mơ"
-            />
+            <Island3D theme="phep-thuat" priority />
           </div>
         </div>
       </section>
