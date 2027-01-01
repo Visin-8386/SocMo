@@ -162,7 +162,7 @@ export function DreamPosterPage() {
     <div className="dream-poster-page bg-linen text-ink">
       {/* Hero Đảo phù thủy */}
       <section className="dream-poster-hero" aria-labelledby="ho-so-title">
-        <div className="relative z-[2] mx-auto grid w-full max-w-wide items-center gap-5 px-4 py-8 sm:px-5 md:grid-cols-[minmax(0,1fr)_minmax(0,380px)] md:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,450px)] lg:px-8 lg:py-10">
+        <div className="relative z-[2] mx-auto grid w-full max-w-wide items-center gap-5 px-4 py-8 sm:px-5 md:grid-cols-[minmax(0,1fr)_minmax(0,380px)] md:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,450px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:px-8 lg:py-10">
           <div className="min-w-0 text-center md:text-left">
             <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
               <span className="island-banner-no" aria-hidden="true">

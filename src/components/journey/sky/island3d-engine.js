@@ -443,7 +443,8 @@ export function createIslandEngine() {
   function particles(n,colors,o){
     const geo=o.flat?new THREE.CircleGeometry(o.size,6):new THREE.IcosahedronGeometry(o.size,0);
     const im=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),n),d=[],ob=new THREE.Object3D();
-    for(let i=0;i<n;i++){d.push([rnd(-12,12),rnd(0,1),rnd(-12,12),rnd(.6,1.4),rnd(0,TAU)]);im.setColorAt(i,new THREE.Color(pick(colors)))}
+    const s=o.spread??9;
+    for(let i=0;i<n;i++){d.push([rnd(-s,s),rnd(0,1),rnd(-s,s),rnd(.6,1.4),rnd(0,TAU)]);im.setColorAt(i,new THREE.Color(pick(colors)))}
     X.anim.push(t=>{d.forEach(([x,y0,z,sp,ph],i)=>{
       let y;if(o.rise){y=.4+y0*4+Math.sin(t*sp+ph)*.5;ob.position.set(x*.7+Math.sin(t*.4*sp+ph)*.8,y,z*.7+Math.cos(t*.3*sp+ph)*.8);ob.scale.setScalar(.6+.5*Math.sin(t*3*sp+ph))}
       else{y=10-((y0*14+t*o.speed*sp)%14);ob.position.set(x+Math.sin(t*.8+ph)*.7,y,z+Math.cos(t*.6+ph)*.5);ob.rotation.set(t*sp+ph,t*.7+ph,ph);ob.scale.setScalar(1)}
@@ -509,7 +510,7 @@ export function createIslandEngine() {
     scatter(9,.6,(x,z)=>bush(x,z,rnd(.3,.5),GREENS,[0xffffff,0xff8ac0,0xffe04a]));
     scatter(7,.3,(x,z)=>{mushroom(x,z,rnd(.6,1));mushroom(x+.35,z+.15,rnd(.35,.55))});
     grass([0x6fc63a,0x86d445,0x55ad30],1500,[0xffffff,0xffd83a,0xff7aa8,0xb58cff,0xff6a4a],130);
-    particles(30,[0xfff3a0,0xffffff],{size:.035,rise:true});
+    particles(30,[0xfff3a0,0xffffff],{size:.11,rise:true});
     satellites(this,i=>{i%2?bush(0,0,.5):(pine(-.25,0,.55),bush(.4,.2,.3))});clouds();
    }},
 
@@ -573,7 +574,7 @@ export function createIslandEngine() {
     scatter(5,.4,(x,z)=>{b.rock(x,.15,z,rnd(.3,.55),0x8f8993,{s:[1,.7,1]});b.ball(x,.4,z,.18,0x6fa544,{d:1,s:[1.4,.4,1.4]})});
     grass([0x93c956,0xa9d661,0x74b043],1500,[0xffffff,0xffc2de,0xff8fc0],100);
     for(let i=0;i<420;i++){const a=rnd(0,TAU),d=Math.sqrt(rnd())*8.6;b.add(new THREE.CircleGeometry(.065,5),pick(SAK),{p:[Math.cos(a)*d,.1,Math.sin(a)*d],r:[-PI/2+rnd(-.2,.2),0,rnd(0,3)]})}
-    particles(220,SAK,{size:.08,speed:.7,flat:true});
+    particles(260,SAK,{size:.24,speed:.7,flat:true});
     satellites(this,i=>{i%2?tree(0,0,.4,{cols:SAK}):bush(0,0,.45,[0x5fa84a,0x74bb52],SAK)});clouds(0xffe1ee);
    }},
 
@@ -625,7 +626,7 @@ export function createIslandEngine() {
     scatter(26,.3,(x,z)=>{b.ball(x,.02,z,rnd(.2,.5),0xffffff,{s:[1,.38,1]})});
     scatter(9,.35,(x,z)=>{bush(x,z,rnd(.22,.34),[0x2f7a55,0x3a8a60]);b.ball(x,.42,z,.26,0xffffff,{s:[1.15,.42,1.15]});for(let i=0;i<5;i++)b.ball(x+rnd(-.3,.3),rnd(.15,.35),z+.27,.05,0xe8342c,{d:1})});
     for(let a=0;a<TAU;a+=.05){const r=X.edge(a)+.2;b.cone(Math.cos(a)*r,-.85-rnd(0,.2),Math.sin(a)*r,rnd(.04,.09),rnd(.2,.8),pick([0xd6f2ff,0xb4e2ff]),5,{r:[PI,0,0],m:'gloss'})}
-    particles(650,[0xffffff,0xe6f3ff],{size:.045,speed:1});
+    particles(650,[0xffffff,0xe6f3ff],{size:.14,speed:1});
     satellites(this,i=>{pine(0,0,.62,0x2a6f55,true);if(i%2)b.ball(.5,.12,.3,.22,0xffffff)});clouds(0xdbe6fa);
    }},
 
@@ -680,7 +681,7 @@ export function createIslandEngine() {
     scatter(8,.5,(x,z)=>bush(x,z,rnd(.25,.45),[0x2fa04a,0x4cbc48,0x6fce45],[0xff4f81,0xffd23e,0xff7a2a]));
     scatter(10,.3,(x,z)=>b.rock(x,.08,z,rnd(.1,.28),pick([0xc9a884,0xe2c9a4])));
     scatter(380,.04,(x,z)=>b.ball(x,.01,z,rnd(.025,.06),pick([0xfff0c8,0xe4bf78,0xffffff]),{d:0}),false);
-    particles(24,[0xffffff],{size:.03,rise:true});
+    particles(24,[0xffffff],{size:.10,rise:true});
     satellites(this,i=>{i<4&&i%2==0?palm(0,0,.45,.4):(palm(.2,0,.35,-.4),bush(-.3,.2,.3))});clouds();
    }},
 
@@ -727,7 +728,7 @@ export function createIslandEngine() {
     fence(.25,1.1,0xb9773f);
     scatter(500,.04,(x,z)=>b.ball(x,.01,z,rnd(.02,.065),pick([0xffdc9a,0xd8984f,0xfff0c8]),{d:0}),false);
     scatter(90,.1,(x,z)=>{for(let i=0;i<4;i++)b.cone(x+rnd(-.1,.1),.1,z+rnd(-.1,.1),.025,rnd(.15,.3),0xb5a044,3,{r:[rnd(-.5,.5),0,rnd(-.5,.5)]})},false);
-    particles(60,[0xfff0c0,0xffd890],{size:.028,rise:true});
+    particles(60,[0xfff0c0,0xffd890],{size:.09,rise:true});
     satellites(this,i=>{i%2?cactus(0,0,.5):(palm(0,0,.4,.3),b.rock(.5,.15,.2,.25,0xd08a54))});clouds(0xfff0dc);
    }},
 
@@ -773,7 +774,7 @@ export function createIslandEngine() {
     IN_SKY=true;
     const moon=moving(()=>{X.bag.ball(0,0,0,1.5,0xfff6cf,{d:4,m:'glow'});[[.5,.3,.3],[-.4,-.5,.24],[-.3,.6,.18]].forEach(([x,y,r])=>X.bag.ball(x,y,1.33,r,0xe8dca8,{m:'glow',s:[1,1,.4]}))});moon.position.set(-11,9,-10);moon.lookAt(0,4,20);glow(-11,9,-10,8,0xfff0b0,.6);
     IN_SKY=false;
-    particles(150,[0xfff38a,0x8dfff0,0xff9ae8],{size:.045,rise:true});
+    particles(150,[0xfff38a,0x8dfff0,0xff9ae8],{size:.14,rise:true});
     satellites(this,i=>{i%2?mushroom(0,0,1.2,pick([0x35d8ff,0xff5ac8]),0xffffff,true):crystal(0,.6,0,1.4,0x6dfff0)});
    }},
 
@@ -819,7 +820,7 @@ export function createIslandEngine() {
     scatter(5,.3,(x,z)=>{mushroom(x,z,rnd(.5,.8),0xb8642a,0xf5e0b8);mushroom(x+.3,z+.1,.4,0xb8642a,0xf5e0b8)});
     for(let i=0;i<600;i++){const a=rnd(0,TAU),d=Math.sqrt(rnd())*8.7;b.add(new THREE.CircleGeometry(.09,5),pick([0xe8622a,0xf2b22a,0xc93a2a,0xb8782a]),{p:[Math.cos(a)*d,.08,Math.sin(a)*d],s:[1,.65,1],r:[-PI/2+rnd(-.3,.3),0,rnd(0,3)]})}
     grass([0xc4bc44,0xd9b848,0x99a438],1100,[0xffffff,0xffd83a,0xff8a3a],60);
-    particles(110,[0xe8622a,0xf2b22a,0xc93a2a],{size:.11,speed:.8,flat:true});
+    particles(110,[0xe8622a,0xf2b22a,0xc93a2a],{size:.26,speed:.8,flat:true});
     satellites(this,i=>{i%2?tree(0,0,.4,{cols:AUT[i%3]}):(pumpkin(0,0,.4),bush(-.4,-.2,.3,AUT[1]))});clouds(0xfff2e0);
    }},
 
@@ -868,7 +869,7 @@ export function createIslandEngine() {
     [[3.2,-5.4,1],[6,-3,.85],[0,-7.2,.9]].forEach(([x,z,s])=>{tree(x,z,s,{cols:[0x2f7a2c,0x3f9030,0x57a834]});block(x,z,s*.8)});
     scatter(16,.35,(x,z)=>{b.rock(x,.15,z,rnd(.2,.45),pick([0x6e5654,0x8a7068]))});
     grass([0x65b03a,0x7cc242,0x3f8a2c],1400,[0xff5a2a,0xffd23e,0xff4f81],70);
-    particles(90,[0xffb52a,0xff6a14,0x8a7a80],{size:.04,speed:.35});
+    particles(90,[0xffb52a,0xff6a14,0x8a7a80],{size:.12,speed:.35});
     satellites(this,i=>{i%2?fern(0,0,.8):(palm(0,0,.4,.4),b.ball(.4,.3,.2,.22,0xfdf0d8,{s:[1,1.35,1]}))});clouds(0xd9a89a);
    }},
 
@@ -915,7 +916,7 @@ export function createIslandEngine() {
     scatter(24,.3,(x,z,i)=>{const c=pick(CANDY);if(i%2){b.add(new THREE.SphereGeometry(rnd(.18,.34),16,8,0,TAU,0,PI/2),c,{p:[x,0,z],m:'gloss'});for(let k=0;k<8;k++)b.ball(x+rnd(-.17,.17),rnd(.12,.28),z+rnd(-.17,.17),.028,0xffffff,{d:0})}else{b.ball(x,.18,z,.18,c,{m:'gloss'});b.torus(x,.18,z,.185,.035,0xffffff,{r:[1,rnd(0,3),0]});for(const s of[-1,1])b.cone(x+s*.27,.18,z,.12,.18,c,8,{r:[0,0,s*PI/2]})}});
     scatter(800,.04,(x,z)=>b.box(x,.04,z,.13,.04,.04,pick(CANDY),{r:[0,rnd(0,3),0]}),false);
     for(let a=0;a<TAU;a+=.14){const r=X.edge(a)+.32;b.ball(Math.cos(a)*r,-.28,Math.sin(a)*r,.11,pick(CANDY),{m:'gloss'})}
-    particles(80,CANDY,{size:.06,speed:.5});
+    particles(80,CANDY,{size:.18,speed:.5});
     satellites(this,i=>{i%2?cupcake(0,0,.65,pick(CANDY)):lolli(0,0,.45,pick(CANDY))});clouds(0xffc2e0);
    }}
   ];
@@ -1050,7 +1051,7 @@ export function createIslandEngine() {
     const tanMin = Math.min(tanV, tanV * a);
     const sinMin = tanMin / Math.sqrt(1 + tanMin * tanMin);
     const base = Math.max(11.8 / tanV, (a < 0.8 ? 10.4 : 14.6) / (tanV * a)) + 4;
-    const d = Math.max(base, (islandRadius * 1.06) / sinMin) * (options.zoom ?? 1);
+    const d = Math.max(base, (islandRadius * 1.01) / sinMin) * (options.zoom ?? 1);
     camera.position.set(0.16, 0.36, 0.92).normalize().multiplyScalar(d);
     controls.target.copy(FOCUS);
     controls.update();
