@@ -667,7 +667,7 @@ async function main() {
       });
       check(
         "Offline: SW kích hoạt, scope đúng và có cache v23",
-        sw.ok && sw.scope?.endsWith(`${base}/`) && sw.keys?.includes("viet-len-uoc-mo-v23"),
+        sw.ok && sw.scope?.endsWith(`${base}/`) && sw.keys?.includes("viet-len-uoc-mo-v24"),
         JSON.stringify(sw),
       );
       let offlineOk = false;

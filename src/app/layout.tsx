@@ -86,7 +86,7 @@ export const metadata: Metadata = {
       { url: withBasePath("/icon-512.png"), sizes: "512x512", type: "image/png" },
       { url: withBasePath("/favicon.svg"), type: "image/svg+xml" },
     ],
-    shortcut: withBasePath("/favicon.svg"),
+    shortcut: withBasePath("/favicon.ico"),
     apple: [{ url: withBasePath("/apple-touch-icon.png"), sizes: "180x180", type: "image/png" }],
   },
 };

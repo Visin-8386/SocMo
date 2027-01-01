@@ -1,13 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1C1917"/>
-  <g fill="none" stroke="#FAF7F2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M41 50 C53 48 58 36 51 26 C47 20 39 22 40 29 C41 34 46 34 47 30"/>
-    <path d="M22 50 C22 42 26 39 32 39 C38 39 42 42 42 50"/>
-    <path d="M24 24 L21 16 L28 20"/>
-    <path d="M40 24 L43 16 L36 20"/>
-    <circle cx="32" cy="29" r="10"/>
+  <rect width="64" height="64" rx="14" fill="#143C5E"/>
+  <g fill="#F58936">
+    <path d="M13 31 C10 19 13 12 20 11 C25 10 28 15 28 22 Z"/>
+    <path d="M51 31 C54 19 51 12 44 11 C39 10 36 15 36 22 Z"/>
   </g>
-  <path d="M22 20 C18 12 26 8 30 12 C32 6 41 7 41 13 C45 11 48 17 42 20 Z" fill="#C2410C"/>
-  <circle cx="28.5" cy="28.5" r="1.4" fill="#FAF7F2"/>
-  <circle cx="35.5" cy="28.5" r="1.4" fill="#FAF7F2"/>
+  <g fill="#F9B4A6">
+    <path d="M16.5 28 C15 20 16.5 15.5 20.5 15 C23 15 24.5 18 24.5 22 Z"/>
+    <path d="M47.5 28 C49 20 47.5 15.5 43.5 15 C41 15 39.5 18 39.5 22 Z"/>
+  </g>
+  <ellipse cx="32" cy="37" rx="20" ry="16.5" fill="#F58936"/>
+  <ellipse cx="32" cy="45.5" rx="11" ry="8" fill="#FDE8D2"/>
+  <path d="M20 26 C15 26 12 22 14 18 C13 12 19 8 24 11 C27 6 35 6 38 11 C44 8 50 13 48 19 C51 22 49 26 44 26 Z" fill="#FFFDF8"/>
+  <rect x="20" y="22" width="24" height="7" rx="3.5" fill="#EFE2D2"/>
+  <g fill="#FFF8EE" stroke="#1E3A5F" stroke-width="3">
+    <circle cx="23.5" cy="38.5" r="6.8"/>
+    <circle cx="40.5" cy="38.5" r="6.8"/>
+  </g>
+  <path d="M30.3 38 H33.7" stroke="#1E3A5F" stroke-width="3"/>
+  <g fill="#3A2415">
+    <circle cx="24.5" cy="39" r="2.6"/>
+    <circle cx="39.5" cy="39" r="2.6"/>
+  </g>
+  <g fill="#FFFDF8">
+    <circle cx="23.4" cy="38" r="0.9"/>
+    <circle cx="38.4" cy="38" r="0.9"/>
+  </g>
+  <ellipse cx="32" cy="44" rx="2.4" ry="1.8" fill="#7A3B1E"/>
+  <g fill="#E0524D">
+    <path d="M30.5 55.5 L24 51.8 V59.2 Z"/>
+    <path d="M33.5 55.5 L40 51.8 V59.2 Z"/>
+  </g>
+  <circle cx="32" cy="55.5" r="2.3" fill="#C63E3A"/>
 </svg>
