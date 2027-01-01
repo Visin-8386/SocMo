@@ -110,7 +110,7 @@ for (const file of [...comicSources, join(ROOT, "src", "components", "comics", "
 
 /* 4. Service worker */
 const sw = readFileSync(join(ROOT, "public", "sw.js"), "utf8");
-if (!/const CACHE = "viet-len-uoc-mo-v25"/.test(sw)) errors.push("sw.js: cache chưa lên v25");
+if (!/const CACHE = "viet-len-uoc-mo-v26"/.test(sw)) errors.push("sw.js: cache chưa lên v26");
 if (!/"truyen-tranh"/.test(sw)) errors.push("sw.js: thiếu precache \"truyen-tranh\"");
 if (/truyen-tranh\/hop-mau-bien-mat\.html/.test(sw)) errors.push("sw.js: còn precache trang HTML cũ");
 

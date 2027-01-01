@@ -8,7 +8,7 @@
  * Worker được phục vụ tại <base>/sw.js (vd /SocMo/sw.js) với scope là thư mục
  * chứa nó. Mọi đường dẫn trong file này tính tương đối theo scope để chạy được
  * cả ở gốc tên miền lẫn thư mục con (GitHub Pages). */
-const CACHE = "viet-len-uoc-mo-v25";
+const CACHE = "viet-len-uoc-mo-v26";
 
 const SCOPE = self.registration.scope;
 /** URL tuyệt đối cho một đường dẫn tương đối theo scope ("", "muc-01-hieu-minh", ...). */
@@ -48,11 +48,11 @@ const PRECACHE = [
     "avatar-soc.png",
     "avatar-soc-sm.png",
     "mascot/soc-3d-static.webp",
-    "apple-touch-icon.png",
-    "icon-192.png",
-    "icon-512.png",
-    "favicon.svg",
-    "favicon.ico",
+    "apple-touch-icon.png?v=2",
+    "icon-192.png?v=2",
+    "icon-512.png?v=2",
+    "favicon.svg?v=2",
+    "favicon.ico?v=2",
     "manifest.webmanifest",
     "islands/quan-an.webp",
     ...COMIC_ART,

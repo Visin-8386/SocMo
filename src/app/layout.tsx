@@ -82,12 +82,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: withBasePath("/icon-192.png"), sizes: "192x192", type: "image/png" },
-      { url: withBasePath("/icon-512.png"), sizes: "512x512", type: "image/png" },
-      { url: withBasePath("/favicon.svg"), type: "image/svg+xml" },
+      { url: `${withBasePath("/icon-192.png")}?v=2`, sizes: "192x192", type: "image/png" },
+      { url: `${withBasePath("/icon-512.png")}?v=2`, sizes: "512x512", type: "image/png" },
+      { url: `${withBasePath("/favicon.svg")}?v=2`, type: "image/svg+xml" },
     ],
-    shortcut: withBasePath("/favicon.ico"),
-    apple: [{ url: withBasePath("/apple-touch-icon.png"), sizes: "180x180", type: "image/png" }],
+    shortcut: `${withBasePath("/favicon.ico")}?v=2`,
+    apple: [{ url: `${withBasePath("/apple-touch-icon.png")}?v=2`, sizes: "180x180", type: "image/png" }],
   },
 };
 
