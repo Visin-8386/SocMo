@@ -398,6 +398,8 @@
   border: 2px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 14px 30px rgba(24, 79, 118, 0.2);
   backdrop-filter: blur(10px);
+  /* Thẻ thông tin trang trí: không được chặn cú kéo xoay đảo bên dưới. */
+  pointer-events: none;
 }
 
 .sky-benefits-title {

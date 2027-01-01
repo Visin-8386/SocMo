@@ -98,7 +98,7 @@ export function createIslandEngine() {
   let X=null; // {bag, root, anim, blocks, glows, lights, th, edge}
   function glow(x,y,z,size,color,day=.25){
     const m=new THREE.SpriteMaterial({map:glowTex,color,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
-    const s=new THREE.Sprite(m);s.position.copy(X.bag.world(x,y,z));s.scale.setScalar(size);s.userData.day=day;X.root.add(s);X.glows.push(s);
+    const s=new THREE.Sprite(m);s.position.copy(X.bag.world(x,y,z));s.scale.setScalar(size);s.userData.day=day;X.root.add(s);X.glows.push(s);return s;
   }
   function lamp(x,y,z,color=0xffb45a){X.lights.push([X.bag.world(x,y,z),color])}
   function block(x,z,r){X.blocks.push([x,z,r])}
@@ -763,7 +763,11 @@ export function createIslandEngine() {
     scatter(10,.4,(x,z)=>bush(x,z,rnd(.25,.42),[0x2f7a90,0x3f9aa8,0x5a58b0],[0x8dfff0,0xff9ae8,0xffe36b]));
     scatter(14,.2,(x,z)=>mushroom(x,z,rnd(.3,.6),pick([0x35d8ff,0xb44cff,0xff5ac8]),0xffffff,RNG()<.5));
     grass([0x4fb8a0,0x67d0b4,0x6a72c8],1500,[0xbffcff,0xff9ae8,0xffe36b,0xc9a8ff],120);
-    const moon=moving(()=>{X.bag.ball(0,0,0,1.5,0xfff6cf,{d:4,m:'glow'});[[.5,.3,.3],[-.4,-.5,.24],[-.3,.6,.18]].forEach(([x,y,r])=>X.bag.ball(x,y,1.33,r,0xe8dca8,{m:'glow',s:[1,1,.4]}))});moon.position.set(-11,9,-10);moon.lookAt(0,4,20);glow(-11,9,-10,8,0xfff0b0,.6);
+    /* Mặt trăng thuộc bầu trời (gắn theo camera), không xoay cùng đảo:
+       luôn nằm trọn trong khung canvas ở mọi góc xoay, không bị cắt cạnh. */
+    const moon=moving(()=>{X.bag.ball(0,0,0,1.5,0xfff6cf,{d:4,m:'glow'});[[.5,.3,.3],[-.4,-.5,.24],[-.3,.6,.18]].forEach(([x,y,r])=>X.bag.ball(x,y,1.33,r,0xe8dca8,{m:'glow',s:[1,1,.4]}))});
+    const moonGlow=glow(-11,9,-10,5,0xfff0b0,.45);
+    X.sky.push({obj:moon, sprite:moonGlow, ndc:[-.58,.55]});
     particles(150,[0xfff38a,0x8dfff0,0xff9ae8],{size:.045,rise:true});
     satellites(this,i=>{i%2?mushroom(0,0,1.2,pick([0x35d8ff,0xff5ac8]),0xffffff,true):crystal(0,.6,0,1.4,0x6dfff0)});
    }},
@@ -974,6 +978,25 @@ export function createIslandEngine() {
     controls.target.set(0, -0.9, 0);
     controls.update();
   };
+  /* Đặt các vật thể "bầu trời" (mặt trăng + quầng sáng) theo toạ độ màn hình của
+     camera để xoay đảo không bao giờ đẩy chúng ra ngoài viền canvas. */
+  const updateSky = () => {
+    if (!X?.sky?.length) return;
+    const depth = camera.position.distanceTo(controls.target) * 0.55;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * depth;
+    const halfW = halfH * camera.aspect;
+    const forward = new THREE.Vector3();
+    camera.getWorldDirection(forward);
+    const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+    const up = new THREE.Vector3().crossVectors(right, forward).normalize();
+    const center = camera.position.clone().addScaledVector(forward, depth);
+    for (const s of X.sky) {
+      const p = center.clone().addScaledVector(right, s.ndc[0] * halfW).addScaledVector(up, s.ndc[1] * halfH);
+      s.obj.position.copy(p);
+      s.obj.lookAt(camera.position);
+      if (s.sprite) s.sprite.position.copy(p);
+    }
+  };
   const resize = () => {
     const w = canvas.clientWidth || 600;
     const h = canvas.clientHeight || 450;
@@ -981,6 +1004,7 @@ export function createIslandEngine() {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     if (!interacted) frame();
+    updateSky();
   };
   controls.addEventListener("start", () => { interacted = true; });
 
@@ -997,7 +1021,7 @@ export function createIslandEngine() {
     const th = THEMES.find((t) => t.id === id) || THEMES[0];
     disposeIsland();
     RNG = mulberry(seed * 1009 + THEMES.indexOf(th) * 77);
-    X = { bag: new Bag(), root: new THREE.Group(), anim: [], blocks: [], glows: [], lights: [], waters: [] };
+    X = { bag: new Bag(), root: new THREE.Group(), anim: [], blocks: [], glows: [], lights: [], waters: [], sky: [] };
     X.edge = mkEdge(9);
     base(th, X.edge);
     th.build();
@@ -1039,6 +1063,7 @@ export function createIslandEngine() {
     const t = (performance.now() - startedAt) / 1000;
     if (X) for (const f of X.anim) f(t, 0);
     controls.update();
+    updateSky();
     renderer.render(scene, camera);
   };
 
@@ -1057,9 +1082,11 @@ export function createIslandEngine() {
     controls.autoRotate = false;
     controls.enableDamping = false;
     if (X) for (const f of X.anim) f(0, 0);
+    updateSky();
     renderer.render(scene, camera);
     onControlsChange = () => {
       if (X) for (const f of X.anim) f(0, 0);
+      updateSky();
       renderer.render(scene, camera);
     };
     controls.addEventListener("change", onControlsChange);

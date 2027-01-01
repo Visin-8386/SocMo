@@ -498,6 +498,16 @@ async function main() {
         heroGuards.islandDecorative,
       JSON.stringify(heroGuards),
     );
+    const canvasClear = await page.evaluate(() => {
+      const c = document.querySelector(".dream-poster-hero canvas.island-3d-canvas.is-ready");
+      if (!c) return false;
+      const r = c.getBoundingClientRect();
+      for (let i = 1; i <= 9; i++)
+        for (let j = 1; j <= 9; j++)
+          if (document.elementFromPoint(r.left + (r.width * i) / 10, r.top + (r.height * j) / 10) !== c) return false;
+      return true;
+    });
+    check("Hero Hồ sơ ước mơ: toàn bộ canvas đảo nhận được cú kéo xoay", canvasClear);
 
     // Sổ tay: mở, Escape, focus trả về
     const notebookBtn = page.locator('button[aria-label^="Sổ tay"]');
