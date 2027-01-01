@@ -61,8 +61,8 @@ Tiếp đó, học sinh **chọn ít nhất 3 trong 6 điểm mạnh** đúng v�
 Gồm 4 phần:
 
 1. **Một ngày trong bếp thật**: 5 mốc thời gian trong một ca làm việc điển hình — 06:30 nhận hàng và sơ chế, 11:00 cao điểm trưa, 14:00 nghỉ giữa ca và kiểm kho, 18:30 cao điểm tối, 22:00 dọn dẹp và chốt bếp. Học sinh bấm vào từng mốc để đọc mô tả chi tiết.
-2. **Bốn môi trường làm việc**: Nhà hàng 5 sao, Tiệm bánh, Bếp trường học, Quán ăn nhỏ. Mỗi thẻ giới thiệu ưu điểm và hạn chế; học sinh lật thẻ để xem và chọn tối đa 2 môi trường mình thích.
-3. **Cơ hội và thách thức**: hai cột ngắn gọn, nói thẳng cả mặt tốt lẫn mặt khó của nghề.
+2. **4 môi trường làm việc**: Nhà hàng 5 sao, Tiệm bánh, Bếp trường học, Quán ăn nhỏ. Mỗi thẻ giới thiệu ưu điểm và hạn chế; học sinh lật thẻ để xem và chọn tối đa 2 môi trường mình thích.
+3. **Cơ hội và thách thức**: 2 cột ngắn gọn, nói thẳng cả mặt tốt lẫn mặt khó của nghề.
 4. **Trạm Kiểm Duyệt Cửa Bếp** (trò chơi nhỏ): học sinh đóng vai bếp trưởng đứng quầy ra món, dùng "kính lúp" soi đĩa ăn, phiếu gọi món và nhiệt kế để tìm lỗi (thịt chưa chín, dị ứng tôm, món nguội…), rồi đóng dấu **Cho ra món** hoặc **Trả lại bếp**. Có 10 món Việt, chơi ca ngắn 5 đĩa hoặc ca dài 10 món, chế độ thong thả hoặc tính giờ. Qua trò chơi, các em học được tầm quan trọng của an toàn thực phẩm và sự cẩn thận.
 
 Ngoài ra còn có mục **"Phim ảnh vs Thực tế"** giải thích 6 hiểu lầm thường gặp về nghề bếp (ví dụ: "đầu bếp chỉ cần nấu ngon", "làm bếp không cần học văn hóa"…).
@@ -71,18 +71,18 @@ Ngoài ra còn có mục **"Phim ảnh vs Thực tế"** giải thích 6 hiểu 
 
 Gồm 3 phần:
 
-1. **Ba lối đi sau lớp 9** (dạng 3 thẻ dễ so sánh, có bộ lọc theo mong muốn):
+1. **3 lối đi sau lớp 9** (dạng 3 thẻ dễ so sánh, có bộ lọc theo mong muốn):
    - **Trung học nghề** (vừa học văn hóa, vừa học nghề, 3 năm; bên cạnh đó hệ trung cấp "9+" vẫn tuyển đến hết năm 2030 theo Luật Giáo dục nghề nghiệp mới).
    - **Học hết THPT rồi học Cao đẳng / Đại học**.
    - **Học sơ cấp nghề ngắn hạn hoặc vừa học vừa làm tại nơi làm việc** (khoảng 3–12 tháng, lưu ý độ tuổi theo quy định pháp luật).
 
    Học sinh chọn 1 lối đi phù hợp nhất với mình. Thông tin về luật có ghi rõ nguồn và được đánh dấu "cần giáo viên/phụ huynh kiểm tra lại trước khi dùng chính thức".
-2. **Năm bậc thang sự nghiệp**: từ Lớp 9 — Nền tảng → Phụ bếp/Học việc → Đầu bếp độc lập → Tổ trưởng/Bếp phó → Bếp trưởng, kèm mốc thời gian và mô tả công việc từng bậc.
+2. **5 bậc thang sự nghiệp**: từ Lớp 9 — Nền tảng → Phụ bếp/Học việc → Đầu bếp độc lập → Tổ trưởng/Bếp phó → Bếp trưởng, kèm mốc thời gian và mô tả công việc từng bậc.
 3. **Bí kíp nói chuyện với bố mẹ**: 3 mẩu giấy nhớ ngộ nghĩnh — chuẩn bị thông tin thật, chứng minh bằng hành động, đặt phương án dự phòng. Học sinh có thể đánh dấu đã đọc từng mẩu.
 
 ### Chặng 4 — Trang bị hành trang
 
-Các em tự chấm mức độ của mình với **12 kỹ năng**, chia thành 3 ngăn như ba ngăn của chiếc balo đầu bếp:
+Các em tự chấm mức độ của mình với **12 kỹ năng**, chia thành 3 ngăn như 3 ngăn của chiếc balo đầu bếp:
 
 - **Kiến thức nền tảng**: toán tỉ lệ và định lượng, khoa học thực phẩm cơ bản, tiếng Anh thuật ngữ bếp, an toàn vệ sinh thực phẩm.
 - **Kỹ năng chuyên môn**: cầm dao và sơ chế an toàn, kiểm soát lửa và nhiệt độ, nêm nếm và cân bằng vị, sắp xếp quầy bếp gọn gàng.
@@ -94,9 +94,10 @@ Mỗi kỹ năng chọn 1 trong 3 mức: **1 – Chưa biết**, **2 – Đang t
 
 - **Thử thách 7 ngày tập sự an toàn**: mỗi ngày một việc nhỏ, an toàn, có gợi ý thời gian (ví dụ: Ngày 1 quan sát một bữa cơm nhà; Ngày 2 rửa và sơ chế rau cùng người lớn; Ngày 3 trộn một món gỏi; Ngày 4 học toán định lượng qua công thức; Ngày 5 dọn quầy bếp theo kiểu "mise en place"; Ngày 6 nấu một món chín cùng người lớn; Ngày 7 tổng kết và trình bày với gia đình). Việc liên quan đến dao, lửa đều có **cảnh báo an toàn** và nhắc có người lớn đi kèm. Học sinh có đồng hồ đếm giờ, ô ghi chú và đóng dấu **"ĐẠT!"** cho mỗi ngày đã làm.
 - **Trang sổ tay kế hoạch cá nhân**: 4 ô để điền — Tên & Lớp (không bắt buộc), Mục tiêu 3 tháng, Bước nhỏ tuần này, Người lớn mình sẽ chia sẻ.
-- **Nút "Tạo Hồ sơ ước mơ của tôi"**: nếu chưa có tên, hiện hộp bắt **nhập Tên & Lớp** trước, rồi mới tạo tờ **Hồ sơ ước mơ** tóm tắt cả hành trình — hình mẫu tính cách và điểm mạnh, môi trường làm việc yêu thích, kết quả trò chơi, các kỹ năng cần rèn, lối đi đã chọn và kế hoạch hành động. Học sinh có thể:
+- **Nút "Tạo Hồ sơ ước mơ của tôi"**: mở **trang riêng** Hồ sơ ước mơ với chủ đạo **Đảo phù thủy** (trời đêm tím, đảo 3D). Nếu chưa có tên, hiện hộp bắt **nhập Tên & Lớp** trước, rồi mới hiện tờ **Hồ sơ ước mơ** tóm tắt cả hành trình — hình mẫu tính cách, môi trường làm việc yêu thích, lối đi đã chọn, mức sẵn sàng kỹ năng và mục tiêu 3 tháng. Học sinh có thể:
   - In ra khổ **A4** hoặc lưu thành PDF;
-  - Tạo ảnh dọc **9:16** để tải về điện thoại, chia sẻ với bố mẹ, thầy cô.
+  - Tạo ảnh dọc **9:16** hoặc ảnh ngang **16:9** để tải về điện thoại, chia sẻ với bố mẹ, thầy cô;
+  - Đổi tên hoặc **làm lại từ đầu** ngay trên trang.
 
 Nếu chặng nào chưa làm, hồ sơ vẫn tạo được và sẽ ghi rõ "Chưa khám phá — quay lại Mục …" để nhắc học sinh bổ sung.
 
@@ -104,7 +105,7 @@ Nếu chặng nào chưa làm, hồ sơ vẫn tạo được và sẽ ghi rõ "C
 
 ## 4. Chú sóc đồng hành
 
-Điểm đặc biệt của website là chú sóc nhỏ tên **Sóc Dẻ / Sóc Mơ**:
+Điểm đặc biệt của website là chú sóc nhỏ tên **Sóc Mơ**:
 
 - Một chú sóc 3D ngộ nghĩnh đi theo học sinh khắp trang: nhảy từ bên này sang bên phải màn hình để không che chữ, thò đầu từ sau các khung nội dung, nhìn theo con trỏ chuột, nhảy mừng khi học sinh bấm đúng, vẫy chào khi sang trang mới và ngủ gật nếu để yên lâu.
 - Trên điện thoại hoặc khi máy cài chế độ "giảm chuyển động", sóc đứng yên ở góc màn hình để tránh gây rối mắt.

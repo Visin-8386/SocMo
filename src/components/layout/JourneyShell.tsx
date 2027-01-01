@@ -10,7 +10,6 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
-import dynamic from "next/dynamic";
 import { AnimatePresence } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -36,15 +35,6 @@ import { SkyCloudLayer } from "@/components/journey/sky/SkyCloudLayer";
 import { ISLAND_THEME_BY_ROUTE } from "@/components/journey/sky/island-themes";
 import "@/components/journey/sky/sky.css";
 
-// Poster chỉ tải khi học sinh bấm tạo hồ sơ — tách khỏi luồng tải ban đầu.
-const DreamPosterModal = dynamic(
-  () =>
-    import("@/components/journey/DreamPosterModal").then(
-      (mod) => mod.DreamPosterModal,
-    ),
-  { ssr: false },
-);
-
 export interface JourneyContextValue {
   blueprint: CareerBlueprint;
   state: JourneyState;
@@ -64,6 +54,7 @@ export interface JourneyContextValue {
   onToggleNote: (noteId: string) => void;
   onSevenDayChange: (taskId: string, entry: { done: boolean; note: string }) => void;
   onPlanChange: (field: keyof PlanDraft, value: string) => void;
+  resetAll: () => void;
   openPoster: () => void;
 }
 
@@ -101,7 +92,6 @@ export function JourneyShell({ children }: PropsWithChildren) {
 
   const [soundOn, setSoundOn] = useState(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
-  const [posterOpen, setPosterOpen] = useState(false);
   const [namePromptOpen, setNamePromptOpen] = useState(false);
   const [bannerVisible, setBannerVisible] = useState(false);
   const [journeyEpoch, setJourneyEpoch] = useState(0);
@@ -333,19 +323,19 @@ export function JourneyShell({ children }: PropsWithChildren) {
     [applyStateUpdate],
   );
 
-  // Trước khi tạo chứng chỉ, bắt học sinh nhập tên thật để in lên hồ sơ.
+  // Trước khi mở trang chứng chỉ, bắt học sinh nhập tên thật để in lên hồ sơ.
   const openPoster = useCallback(() => {
-    if (hasStudentName(state.plan.nameClass)) setPosterOpen(true);
+    if (hasStudentName(state.plan.nameClass)) router.push("/ho-so-uoc-mo");
     else setNamePromptOpen(true);
-  }, [state.plan.nameClass]);
+  }, [state.plan.nameClass, router]);
 
   const handleNameSubmit = useCallback(
     (name: string) => {
       handlePlanChange("nameClass", name);
       setNamePromptOpen(false);
-      setPosterOpen(true);
+      router.push("/ho-so-uoc-mo");
     },
-    [handlePlanChange],
+    [handlePlanChange, router],
   );
 
   const contextValue = useMemo<JourneyContextValue>(
@@ -368,6 +358,7 @@ export function JourneyShell({ children }: PropsWithChildren) {
       onToggleNote: handleToggleNote,
       onSevenDayChange: handleSevenDayChange,
       onPlanChange: handlePlanChange,
+      resetAll: handleResetAll,
       openPoster,
     }),
     [
@@ -388,6 +379,7 @@ export function JourneyShell({ children }: PropsWithChildren) {
       handleToggleNote,
       handleSevenDayChange,
       handlePlanChange,
+      handleResetAll,
       openPoster,
     ],
   );
@@ -464,16 +456,6 @@ export function JourneyShell({ children }: PropsWithChildren) {
             />
           ) : null}
         </AnimatePresence>
-
-        {posterOpen ? (
-          <DreamPosterModal
-            open={posterOpen}
-            onClose={() => setPosterOpen(false)}
-            blueprint={blueprint}
-            state={state}
-            onResetAll={handleResetAll}
-          />
-        ) : null}
       </div>
     </JourneyContext.Provider>
   );

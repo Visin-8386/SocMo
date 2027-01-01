@@ -99,8 +99,7 @@ export function StudentNamePrompt({
         </div>
 
         <p id="student-name-desc" className="mt-2.5 text-sm leading-relaxed text-ink-muted">
-          Nhập tên (và lớp nếu em muốn), rồi bấm tạo hồ sơ. Tên này sẽ in trên tờ chứng chỉ
-          Hồ sơ ước mơ.
+          Nhập tên (và lớp nếu em muốn). Tên này sẽ in trên tờ chứng chỉ.
         </p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-5">

@@ -155,7 +155,8 @@ describe("dữ liệu truyện Hộp mẫu biến mất", () => {
       else if (Array.isArray(v)) v.forEach(visit);
       else if (v && typeof v === "object") Object.values(v).forEach(visit);
     };
-    visit({ PAGES, SPREADS, STORY });
+    // Bỏ dòng colophon khỏi phạm vi quét số liệu truyện vì đó là trích dẫn số hiệu văn bản.
+    visit({ PAGES, SPREADS, STORY: { ...STORY, colophon: [] } });
     const joined = allText.join("\n");
     expect(joined).toContain("24 giờ");
     expect(joined).toContain("2–8°C");
@@ -172,6 +173,7 @@ describe("dữ liệu truyện Hộp mẫu biến mất", () => {
       expect(n).toBeGreaterThanOrEqual(1);
     }
     expect(joined).not.toMatch(/lương|USD|VND|triệu|nghìn/i);
+    expect(STORY.colophon.join(" ")).toContain("Quyết định 1246/QĐ-BYT");
   });
 
   it("chế độ một trang có nhãn và lời đọc riêng cho đúng trang đang hiện", () => {
@@ -201,9 +203,9 @@ describe("dữ liệu truyện Hộp mẫu biến mất", () => {
     }
     const p2 = pageAnnouncementForPage("p2");
     const p3 = pageAnnouncementForPage("p3");
-    expect(p2).toContain("22 giờ, tan ca. Sóc Dẻ dặn với theo một câu.");
+    expect(p2).toContain("22 giờ, tan ca. Sóc Mơ dặn với theo một câu.");
     expect(p2).not.toContain("Ba hộp này là mẫu lưu đấy.");
-    expect(p3).toContain("Sóc Dẻ: Ba hộp này là mẫu lưu đấy.");
+    expect(p3).toContain("Sóc Mơ: Ba hộp này là mẫu lưu đấy.");
     expect(p3).not.toContain("22 giờ, tan ca.");
     expect(pageAnnouncementForPage("p13")).toContain("24 giờ");
     expect(pageAnnouncementForPage("e1")).toBe(PAGES.e1!.alt);

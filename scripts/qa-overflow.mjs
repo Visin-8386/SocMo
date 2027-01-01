@@ -360,6 +360,7 @@ async function main() {
       await page.waitForTimeout(500);
       await page.locator("#certificate-student-name").fill("An · 9A2");
       await page.getByRole("button", { name: /Lưu tên & tạo chứng chỉ/ }).click();
+      await page.waitForURL(/\/ho-so-uoc-mo\/?$/, { timeout: 15000 });
       await page.waitForTimeout(700);
       const printRootCount = await page.evaluate(() => document.querySelectorAll("#print-root").length);
       await page.getByRole("tab", { name: /9:16/ }).click();

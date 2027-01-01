@@ -27,7 +27,7 @@ export const chefBlueprint: CareerBlueprint = {
       label: "Hiểu mình",
       anchor: "muc-01",
       route: "/muc-01-hieu-minh",
-      description: "Làm trắc nghiệm khám phá tố chất, xem Radar 5 tố chất và chọn điểm mạnh sẵn có.",
+      description: "Làm trắc nghiệm 8 câu để khám phá tố chất, xem Radar 5 tố chất và chọn 3 điểm mạnh sẵn có.",
     },
     {
       id: "chapter-2",
@@ -35,7 +35,7 @@ export const chefBlueprint: CareerBlueprint = {
       label: "Khám phá",
       anchor: "muc-02",
       route: "/muc-02-kham-pha",
-      description: "Xem một ca bếp thật qua timeline một ngày, truyện tranh “Hộp mẫu biến mất”, bốn môi trường làm việc, phim ảnh với thực tế, rồi chơi Trạm Kiểm Duyệt Cửa Bếp để hoàn thành chặng.",
+      description: "Xem một ca bếp thật, đọc truyện tranh “Hộp mẫu biến mất”, so sánh 4 môi trường làm việc và chơi Trạm Kiểm Duyệt Cửa Bếp.",
     },
     {
       id: "chapter-4",
@@ -43,7 +43,7 @@ export const chefBlueprint: CareerBlueprint = {
       label: "Bản đồ tương lai",
       anchor: "muc-03",
       route: "/muc-03-ban-do-tuong-lai",
-      description: "Chọn một trong ba lộ trình sau THCS, năm bậc thang sự nghiệp và cách nói chuyện với bố mẹ.",
+      description: "Chọn 1 trong 3 lộ trình sau THCS, xem 5 bậc thang sự nghiệp và chuẩn bị cách nói chuyện với bố mẹ.",
     },
     {
       id: "chapter-3",
@@ -51,7 +51,7 @@ export const chefBlueprint: CareerBlueprint = {
       label: "Hành trang",
       anchor: "muc-04",
       route: "/muc-04-hanh-trang",
-      description: "Đánh giá mười hai kỹ năng nền của nghề trong balo ba ngăn, chọn hai kỹ năng rèn trước.",
+      description: "Tự đánh giá 12 kỹ năng nền của nghề trong balo 3 ngăn và chọn 2 kỹ năng rèn trước.",
     },
     {
       id: "chapter-5",
@@ -59,7 +59,7 @@ export const chefBlueprint: CareerBlueprint = {
       label: "Hành động",
       anchor: "muc-05",
       route: "/muc-05-hanh-dong",
-      description: "Thử thách bảy ngày tập sự an toàn, viết kế hoạch cá nhân và tạo Hồ sơ ước mơ.",
+      description: "Thử thách 7 ngày tập sự an toàn, viết kế hoạch cá nhân và tạo Hồ sơ ước mơ.",
     },
   ],
 
@@ -330,7 +330,7 @@ export const chefBlueprint: CareerBlueprint = {
     },
     {
       id: "q8",
-      question: "Mười năm nữa, hình ảnh nghề nghiệp nào khiến bạn tự hào nhất?",
+      question: "10 năm nữa, hình ảnh nghề nghiệp nào khiến bạn tự hào nhất?",
       options: [
         {
           id: "q8-a",
@@ -548,21 +548,28 @@ export const chefBlueprint: CareerBlueprint = {
       id: "route-vocational-secondary",
       title: "Trung học nghề: vừa học văn hóa, vừa học nghề",
       filter: "early-work",
-      duration: "3 năm, cùng cấp học với THPT",
+      duration: "3 năm · vừa học văn hóa, vừa học nghề",
       costLabel: "Cần trao đổi cụ thể với trường tại địa phương",
       description:
-        "Bậc học mới theo Luật Giáo dục nghề nghiệp số 124/2025/QH15 (hiệu lực từ 01/01/2026): cùng cấp học với THPT, học 3 năm, vừa học văn hóa vừa học nghề. Bên cạnh đó, trung cấp (thường gọi là “hệ 9+”) còn được tuyển học sinh tốt nghiệp THCS đến hết 31/12/2030, trừ lĩnh vực sức khỏe. Hãy kiểm tra xem trường nghề tại địa phương của bạn đã tuyển sinh trung học nghề ngành bếp chưa.",
+        "Trung học nghề là bậc học mới theo Luật Giáo dục nghề nghiệp số 124/2025/QH15 (hiệu lực từ 01/01/2026). Chương trình kéo dài 3 năm: vừa học kiến thức cốt lõi THPT vừa học nghề. Bên cạnh đó, trung cấp (thường gọi là “hệ 9+”) vẫn tuyển học sinh tốt nghiệp THCS đến hết 31/12/2030, trừ lĩnh vực sức khỏe. Hãy kiểm tra xem trường nghề tại địa phương đã tuyển sinh trung học nghề ngành bếp chưa.",
       pros: ["Vào nghề sớm nhưng vẫn học văn hóa song song", "Tích lũy kinh nghiệm thực hành trong thời gian học", "Sau khi tốt nghiệp vẫn có thể liên thông lên cao đẳng, đại học"],
-      watchOut: "Khả năng tuyển sinh của từng trường tại địa phương khác nhau. Cần xác nhận trực tiếp với trường và so sánh chương trình thực hành bếp thật của trường.",
+      watchOut: "Khả năng tuyển sinh của từng trường khác nhau. Hãy xác nhận trực tiếp với trường và so sánh chương trình thực hành bếp thật.",
       sources: [
         {
-          statement: "Trung học nghề là bậc học cùng cấp THPT, đào tạo 3 năm theo Luật Giáo dục nghề nghiệp 124/2025/QH15 hiệu lực 01/01/2026.",
+          statement:
+            "Luật Giáo dục nghề nghiệp 124/2025/QH15 (hiệu lực 01/01/2026) quy định bậc trung học nghề; Điều 45 cho phép tuyển sinh trung cấp đối với người đã hoàn thành THCS đến hết 31/12/2030, trừ các ngành thuộc lĩnh vực sức khỏe.",
           sourceName: "Luật Giáo dục nghề nghiệp số 124/2025/QH15",
+          sourceUrl:
+            "https://congbao.chinhphu.vn/van-ban/luat-so-124-2025-qh15-468685.htm",
+          verifiedAt: "2026-12-31",
           needsReview: true,
         },
         {
-          statement: "Trung cấp còn được tuyển học sinh tốt nghiệp THCS đến hết 31/12/2030, trừ lĩnh vực sức khỏe.",
-          sourceName: "Luật Giáo dục nghề nghiệp số 124/2025/QH15",
+          statement:
+            "Thông tư 79/2026/TT-BGDĐT: chương trình giáo dục trung học nghề đối với người có bằng tốt nghiệp THCS là 3 năm học; khối lượng học tập tối thiểu 90 tín chỉ (bậc 3) hoặc 100 tín chỉ (bậc 4).",
+          sourceName: "Thông tư 79/2026/TT-BGDĐT — Quy chế đào tạo giáo dục nghề nghiệp",
+          sourceUrl: "https://vanban.chinhphu.vn/?pageid=27160&docid=219646",
+          verifiedAt: "2026-12-31",
           needsReview: true,
         },
       ],
@@ -585,13 +592,26 @@ export const chefBlueprint: CareerBlueprint = {
       duration: "3 – 12 tháng khóa sơ cấp, tùy cơ sở",
       costLabel: "Cân bằng: một số nơi vừa học vừa làm",
       description:
-        "Học các khóa sơ cấp ngắn hạn về bếp Việt, bếp Âu, bánh hoặc pha chế, kết hợp học nghề và tập nghề tại quán ăn, nhà hàng. Theo Bộ luật Lao động 2019, người học nghề, tập nghề để làm việc cho người sử dụng lao động phải từ đủ 14 tuổi; người dưới 18 tuổi bị giới hạn công việc được làm và giờ làm việc, đồng thời được khuyến khích tiếp tục học văn hóa.",
+        "Học các khóa sơ cấp ngắn hạn về bếp Việt, bếp Âu, bánh hoặc pha chế, kết hợp học nghề và tập nghề tại quán ăn, nhà hàng. Theo khoản 4 Điều 61 Bộ luật Lao động 2019, người học nghề hoặc tập nghề để làm việc cho người sử dụng lao động phải từ đủ 14 tuổi và đủ sức khỏe phù hợp. Người chưa đủ 18 tuổi còn là lao động chưa thành niên nên bị giới hạn công việc và giờ làm theo Chương XI của luật.",
       pros: ["Thời gian ngắn, thử được nghề thật trước khi quyết định đường dài", "Vừa học vừa làm, giảm áp lực tài chính cho gia đình", "Dễ chuyển sang lộ trình khác khi đã có nền"],
-      watchOut: "Chứng chỉ sơ cấp giúp bắt đầu làm sớm, nhưng vẫn nên tiếp tục học văn hóa.",
+      watchOut: "Chứng chỉ sơ cấp giúp bắt đầu làm sớm, nhưng em vẫn nên tiếp tục học văn hóa và hỏi rõ điều kiện lao động với người lớn.",
       sources: [
         {
-          statement: "Người học nghề, tập nghề để làm việc cho người sử dụng lao động phải từ đủ 14 tuổi (Điều 61 Bộ luật Lao động 2019); người dưới 18 tuổi bị giới hạn công việc và giờ làm việc.",
-          sourceName: "Bộ luật Lao động 2019, Điều 61",
+          statement:
+            "Khoản 4 Điều 61 Bộ luật Lao động 2019: người học nghề, người tập nghề phải đủ 14 tuổi trở lên và có đủ sức khỏe phù hợp với yêu cầu học nghề, tập nghề.",
+          sourceName: "Bộ luật Lao động 2019 — khoản 4 Điều 61",
+          sourceUrl:
+            "https://luatvietnam.vn/lao-dong/bo-luat-lao-dong-2019-so-45-2019-qh14-179015-d1.html",
+          verifiedAt: "2026-12-31",
+          needsReview: true,
+        },
+        {
+          statement:
+            "Chương XI Bộ luật Lao động 2019 (Điều 143–147): lao động chưa thành niên là người chưa đủ 18 tuổi; người từ đủ 15 tuổi đến chưa đủ 18 tuổi không được làm công việc hoặc làm việc tại nơi làm việc quy định tại Điều 147.",
+          sourceName: "Bộ luật Lao động 2019 — Chương XI (lao động chưa thành niên)",
+          sourceUrl:
+            "https://luatvietnam.vn/lao-dong/bo-luat-lao-dong-2019-so-45-2019-qh14-179015-d1.html",
+          verifiedAt: "2026-12-31",
           needsReview: true,
         },
       ],
@@ -646,7 +666,7 @@ export const chefBlueprint: CareerBlueprint = {
       id: "note-1",
       title: "Chuẩn bị thông tin thật",
       tone: "honey",
-      body: "Trước khi nói chuyện, hãy tìm hiểu ba việc thật: một ngày làm của đầu bếp, lộ trình học sau THCS và lương khởi điểm. Nói có số liệu thì bố mẹ dễ tin hơn.",
+      body: "Trước khi nói chuyện, hãy tìm hiểu 3 việc thật: một ngày làm của đầu bếp, lộ trình học sau THCS và lương khởi điểm. Nói có số liệu thì bố mẹ dễ tin hơn.",
     },
     {
       id: "note-2",
@@ -658,7 +678,7 @@ export const chefBlueprint: CareerBlueprint = {
       id: "note-3",
       title: "Đặt phương án dự phòng",
       tone: "accent",
-      body: "Trình bày cả hai phương án: nếu được học nghề ngay thì sao, nếu học THPT rồi mới vào nghề thì sao. Khi bố mẹ thấy bạn đã nghĩ kỹ cho cả hai, cuộc trò chuyện sẽ nhẹ nhàng hơn nhiều.",
+      body: "Trình bày cả 2 phương án: nếu được học nghề ngay thì sao, nếu học THPT rồi mới vào nghề thì sao. Khi bố mẹ thấy bạn đã nghĩ kỹ cho cả hai, cuộc trò chuyện sẽ nhẹ nhàng hơn nhiều.",
     },
   ],
 

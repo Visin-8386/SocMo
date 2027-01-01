@@ -13,6 +13,7 @@ export const ISLAND_THEME_BY_ROUTE: Record<string, IslandTheme> = {
   "/muc-03-ban-do-tuong-lai": "sa-mac",
   "/muc-04-hanh-trang": "khung-long",
   "/muc-05-hanh-dong": "keo-ngot",
+  "/ho-so-uoc-mo": "phep-thuat",
 };
 
 /** Class màu chủ đạo áp lên Header/Footer/Shell theo tuyến hiện tại. */

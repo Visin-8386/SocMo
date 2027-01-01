@@ -1,25 +1,52 @@
 import type { Dish, FactSource } from "@/types/career";
 
 /**
- * Dữ liệu 5 món Việt cho Trạm Kiểm Duyệt Cửa Bếp.
+ * Dữ liệu 5 món Việt tiêu biểu cho Trạm Kiểm Duyệt Cửa Bếp (bản tóm tắt biên tập;
+ * game đầy đủ 10 món nằm trong public/thepass/index.html).
  * Kết quả đúng theo thiết kế sư phạm: 3 đĩa có lỗi (Phở, Bánh Mì, Gỏi Cuốn),
  * 2 đĩa đạt (Cơm Tấm, Bún Chả) — học sinh không thể chỉ bấm "trả lại" cho mọi đĩa.
  *
- * Nhiệt độ tham chiếu từ WHO "Five Keys to Safer Food" và hướng dẫn an toàn
- * thực phẩm phổ biến: nấu chín thực phẩm tới khi phần trong đạt khoảng 70°C,
- * món nóng giữ trên 60°C, đồ lạnh bảo quản dưới 5°C. Các mốc này gắn
- * needsReview để giáo viên duyệt trước khi dùng chính thức.
+ * Nhiệt độ tham chiếu:
+ * - WHO "Five keys to safer food": nấu chín kỹ tới khi phần trong đạt khoảng 70°C,
+ *   giữ món nóng trên 60°C, giữ đồ lạnh dưới 5°C.
+ * - USDA FSIS: thịt nguyên miếng (heo/bò/cừu) tối thiểu 63°C và nghỉ 3 phút;
+ *   thịt xay hoặc nhồi tối thiểu 71°C; gia cầm tối thiểu 74°C.
+ * - Lưu mẫu thức ăn theo Quyết định 1246/QĐ-BYT: 2–8°C, ít nhất 24 giờ
+ *   (áp dụng cho bếp ăn tập thể từ 30 suất).
+ * Các mốc này gắn needsReview để giáo viên duyệt trước khi dùng chính thức.
  */
 
 const WHO_FIVE_KEYS: FactSource = {
   statement:
-    "Năm chìa khóa an toàn thực phẩm của WHO: nấu chín kỹ (phần trong thực phẩm đạt khoảng 70°C), giữ món nóng trên 60°C, bảo quản đồ lạnh dưới 5°C, tách thực phẩm sống và chín, giữ vệ sinh tay và dụng cụ.",
-  sourceName: "WHO — Food safety questions and answers (Five Keys to Safer Food)",
+    "Năm chìa khóa an toàn thực phẩm của WHO: (1) giữ sạch tay, dụng cụ và bề mặt chế biến; (2) tách riêng thực phẩm sống và thực phẩm chín; (3) nấu chín kỹ: phần trong thực phẩm đạt khoảng 70°C; (4) giữ nhiệt độ an toàn: món nóng trên 60°C, đồ lạnh dưới 5°C; (5) dùng nước sạch và nguyên liệu tươi an toàn.",
+  sourceName: "WHO — Five keys to safer food",
   sourceUrl:
-    "https://www.who.int/news-room/questions-and-answers/item/food-safety",
-  verifiedAt: "2026-12-26",
+    "https://www.who.int/activities/promoting-safe-food-handling/five-key-to-safer-food",
+  verifiedAt: "2026-12-31",
   needsReview: true,
 };
+
+const USDA_SAFE_TEMPS: FactSource = {
+  statement:
+    "Nhiệt độ chín an toàn tối thiểu theo USDA FSIS: thịt heo/bò/cừu nguyên miếng 63°C (145°F) và nghỉ 3 phút; thịt xay hoặc nhồi 71°C (160°F); gia cầm 74°C (165°F).",
+  sourceName: "USDA FSIS — Safe Temperature Chart",
+  sourceUrl:
+    "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart",
+  verifiedAt: "2026-12-31",
+  needsReview: true,
+};
+
+const SAMPLE_STORAGE_1246: FactSource = {
+  statement:
+    "Lưu mẫu thức ăn theo Quyết định 1246/QĐ-BYT (2017): bảo quản ở 2–8°C trong ít nhất 24 giờ; áp dụng cho bếp ăn tập thể từ 30 suất.",
+  sourceName: "Quyết định 1246/QĐ-BYT — Bộ Y tế (2017)",
+  sourceUrl: "https://luatvietnam.vn/y-te/quyet-dinh-1246-qd-byt-bo-y-te-113551-d1.html",
+  verifiedAt: "2026-12-31",
+  needsReview: true,
+};
+
+const FOOD_SAFETY_BASICS: FactSource[] = [WHO_FIVE_KEYS, SAMPLE_STORAGE_1246];
+const FOOD_SAFETY_WITH_MEAT: FactSource[] = [...FOOD_SAFETY_BASICS, USDA_SAFE_TEMPS];
 
 export const chefDishes: Dish[] = [
   {
@@ -38,8 +65,8 @@ export const chefDishes: Dish[] = [
     ],
     servedTempC: 58,
     tempMeasures: "nước dùng trong bát",
-    idealRange: [75, 92],
-    tempUnitNote: "Nước dùng phở ngon khi bốc khói mạnh, khoảng 75–92°C. Dưới 60°C món đã nguội và mùi thơm bay mất.",
+    idealRange: [60, 92],
+    tempUnitNote: "Nước dùng phở ngon nhất khi bốc khói khoảng 75–92°C; an toàn khi giữ nóng trên 60°C. Dưới 60°C món đã nguội và mùi thơm bay mất.",
     faults: [
       {
         id: "pho-temp-cold",
@@ -56,7 +83,7 @@ export const chefDishes: Dish[] = [
     ],
     coachComment:
       "Nước dùng 58°C là đã nguội, phở sẽ không bốc khói và khách có thể trả lại. Bếp phải đun nóng lại nước dùng tới khi bốc khói rồi mới chan, và chỉ chan khi tô đã sẵn sàng.",
-    sources: [WHO_FIVE_KEYS],
+    sources: FOOD_SAFETY_BASICS,
   },
   {
     id: "com-tam-suon-bi-cha",
@@ -74,8 +101,8 @@ export const chefDishes: Dish[] = [
     ],
     servedTempC: 76,
     tempMeasures: "sườn và cơm trên đĩa",
-    idealRange: [70, 85],
-    tempUnitNote: "Sườn nướng chín tới và cơm còn nóng khoảng 70–85°C là đạt.",
+    idealRange: [60, 85],
+    tempUnitNote: "Sườn nướng chín tới (thịt nguyên miếng tối thiểu 63°C, nghỉ 3 phút) và cơm còn nóng trên 60°C là đạt; ngon nhất khoảng 70–85°C.",
     faults: [],
     touchZones: [
       { id: "ct-z-rib", label: "Sườn nướng", x: 42, y: 52 },
@@ -85,7 +112,7 @@ export const chefDishes: Dish[] = [
     ],
     coachComment:
       "Đĩa này đạt: sườn chín tới, cơm nóng, chả trứng vàng đều. Không có lỗi thì cho ra món luôn, không cần tìm lỗi cho được.",
-    sources: [WHO_FIVE_KEYS],
+    sources: FOOD_SAFETY_WITH_MEAT,
   },
   {
     id: "banh-mi-thit-nuong",
@@ -103,8 +130,8 @@ export const chefDishes: Dish[] = [
     ],
     servedTempC: 63,
     tempMeasures: "nhân thịt nướng",
-    idealRange: [55, 75],
-    tempUnitNote: "Nhân thịt nướng ngon khi nóng khoảng 55–75°C sau khi nướng chín.",
+    idealRange: [63, 75],
+    tempUnitNote: "Thịt nướng nguyên miếng chín an toàn từ 63°C và nghỉ 3 phút; nếu là thịt xay hoặc nhồi thì tối thiểu 71°C (USDA). Ăn nóng khoảng 63–75°C.",
     faults: [
       {
         id: "bm-undercooked-meat",
@@ -123,7 +150,7 @@ export const chefDishes: Dish[] = [
     ],
     coachComment:
       "Thịt còn hồng ở giữa là chưa chín, vi khuẩn có thể vẫn còn. Phải nướng lại tới khi chín đều, cắt một miếng kiểm tra rồi mới kẹp bánh; không nhìn vỏ ngoài để đoán.",
-    sources: [WHO_FIVE_KEYS],
+    sources: FOOD_SAFETY_WITH_MEAT,
   },
   {
     id: "bun-cha-ha-noi",
@@ -141,8 +168,8 @@ export const chefDishes: Dish[] = [
     ],
     servedTempC: 82,
     tempMeasures: "nước dùng pha sẵn",
-    idealRange: [75, 92],
-    tempUnitNote: "Nước dùng bún chả phải nóng già khoảng 75–92°C mới giữ được mùi thơm của than nướng.",
+    idealRange: [60, 92],
+    tempUnitNote: "Nước dùng bún chả giữ nóng trên 60°C là an toàn; ngon nhất khoảng 75–92°C để giữ mùi thơm của than nướng. Chả nướng nguyên miếng tối thiểu 63°C, nghỉ 3 phút.",
     faults: [],
     touchZones: [
       { id: "bc-z-meatball", label: "Chả viên nướng", x: 32, y: 50 },
@@ -152,7 +179,7 @@ export const chefDishes: Dish[] = [
     ],
     coachComment:
       "Suất này đạt: chả thơm than, nước dùng nóng già, rau sống để riêng. Giữ đúng mức này cho những suất sau.",
-    sources: [WHO_FIVE_KEYS],
+    sources: FOOD_SAFETY_WITH_MEAT,
   },
   {
     id: "goi-cuon-tom-thit",
@@ -168,10 +195,10 @@ export const chefDishes: Dish[] = [
       { id: "gc-t3", text: "Khách dị ứng tôm: chuyển sang cuốn thịt không tôm", isFault: true, faultId: "gc-allergy-shrimp" },
       { id: "gc-t4", text: "Nước chấm để riêng, ít cay", isFault: false },
     ],
-    servedTempC: 16,
+    servedTempC: 4,
     tempMeasures: "thân cuốn gỏi",
-    idealRange: [8, 24],
-    tempUnitNote: "Gỏi cuốn ăn nguội mát khoảng 8–24°C là đúng chuẩn; món này giữ mát là đạt, không cần làm nóng.",
+    idealRange: [0, 5],
+    tempUnitNote: "Gỏi cuốn là món nguội: giữ lạnh dưới 5°C (WHO) cho tới khi dùng; không để món đã chín ở nhiệt độ phòng quá 2 giờ.",
     faults: [
       {
         id: "gc-allergy-shrimp",
@@ -188,6 +215,6 @@ export const chefDishes: Dish[] = [
     ],
     coachComment:
       "Khách dị ứng tôm mà trong cuốn vẫn có tôm là lỗi nghiêm trọng, có thể gây nguy hiểm. Phải làm cuốn mới hoàn toàn không có tôm, dùng dụng cụ sạch riêng; không được gỡ con tôm ra rồi bưng lại.",
-    sources: [WHO_FIVE_KEYS],
+    sources: FOOD_SAFETY_BASICS,
   },
 ];

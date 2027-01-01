@@ -3,7 +3,6 @@ import {
   computeArchetype,
   countCompletedChapters,
   countRatedSkills,
-  getPrioritySkills,
   skillReadinessPercent,
 } from "@/lib/scoring";
 import { DEFAULT_PLAN_NAME } from "@/types/career";
@@ -33,59 +32,38 @@ export function buildPosterLines(
   const chapter = (index: number) => blueprint.chapters[index];
   const labels = blueprint.chapters.map((c) => c.label);
 
-  // Mục 01
+  // Mục 01: chứng chỉ chỉ ghi danh hiệu hình mẫu, ngắn như một tấm bằng.
   const archetype = computeArchetype(blueprint, state.quizAnswers);
-  const strengthNames = blueprint.strengths
-    .filter((s) => state.strengths.includes(s.id))
-    .map((s) => s.label);
-  const line1Parts: string[] = [];
-  if (archetype) line1Parts.push(archetype.title);
-  if (strengthNames.length > 0) line1Parts.push(`Điểm mạnh: ${strengthNames.join(", ")}`);
-  const line1 = line1Parts.length > 0 ? line1Parts.join(" · ") : fallback(chapter(0)?.no ?? "01");
+  const line1 = archetype ? archetype.title : fallback(chapter(0)?.no ?? "01");
 
-  // Mục 02
+  // Mục 02: môi trường hợp nhất; chưa chọn thì ghi số lượt kiểm duyệt.
   const envNames = blueprint.environments
     .filter((e) => state.favoriteEnvironments.includes(e.id))
     .map((e) => e.title);
   const kitchenEntries = Object.values(state.kitchen);
-  const avgStars =
-    kitchenEntries.length > 0
-      ? (kitchenEntries.reduce((sum, r) => sum + r.stars, 0) / kitchenEntries.length).toFixed(1)
-      : null;
-  const line2Parts: string[] = [];
-  if (envNames.length > 0) line2Parts.push(`Môi trường yêu thích: ${envNames.join(", ")}`);
-  if (avgStars) {
-    line2Parts.push(
-      `${blueprint.ui.inspectionTitle}: đã kiểm duyệt ${kitchenEntries.length} lượt · trung bình ${avgStars}★`,
-    );
-  }
-  const line2 = line2Parts.length > 0 ? line2Parts.join(" · ") : fallback(chapter(1)?.no ?? "02");
+  const line2 =
+    envNames.length > 0
+      ? envNames.join(", ")
+      : kitchenEntries.length > 0
+        ? `Kiểm duyệt ${kitchenEntries.length} lượt`
+        : fallback(chapter(1)?.no ?? "02");
 
   // Mục 03 (bản đồ tương lai — đứng trước hành trang)
   const route = blueprint.routes.find((r) => r.id === state.routeId);
   const ladder = blueprint.ladder.find((l) => l.id === state.ladderId);
   const line3Parts: string[] = [];
   if (route) line3Parts.push(route.title);
-  if (ladder) line3Parts.push(`Bậc thang hướng tới: ${ladder.title}`);
+  if (ladder) line3Parts.push(ladder.title);
   const line3 = line3Parts.length > 0 ? line3Parts.join(" · ") : fallback(chapter(2)?.no ?? "03");
 
-  // Mục 04 (hành trang): chưa chấm kỹ năng nào thì không giả định "ưu tiên rèn" từ dữ liệu gợi ý.
+  // Mục 04 (hành trang): chưa chấm kỹ năng nào thì không giả định mức sẵn sàng.
   const ratedSkills = countRatedSkills(blueprint, state.skills);
   const percent = skillReadinessPercent(blueprint, state.skills);
-  const priorities = ratedSkills > 0 ? getPrioritySkills(blueprint, state.skills) : [];
-  const line4 =
-    priorities.length > 0
-      ? `Sẵn sàng ${percent}% · Ưu tiên rèn trước: ${priorities.map((p) => p.label).join(", ")}`
-      : fallback(chapter(3)?.no ?? "04");
+  const line4 = ratedSkills > 0 ? `Sẵn sàng ${percent}%` : fallback(chapter(3)?.no ?? "04");
 
-  // Mục 05
-  const sevenDone = blueprint.sevenDays.filter((t) => state.sevenDays[t.id]?.done).length;
-  const line5Parts: string[] = [];
-  if (clean(state.plan.goal3Months)) line5Parts.push(`Mục tiêu 3 tháng: ${clean(state.plan.goal3Months)}`);
-  if (clean(state.plan.smallStep)) line5Parts.push(`Bước nhỏ tuần này: ${clean(state.plan.smallStep)}`);
-  if (clean(state.plan.shareWith)) line5Parts.push(`Sẽ chia sẻ với: ${clean(state.plan.shareWith)}`);
-  if (sevenDone > 0) line5Parts.push(`Thử thách 7 ngày: ${sevenDone}/${blueprint.sevenDays.length} ngày`);
-  const line5 = line5Parts.length > 0 ? line5Parts.join(" · ") : fallback(chapter(4)?.no ?? "05");
+  // Mục 05: chứng chỉ chỉ giữ mục tiêu 3 tháng — bước nhỏ/chia sẻ thuộc Sổ tay.
+  const goal = clean(state.plan.goal3Months);
+  const line5 = goal.length > 0 ? goal : fallback(chapter(4)?.no ?? "05");
 
   // Thứ tự dòng bám đúng thứ tự chặng trong blueprint (03 bản đồ, 04 hành trang).
   const values = [line1, line2, line3, line4, line5];

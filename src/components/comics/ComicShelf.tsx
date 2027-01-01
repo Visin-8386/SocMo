@@ -26,7 +26,7 @@ const STORIES: Story[] = [
     meta: "16 trang · 2–3 phút",
     engine: "Sách 3D",
     cover: withBasePath("/comic/art/panel-1-900.webp"),
-    coverAlt: "Sóc Dẻ trong bếp đêm cùng ba hộp mẫu canh, rau, thịt kho",
+    coverAlt: "Sóc Mơ trong bếp đêm cùng ba hộp mẫu canh, rau, thịt kho",
   },
   {
     id: "thot",
@@ -61,7 +61,7 @@ export function ComicShelf() {
           2.2 / Truyện tranh lật trang
         </p>
         <h2 className="mt-3 font-display text-[clamp(1.75rem,4.2vw,2.7rem)] font-medium leading-[1.12] text-ink">
-          Hai câu chuyện <span className="italic text-accent">trong bếp</span>
+          2 câu chuyện <span className="italic text-accent">trong bếp</span>
         </h2>
         <p className="mt-3 text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
           Chọn một cuốn rồi lật từng trang giấy: một đêm lưu mẫu bỗng thiếu hộp, và một chiếc

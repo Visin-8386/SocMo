@@ -11,7 +11,7 @@ const GOLD_DARK = "#8C4A12";
 
 /**
  * Con dấu chứng chỉ: rosette vàng với hai dải ruy băng chéo, tâm là avatar
- * Sóc Dẻ thật của web. Chỉ dùng phần tử DOM + ảnh cùng origin để bản in A4
+ * Sóc Mơ thật của web. Chỉ dùng phần tử DOM + ảnh cùng origin để bản in A4
  * và ảnh PNG 9:16 chụp lại đều nguyên vẹn.
  */
 export function PosterSeal({ className = "" }: PosterSealProps) {

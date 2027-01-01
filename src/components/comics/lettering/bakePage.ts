@@ -986,7 +986,7 @@ function bakeRulesPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontFami
   ctx.font = fontStr(400, 0.112 * W, fonts.display);
   ctx.fillText("Ba điều", 0.09 * W, 0.255 * W);
   ctx.fillStyle = C.accent;
-  ctx.fillText("Sóc Dẻ dặn", 0.09 * W, 0.365 * W);
+  ctx.fillText("Sóc Mơ dặn", 0.09 * W, 0.365 * W);
 
   ctx.fillStyle = C.inkSoft;
   ctx.font = fontStr(600, 0.032 * W, fonts.sans);
@@ -1225,6 +1225,11 @@ function bakeColophonPage(ctx: CanvasRenderingContext2D, W: number, fonts: FontF
   facts.forEach((fact, i) => {
     ctx.fillText(fact, W / 2, boxY + 0.115 * W + i * 0.055 * W);
   });
+
+  // Dòng nguồn tham khảo ngay dưới hộp kiến thức.
+  ctx.fillStyle = C.inkSoft;
+  ctx.font = fontStr(400, 0.018 * W, fonts.mono);
+  ctx.fillText(STORY.colophon[4], W / 2, boxY + boxH + 0.04 * W, W * 0.84);
 
   // Nhà xuất bản + năm.
   ctx.fillStyle = INK;
@@ -1663,7 +1668,7 @@ export function bakeCoverBase(opts: BakeOptions): HTMLCanvasElement {
   roundRectPath(ctx, ax, ay, aw, ah, 0.032 * W);
   ctx.clip();
   if (img) {
-    // Ảnh Sóc Dẻ (panel 6) phủ kín khung, hơi lệch xuống để lộ mũ.
+    // Ảnh Sóc Mơ (panel 6) phủ kín khung, hơi lệch xuống để lộ mũ.
     const crop: [number, number, number, number] = [0.14, 0.12, 0.92, 0.98];
     const sx = crop[0] * img.width;
     const sy = crop[1] * img.height;
@@ -1712,7 +1717,7 @@ export function bakeCoverBase(opts: BakeOptions): HTMLCanvasElement {
   ctx.fillText("TRUYỆN TRANH AN TOÀN THỰC PHẨM", W / 2, bandY + 0.058 * W);
   ctx.fillStyle = INK;
   ctx.font = fontStr(700, 0.033 * W, fonts.sans);
-  ctx.fillText("Khám phá nghề đầu bếp cùng Sóc Dẻ", W / 2, bandY + 0.108 * W);
+  ctx.fillText("Khám phá nghề đầu bếp cùng Sóc Mơ", W / 2, bandY + 0.108 * W);
   ctx.fillStyle = "rgba(28,25,23,0.8)";
   ctx.font = fontStr(600, 0.024 * W, fonts.mono);
   ctx.fillText("VIẾT LÊN ƯỚC MƠ", W / 2, bandY + 0.148 * W);

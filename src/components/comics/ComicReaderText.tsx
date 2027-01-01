@@ -170,7 +170,7 @@ function TextPage({
     return (
       <article id={id} className="comic-text-page">
         <p className="comic-text-folio">{heading}</p>
-        <h3 className="comic-text-heading">Ba điều Sóc Dẻ dặn</h3>
+        <h3 className="comic-text-heading">Ba điều Sóc Mơ dặn</h3>
         <p>Trước khi rời bếp, nhớ nằm lòng:</p>
         <ol className="comic-text-rules">
           {END_RULES.map((rule) => (

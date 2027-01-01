@@ -3,7 +3,6 @@ import {
   buildPosterLines,
   posterCompletion,
   posterDisplayName,
-  posterReviewSources,
 } from "./buildSummary";
 import { PosterSeal } from "./PosterSeal";
 
@@ -19,14 +18,13 @@ const FRAME_INK = "#33241A";
 /**
  * Hồ sơ A4 in đúng 1 trang, trình bày như một chứng chỉ/hồ sơ trang trọng:
  * khung kép có góc trang trí, phân cấp tiêu đề ở giữa, dòng trao cho học sinh,
- * dải trạng thái hoàn thành, bảng dòng theo chặng, con dấu Sóc Dẻ,
+ * dải trạng thái hoàn thành, bảng dòng theo chặng, con dấu Sóc Mơ,
  * đường ký tên và ngày lập hồ sơ. Vùng này có id="print-root" —
  * @media print chỉ in phần tử này.
  */
 export function PosterA4({ blueprint, state }: PosterA4Props) {
   const lines = buildPosterLines(blueprint, state);
   const displayName = posterDisplayName(state);
-  const reviewSources = posterReviewSources(blueprint, state);
   const completion = posterCompletion(blueprint, state);
   const now = new Date();
   const dateLine = `Ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
@@ -74,18 +72,15 @@ export function PosterA4({ blueprint, state }: PosterA4Props) {
 
       <div className="relative flex flex-1 flex-col px-[9.5%] pb-[7.5%] pt-[8.5%]">
         <header className="text-center">
-          <p className="font-mono text-[1.8cqw] uppercase tracking-[0.3em] text-accent-deep">
-            ★ Viết lên ước mơ · Chủ đề số {blueprint.edition} ★
+          <p className="font-mono text-[1.7cqw] uppercase tracking-[0.3em] text-accent-deep">
+            Viết lên ước mơ · Số {blueprint.edition}
           </p>
-          <h3 className="mt-[3.5%] font-display text-[8cqw] font-medium uppercase leading-[1.05] tracking-[0.04em]">
+          <h3 className="mt-[2.5%] font-display text-[7.8cqw] font-medium uppercase leading-[1.05] tracking-[0.04em]">
             Hồ sơ ước mơ
           </h3>
-          <p className="mt-[1.5%] font-display text-[3.4cqw] italic leading-snug text-accent-deep">
-            {blueprint.hero.titleLines.join(" ")}
-          </p>
 
           {/* Đường kẻ trang trí có kim cương ở giữa */}
-          <div aria-hidden="true" className="mx-auto mt-[4%] flex w-[44%] max-w-[240px] items-center gap-2">
+          <div aria-hidden="true" className="mx-auto mt-[3%] flex w-[44%] max-w-[240px] items-center gap-2">
             <span className="h-px flex-1" style={{ backgroundColor: GOLD }} />
             <span
               className="block h-[7px] w-[7px] rotate-45 border"
@@ -94,19 +89,18 @@ export function PosterA4({ blueprint, state }: PosterA4Props) {
             <span className="h-px flex-1" style={{ backgroundColor: GOLD }} />
           </div>
 
-          <p className="mt-[3.5%] text-[2.2cqw] italic leading-relaxed text-ink-muted">
+          <p className="mt-[2.5%] text-[2.1cqw] italic leading-relaxed text-ink-muted">
             Trao cho học sinh
           </p>
-          <p className="mx-auto mt-[1%] line-clamp-2 max-w-[92%] font-display text-[5.2cqw] font-medium leading-[1.12]">
+          <p className="mx-auto mt-[0.6%] line-clamp-2 max-w-[92%] font-display text-[5.2cqw] font-medium leading-[1.12]">
             {displayName}
           </p>
-          <p className="mt-[1.5%] text-[2.3cqw] leading-relaxed text-ink-muted">
-            Đã ghi lại hành trình khám phá nghề {blueprint.careerName.toLowerCase()} qua{" "}
-            {blueprint.chapters.length} chặng
+          <p className="mt-[1%] text-[2.1cqw] leading-relaxed text-ink-muted">
+            Hành trình khám phá nghề {blueprint.careerName.toLowerCase()}
           </p>
 
           <p
-            className="mx-auto mt-[3%] inline-block rounded-full px-[4cqw] py-[1.2cqw] font-mono text-[1.8cqw] uppercase tracking-[0.18em]"
+            className="mx-auto mt-[2%] inline-block rounded-full px-[4cqw] py-[1cqw] font-mono text-[1.7cqw] uppercase tracking-[0.18em]"
             style={
               completion.complete
                 ? { backgroundColor: GOLD_DARK, color: "#FFF8EA" }
@@ -114,29 +108,29 @@ export function PosterA4({ blueprint, state }: PosterA4Props) {
             }
           >
             {completion.complete
-              ? `Hoàn thành hành trình · ${completion.done}/${completion.total} chặng`
+              ? `Hoàn thành · ${completion.done}/${completion.total} chặng`
               : `Đang trên hành trình · ${completion.done}/${completion.total} chặng`}
           </p>
         </header>
 
-        <dl className="mt-[5.5%] flex-1 divide-y divide-hairline border-y border-hairline">
+        <dl className="mt-[4.5%] flex min-h-0 flex-1 flex-col divide-y divide-hairline border-y border-hairline">
           {lines.map((line) => {
             const pending = line.value.startsWith("Chưa khám phá");
             return (
-              <div key={line.no} className="grid grid-cols-[27%_minmax(0,1fr)] items-start gap-[5%] py-[2.9%]">
+              <div key={line.no} className="grid min-h-0 flex-1 grid-cols-[27%_minmax(0,1fr)] items-center gap-[5%] overflow-hidden py-[0.8%]">
                 <dt>
                   <span
-                    className="block font-display text-[3.6cqw] font-medium leading-none"
+                    className="block font-display text-[3.2cqw] font-medium leading-none"
                     style={{ color: pending ? "#7A5C3E" : GOLD_DARK }}
                   >
                     {line.no}
                   </span>
-                  <span className="mt-1.5 block font-mono text-[1.7cqw] uppercase leading-[1.5] tracking-[0.14em] text-accent-deep">
+                  <span className="mt-1 block font-mono text-[1.5cqw] uppercase leading-[1.45] tracking-[0.14em] text-accent-deep">
                     {line.label}
                   </span>
                 </dt>
                 <dd
-                  className={`line-clamp-4 text-[2.4cqw] leading-[1.6] ${
+                  className={`line-clamp-2 text-[2.2cqw] leading-[1.45] ${
                     pending ? "italic text-ink-muted" : "font-medium text-ink"
                   }`}
                 >
@@ -147,29 +141,21 @@ export function PosterA4({ blueprint, state }: PosterA4Props) {
           })}
         </dl>
 
-        {reviewSources.length > 0 ? (
-          <p className="mt-[3%] text-center text-[1.8cqw] italic leading-relaxed text-ink-muted">
-            Thông tin lộ trình tham chiếu: {reviewSources.join(" · ")} — cần giáo viên/phụ huynh duyệt trước
-            khi dùng chính thức.
-          </p>
-        ) : null}
-
-        <footer className="relative mt-[4%] flex items-end justify-between gap-[6%]">
-          <p className="max-w-[40ch] text-[1.8cqw] leading-relaxed text-ink-muted">
-            Hồ sơ này do chính học sinh tạo trong hành trình “Viết lên ước mơ”. Dữ liệu chỉ được lưu trên thiết
-            bị của học sinh và không gửi đi nơi khác.
+        <footer className="relative mt-[4%] flex shrink-0 items-end justify-between gap-[6%]">
+          <p className="font-mono text-[1.6cqw] uppercase tracking-[0.16em] text-ink-muted">
+            Viết lên ước mơ
           </p>
           <div className="shrink-0 text-center">
-            <p className="font-mono text-[1.6cqw] uppercase tracking-[0.14em] text-ink-muted">{dateLine}</p>
-            <p className="mt-[6%] font-display text-[2.9cqw] italic leading-none text-ink/80">
+            <p className="font-mono text-[1.5cqw] uppercase tracking-[0.14em] text-ink-muted">{dateLine}</p>
+            <p className="mt-[2%] font-display text-[2.6cqw] italic leading-none text-ink/80">
               {displayName}
             </p>
             <div
               aria-hidden="true"
-              className="mx-auto mt-[3%] w-[38cqw] max-w-full border-b border-dotted pt-[0.5em]"
+              className="mx-auto mt-[1.5%] w-[38cqw] max-w-full border-b border-dotted"
               style={{ borderColor: `${FRAME_INK}80` }}
             />
-            <p className="mt-1.5 font-mono text-[1.6cqw] uppercase tracking-[0.14em] text-ink-muted">
+            <p className="mt-1 font-mono text-[1.4cqw] uppercase tracking-[0.14em] text-ink-muted">
               Chữ ký của em
             </p>
           </div>

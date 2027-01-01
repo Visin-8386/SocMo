@@ -31,7 +31,7 @@ export const COMIC_COLORS = {
 } as const;
 
 const SANS_FAMILY = '"Comic BV", "Be Vietnam Pro", system-ui, sans-serif';
-const SAMPLE = "Hộp mẫu biến mất — Ợ~ 2–8°C Sóc Dẻ Bếp trưởng";
+const SAMPLE = "Hộp mẫu biến mất — Ợ~ 2–8°C Sóc Mơ Bếp trưởng";
 
 let registered: Promise<FontFamilies> | null = null;
 

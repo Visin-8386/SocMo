@@ -113,7 +113,7 @@ export function Section01SelfDiscovery() {
         no="01"
         kicker="ĐẢO 01 · HIỂU MÌNH"
         title={`Bạn thuộc “hệ” ${blueprint.careerName.toLowerCase()} nào?`}
-        lead="Tám câu hỏi ngắn, chọn theo cảm giác đầu tiên. Xong rồi bạn sẽ thấy mình hợp với nhóm đầu bếp nào, kèm biểu đồ radar 5 tố chất."
+        lead="Trong chặng này, em làm 8 câu hỏi ngắn theo cảm giác đầu tiên, xem biểu đồ radar 5 tố chất và chọn ít nhất 3 điểm mạnh sẵn có."
         theme="anh-dao"
         islandName="Đền hoa anh đào"
         titleId="muc-01-title"

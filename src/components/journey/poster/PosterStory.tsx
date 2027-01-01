@@ -4,7 +4,6 @@ import {
   buildPosterLines,
   posterCompletion,
   posterDisplayName,
-  posterReviewSources,
 } from "./buildSummary";
 import { PosterSeal } from "./PosterSeal";
 
@@ -24,7 +23,6 @@ interface PosterStoryProps {
 export function PosterStory({ blueprint, state, captureRef }: PosterStoryProps) {
   const lines = buildPosterLines(blueprint, state);
   const displayName = posterDisplayName(state);
-  const reviewSources = posterReviewSources(blueprint, state);
   const completion = posterCompletion(blueprint, state);
 
   return (
@@ -52,26 +50,25 @@ export function PosterStory({ blueprint, state, captureRef }: PosterStoryProps) 
 
       <div className="relative flex flex-1 flex-col px-[9cqw] pb-[8cqw] pt-[10cqw]">
         <header className="text-center">
-          <p className="font-mono text-[2.9cqw] uppercase tracking-[0.28em] text-accent-deep">
-            Hồ sơ ước mơ · Số {blueprint.edition}
+          <p className="font-mono text-[2.6cqw] uppercase tracking-[0.28em] text-accent-deep">
+            Viết lên ước mơ · Số {blueprint.edition}
           </p>
-          <h3 className="mt-[4cqw] font-display text-[8.6cqw] font-medium leading-[1.12]">
-            {blueprint.hero.titleLines.map((line, i) => (
-              <span key={i} className="block">
-                {i === blueprint.hero.titleAccentIndex ? (
-                  <span className="italic text-accent">{line}</span>
-                ) : (
-                  line
-                )}
-              </span>
-            ))}
+          <h3 className="mt-[2.5cqw] font-display text-[7.4cqw] font-medium uppercase leading-[1.05] tracking-[0.03em]">
+            Hồ sơ ước mơ
           </h3>
-          <p className="mt-[3.5cqw] text-[4cqw] leading-relaxed text-ink-muted">
-            Học sinh <span className="font-medium text-ink">{displayName}</span>
+          <span aria-hidden="true" className="mx-auto mt-[3cqw] block h-px w-[22cqw] bg-accent" />
+          <p className="mt-[3cqw] text-[3.4cqw] leading-relaxed text-ink-muted">
+            Trao cho học sinh{" "}
+            <span className="block font-display text-[5.6cqw] font-medium leading-tight text-ink">
+              {displayName}
+            </span>
           </p>
-          <p className="mt-[3cqw]">
+          <p className="mt-[2.2cqw] text-[2.8cqw] leading-relaxed text-ink-muted">
+            Hành trình khám phá nghề {blueprint.careerName.toLowerCase()}
+          </p>
+          <p className="mt-[2.4cqw]">
             <span
-              className="inline-block rounded-full px-[4.5cqw] py-[1.4cqw] font-mono text-[2.6cqw] uppercase tracking-[0.2em]"
+              className="inline-block rounded-full px-[4.5cqw] py-[1.2cqw] font-mono text-[2.3cqw] uppercase tracking-[0.18em]"
               style={
                 completion.complete
                   ? { backgroundColor: "#8C4A12", color: "#FFF8EA" }
@@ -83,24 +80,23 @@ export function PosterStory({ blueprint, state, captureRef }: PosterStoryProps) 
                 : `Đang trên hành trình · ${completion.done}/${completion.total} chặng`}
             </span>
           </p>
-          <span aria-hidden="true" className="mx-auto mt-[4cqw] block h-px w-[22cqw] bg-accent" />
         </header>
 
-        <dl className="mt-[7cqw] flex-1 space-y-[4.6cqw]">
+        <dl className="mt-[4.5cqw] flex min-h-0 flex-1 flex-col justify-center space-y-[2.6cqw]">
           {lines.map((line) => {
             const pending = line.value.startsWith("Chưa khám phá");
             return (
               <div key={line.no} className="text-center">
-                <p className="font-mono text-[2.7cqw] uppercase tracking-[0.22em] text-accent-deep">
+                <p className="font-mono text-[2.3cqw] uppercase tracking-[0.2em] text-accent-deep">
                   {line.no} · {line.label}
                 </p>
                 <p
-                  className={`mx-auto mt-[1.2cqw] line-clamp-4 max-w-[86cqw] leading-[1.45] ${
-                    line.value.length > 170
-                      ? "text-[3.1cqw]"
-                      : line.value.length > 110
-                        ? "text-[3.4cqw]"
-                        : "text-[3.9cqw]"
+                  className={`mx-auto mt-[0.8cqw] line-clamp-2 max-w-[86cqw] leading-[1.4] ${
+                    line.value.length > 95
+                      ? "text-[2.7cqw]"
+                      : line.value.length > 60
+                        ? "text-[3.0cqw]"
+                        : "text-[3.4cqw]"
                   } ${
                     pending ? "italic text-ink-muted" : "font-medium text-ink"
                   }`}
@@ -112,17 +108,11 @@ export function PosterStory({ blueprint, state, captureRef }: PosterStoryProps) 
           })}
         </dl>
 
-        {reviewSources.length > 0 ? (
-          <p className="mt-[4cqw] text-center text-[2.5cqw] leading-relaxed text-ink-muted">
-            Thông tin lộ trình tham chiếu {reviewSources.join(" · ")} — cần người lớn duyệt.
+        <footer className="mt-auto flex shrink-0 items-end justify-between gap-[4cqw] pt-[4cqw]">
+          <p className="font-mono text-[2.2cqw] uppercase tracking-[0.16em] text-ink-muted">
+            Viết lên ước mơ
           </p>
-        ) : null}
-
-        <footer className="mt-auto flex items-end justify-between gap-[4cqw] pt-[5cqw]">
-          <p className="max-w-[58cqw] text-left text-[2.6cqw] leading-relaxed text-ink-muted">
-            Tự tạo trong hành trình hướng nghiệp “Viết lên ước mơ”. Dữ liệu chỉ nằm trên thiết bị của học sinh.
-          </p>
-          <PosterSeal className="relative w-[25cqw] shrink-0 -rotate-3" />
+          <PosterSeal className="relative w-[20cqw] shrink-0 -rotate-3" />
         </footer>
       </div>
     </div>

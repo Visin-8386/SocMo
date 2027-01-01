@@ -89,7 +89,7 @@ export const CINEMA_INTRO = {
   meta: "6 cảnh · không âm thanh · có bản đọc tĩnh",
 } as const;
 
-export const CINEMA_TOP_LABEL = "Việt Lên Ước Mơ · Demo tương tác";
+export const CINEMA_TOP_LABEL = "Viết lên ước mơ · Demo tương tác";
 
 /** Gợi ý cuộn: hiện lúc mới vào rồi tắt dần hết cảnh 01. */
 export const CINEMA_HINT = {
@@ -315,5 +315,5 @@ export const CINEMA_OUTRO = {
   title: "Hết một ca làm việc.",
   body: "Ngoài nấu món, đầu bếp còn rửa rau, lau quầy, ghi sổ và kiểm tra hạn nguyên liệu. Những việc đó chiếm phần lớn thời gian trong bếp.",
   note: `Trang demo kỹ thuật · ${CINEMA_DELIVERY.frameCount} khung hình thật (${CINEMA_SOURCE.sourceFps} fps, hòa khung phân số khi cuộn) từ một clip ${CINEMA_SOURCE.duration.toFixed(1)} giây · Không âm thanh · Dựng bằng canvas, không trình phát video`,
-  brand: "Việt Lên Ước Mơ — Hành trình hướng nghiệp",
+  brand: "Viết lên ước mơ — Hành trình hướng nghiệp",
 } as const;

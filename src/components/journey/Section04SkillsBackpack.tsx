@@ -186,7 +186,7 @@ export function Section04SkillsBackpack() {
         no="04"
         kicker="ĐẢO 04 · TRANG BỊ HÀNH TRANG"
         title="Đóng gói hành trang của bạn"
-        lead="Mười hai kỹ năng nền của nghề đầu bếp, chia vào ba ngăn. Đánh giá đúng mức của mình: chưa biết, đang tập hay đã làm được."
+        lead="12 kỹ năng nền của nghề đầu bếp, chia vào 3 ngăn. Đánh giá đúng mức của mình: chưa biết, đang tập hay đã làm được."
         theme="khung-long"
         islandName="Đảo khủng long"
         titleId="muc-04-title"
@@ -205,7 +205,7 @@ export function Section04SkillsBackpack() {
             {/* Tabs 3 ngăn */}
             <div
               role="tablist"
-              aria-label="Ba ngăn kỹ năng"
+              aria-label="3 ngăn kỹ năng"
               className="flex gap-1 border-b border-hairline pb-px"
             >
               {blueprint.skillGroups.map((group) => {
@@ -324,7 +324,7 @@ export function Section04SkillsBackpack() {
                 Ghi vào sổ tay · Ưu tiên rèn trước
               </p>
               <h2 className="mt-2 font-display text-xl font-medium leading-snug text-ink">
-                Hai kỹ năng đầu tiên nên mang theo luyện tập
+                2 kỹ năng đầu tiên nên mang theo luyện tập
               </h2>
               <ol className="mt-4 grid gap-3 sm:grid-cols-2">
                 {priorities.map((priority, index) => (
@@ -340,11 +340,11 @@ export function Section04SkillsBackpack() {
                 ))}
               </ol>
               <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-ink-muted">
-                Không cần giỏi hết mười hai kỹ năng ngay. Chọn hai kỹ năng còn yếu nhất để luyện trước.
+                Không cần giỏi hết 12 kỹ năng ngay. Chọn 2 kỹ năng còn yếu nhất để luyện trước.
               </p>
               {priorities.length > 0 && priorities.every((p) => p.level === 3) ? (
                 <p className="mt-3 rounded-2xl border border-herb/40 bg-[#EAF0E4] p-4 text-sm leading-relaxed text-ink">
-                  Cả mười hai kỹ năng đều ở mức “Khá tự tin”. Hai ô trên là gợi ý nâng cao:
+                  Cả 12 kỹ năng đều ở mức “Khá tự tin”. 2 ô trên là gợi ý nâng cao:
                   chọn một kỹ năng thích nhất để luyện sâu hơn, rồi giúp bạn mình tập cùng.
                 </p>
               ) : null}

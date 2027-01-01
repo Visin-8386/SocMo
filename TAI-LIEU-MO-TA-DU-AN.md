@@ -60,7 +60,7 @@ Giao diện mang tinh thần tạp chí/bếp ấm, không phải app hoạt hì
 - **Bên phải**: nút bật/tắt âm thanh (mặc định tắt, có lưu sở thích) và nút **SỔ TAY x/5** mở ngăn kéo bên phải.
 
 ### 1.3. Sóc Mơ — linh vật đồng hành
-- **Sóc Dẻ 3D** (Three.js, `SocMascot3D` + `SocCompanion`) là một instance duy nhất ở layout, không tải lại khi chuyển trang. Trên hero có thể kéo để xoay, chạm để chơi.
+- **Sóc Mơ 3D** (Three.js, `SocMascot3D` + `SocCompanion`) là một instance duy nhất ở layout, không tải lại khi chuyển trang. Trên hero có thể kéo để xoay, chạm để chơi.
 - Cơ chế **"perch hopping"**: các khối nội dung gắn `data-perch` (trái/phải xen kẽ); khi khối vào vùng đọc, sóc nhảy chéo sang phía đối diện, tự chấm điểm vị trí đậu để **che ít chữ/nút nhất**. Một số khối ở chế độ `peek`: sóc trượt xuống sau khối, nấp rồi thò đầu lên.
 - Phản ứng: bấm nút/đáp án → nhảy mừng; gõ vào ô nhập → điệu bộ "đọc"; mắt nhìn theo con trỏ; sang trang → vẫy chào; giữa trang → bóng đèn ý tưởng; gần cuối trang → thả tim; hoàn thành chặng → nhảy mừng; để yên lâu → ngủ gật.
 - Từ 768px trở lên và không bật giảm chuyển động mới chạy đầy đủ; màn nhỏ/reduced-motion: sóc đứng yên góc dưới-phải, chỉ phản ứng theo trang.
@@ -85,15 +85,15 @@ Ngăn kéo trượt từ phải (rộng tối đa 420px), gồm:
 - **Responsive**: ưu tiên card; desktop dùng bố cục 2 cột/timeline ngang, mobile chuyển thành accordion/tab gọn; hỗ trợ safe-area (tai thỏ) và màn hình từ 320px.
 
 ### 1.7. Trang chủ (`/`)
-- **Hero**: nhãn `SỐ 01 · HƯỚNG NGHIỆP TƯƠNG TÁC`, tiêu đề "Viết lên ước mơ — Hành trình trở thành đầu bếp." (chữ "đầu bếp." màu cam in nghiêng), đoạn dẫn, 2 nút **Bắt đầu hành trình** / **Xem bản đồ 5 chặng**, thông tin nhanh "5 chặng · 30–45 phút · Điện thoại/Máy bảng/Máy chiếu lớp", khung ảnh vòm minh họa bếp (kèm ghi chú "Sóc Dẻ 3D sẽ đi theo bạn…"), dải marquee tên 5 chặng (có nút tạm dừng).
+- **Hero**: nhãn `SỐ 01 · HƯỚNG NGHIỆP TƯƠNG TÁC`, tiêu đề "Viết lên ước mơ — Hành trình trở thành đầu bếp." (chữ "đầu bếp." màu cam in nghiêng), đoạn dẫn, 2 nút **Bắt đầu hành trình** / **Xem bản đồ 5 chặng**, thông tin nhanh "5 chặng · 30–45 phút · Điện thoại/Máy bảng/Máy chiếu lớp", khung ảnh vòm minh họa bếp (kèm ghi chú "Sóc Mơ 3D sẽ đi theo bạn…"), dải marquee tên 5 chặng (có nút tạm dừng).
 - **Bản đồ hành trình**: 5 thẻ chặng (số chặng, nhãn "Đã xong"/"Chưa làm", tên chặng, mô tả, "Vào chặng →"), cộng khối "Chặng tiếp theo" nền espresso có nút "Đi tiếp hành trình".
-- **Footer**: nền espresso, tiêu đề lớn "Ước mơ không đến từ một cú nhảy vọt.", link 5 chặng, 2 thẻ giới thiệu Chủ đề 02/03 sắp ra mắt, dòng "Dành cho học sinh lớp 9 · Không lưu dữ liệu lên máy chủ".
+- **Footer**: nền trời đảo nổi, tiêu đề lớn "Ước mơ không đến từ một cú nhảy vọt.", link 5 chặng, link "Về nội dung & đính chính" (`/ve-noi-dung`) và dòng "Dành cho học sinh lớp 9 · Không lưu dữ liệu lên máy chủ".
 
 ---
 
 ## 2. MỤC 01 — HIỂU MÌNH (trang `/muc-01-hieu-minh`)
 
-**Tiêu đề**: "Bạn thuộc “hệ” đầu bếp nào?" · **Dẫn**: "Tám câu hỏi ngắn, chọn bằng trực giác đầu tiên. Kết quả cho bạn một hình mẫu tính cách nghề nghiệp và bản đồ radar 5 tố chất — điểm khởi đầu để hiểu mình trước khi chọn đường."
+**Tiêu đề**: "Bạn thuộc “hệ” đầu bếp nào?" · **Dẫn**: "8 câu hỏi ngắn, chọn bằng trực giác đầu tiên. Kết quả cho bạn một hình mẫu tính cách nghề nghiệp và bản đồ radar 5 tố chất — điểm khởi đầu để hiểu mình trước khi chọn đường."
 
 ### 2.1. Trắc nghiệm "Bạn thuộc hệ Đầu bếp nào?" (8 câu × 3 lựa chọn A/B/C)
 - Giao diện: thẻ giữa màn hình, mỗi lần chỉ hiện **1 câu**; trên có `Câu 01 / 08`, nút **Quay lại**, thanh tiến độ; mỗi đáp án là thẻ lớn có icon tròn bên trái, nhãn + gợi ý nhỏ, chữ cái A/B/C bên phải. Chọn xong tự động chuyển sang câu kế (độ trễ ~260ms, khóa chống bấm đúp); chọn lại thì đổi đáp án.
@@ -130,7 +130,7 @@ Ngăn kéo trượt từ phải (rộng tối đa 420px), gồm:
    - A. Tim đập nhanh nhưng thấy kích thích, muốn thử sức — *Áp lực là một phần của nghề*
    - B. Chỉ cần món ra đúng vị, đông không làm mình rối — *Tập trung vào nồi niêu của mình*
    - C. Lo nhất là làm khách chờ lâu, mình sẽ tìm cách nhanh hơn — *Nghĩ cho trải nghiệm người ăn*
-8. **Mười năm nữa, hình ảnh nghề nghiệp nào khiến bạn tự hào nhất?**
+8. **10 năm nữa, hình ảnh nghề nghiệp nào khiến bạn tự hào nhất?**
    - A. Một nhà hàng nhỏ có món tủ do chính tay mình sáng tạo — *Tên tuổi gắn với một món ăn*
    - B. Người giữ gìn công thức truyền thống của gia đình, dòng họ — *Hương vị được truyền qua nhiều thế hệ*
    - C. Bếp trưởng điều hành cả một đội ngũ bếp chuyên nghiệp — *Dẫn dắt người khác giỏi lên*
@@ -199,9 +199,9 @@ Lưới 6 thẻ (2 cột trên mobile, 3 cột từ tablet). Thẻ được ch�
 - **18:30 — Cao điểm tối**: Ca tối khác ca trưa: khách đến theo bàn, có món đặt riêng, có bàn cần trang trí sinh nhật. Trước khi đưa đĩa ra, đầu bếp soi lại màu sắc, độ nóng và miệng đĩa. Công đoạn này gọi là "soi cửa bếp" (the pass). Đĩa nào lỗi thì trả lại bếp làm lại ngay.
 - **22:00 — Tổng vệ sinh & chốt bếp**: Khi khách cuối cùng ra về, bếp mới xong việc. Dụng cụ được rửa và cất đúng chỗ, sàn được quét lau, ga được khóa, tủ lạnh được kiểm tra nhiệt độ lần cuối. Bếp trưởng ghi sổ: hôm nay món nào bán chạy, nguyên liệu nào sắp hết, có sự cố gì cần rút kinh nghiệm.
 
-> Ghi chú hiển thị: "Năm mốc giờ minh họa một ca làm việc điển hình. Giờ giấc thực tế khác nhau theo từng bếp…"
+> Ghi chú hiển thị: "5 mốc giờ minh họa một ca làm việc điển hình. Giờ giấc thực tế khác nhau theo từng bếp…"
 
-### 3.2. "Cùng một nghề, bốn thế giới khác nhau" — 4 thẻ môi trường lật 3D
+### 3.2. "Cùng một nghề, 4 thế giới khác nhau" — 4 thẻ môi trường lật 3D
 - Lưới 4 thẻ (1 cột mobile → 2 cột tablet → 4 cột desktop). Mặt trước: ảnh minh họa + phụ đề + tên + mô tả ngắn + nút **Lật xem ưu · nhược**. Mặt sau: danh sách **ưu điểm** (✓ xanh) và **hạn chế** (– đỏ nhạt) + nút **Mình thích môi trường này** / **Đã chọn môi trường này** + **Lật lại mặt trước**.
 - Chọn **tối đa 2 môi trường**; nếu chọn quá sẽ hiện thông báo "Em đã chọn đủ 2 môi trường rồi…". Bộ đếm `Đã chọn x/2 môi trường yêu thích`; thẻ đã chọn có nhãn "Môi trường em thích".
 - Khi bật giảm chuyển động, thẻ không lật 3D mà chuyển mặt đơn giản.
@@ -243,7 +243,7 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 
 ### 3.5. Trạm Kiểm Duyệt Cửa Bếp (The Pass) — mini-game nhúng
 - Là game HTML5 độc lập nhúng qua `iframe` (`/thepass/index.html`), cao tự động theo nội dung, có link **Mở game toàn màn hình**. Ngay khi người chơi bắt đầu một ca, khung game tự phủ toàn màn hình (chỉ còn thấy game); thoát bằng nút **✕ Thoát** trong game, phím Esc hoặc thoát toàn màn hình của trình duyệt. Kết quả từng đĩa được gửi về trang chính qua `postMessage` (chỉ chấp nhận đúng origin) và ghi vào hồ sơ chung.
-- **Bối cảnh**: học sinh là Bếp trưởng đứng quầy ra món. Có **10 món Việt** vẽ bằng canvas: Cơm tấm sườn bì chả trứng muối, Phở bò tái, Bún chả Hà Nội, Bánh xèo miền Tây, Gỏi cuốn tôm thịt, Bún bò Huế, Bánh mì thịt, Bánh chưng ngày Tết, Bánh bèo Huế… Mỗi đĩa có thể có tới 2 lỗi.
+- **Bối cảnh**: học sinh là Bếp trưởng đứng quầy ra món. Có **10 món Việt** vẽ bằng canvas: Cơm tấm sườn bì chả trứng muối, Phở bò tái, Bún chả Hà Nội, Bánh xèo miền Tây, Gỏi cuốn tôm thịt, Bún bò Huế, Bánh mì thịt, Bánh chưng ngày Tết, Bánh bèo Huế, Cà phê phin sữa đá. Mỗi đĩa có thể có tới 2 lỗi. Cuối trang game có ghi chú nguồn tham khảo (WHO, USDA FSIS, Quyết định 1246/QĐ-BYT) và cảnh báo cần giáo viên/phụ huynh duyệt.
 - **Luật chơi**:
   - Soi **đĩa ăn**, **phiếu gọi món** và **nhiệt kế**; có mục "Món chuẩn" để đối chiếu. Phiếu ghi rõ **thành phần chuẩn của món** (dòng không bấm được), số lượng, món kèm và ghi chú của khách; "Món chuẩn" đã tính sẵn ghi chú của khách (bỏ ớt/hành/sữa/tôm… đúng theo ghi chú) nên đĩa vi phạm ghi chú khác hẳn bản chuẩn khi so trực tiếp. Lỗi thiếu thành phần được tính theo đúng thành phần chuẩn trên phiếu.
   - Dùng kính lúp (rê chuột hoặc giữ ngón tay kéo) để xem kỹ; bấm/thả tay để đánh dấu lỗi; nhiệt kế và từng dòng phiếu cũng bấm được. Soi trượt quá 5 lần trên một đĩa là hết lượt soi đĩa.
@@ -251,28 +251,28 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
   - Các nhóm lỗi: thịt/nhân chưa chín, rau/hành/ngò sai yêu cầu, đậu phộng/ớt lạ, dị vật/mốc, vết sốt bẩn, bát đĩa mẻ nứt, món kèm/dụng cụ, nhiệt độ, ghi chú khách (dị ứng tôm, không ớt, không hành…), sai tên món trên phiếu.
 - **Chế độ**: ca ngắn **5 đĩa** (mặc định) hoặc ca dài **đủ 10 món**; nhịp **Thong thả** (không giới hạn giờ, cho người mới) hoặc **Ca cao điểm** (18 giây mỗi đĩa). Có bảng điểm cao nhất, âm thanh bật/tắt, hỗ trợ thao tác bằng bàn phím (danh sách vùng bấm) và thông báo cho trình đọc màn hình.
 - **Chấm điểm**: mỗi đĩa quy ra 1–5 sao (điểm 0–1 của game đổi sang sao); hồ sơ lưu **số sao cao nhất** và trạng thái đạt của từng đĩa. Hết ca có tổng kết, nhận xét chuyên môn (ví dụ cảnh báo khi để lọt món gây dị ứng).
-- **Dữ liệu 5 món trong blueprint chính** (`chef.dishes.ts`) — dùng cho huy hiệu/ghi chú trong hồ sơ, đều dẫn nguồn WHO *Five Keys to Safer Food* (nấu chín tới ~70°C, món nóng giữ trên 60°C, đồ lạnh dưới 5°C…; `needsReview: true`):
+- **Dữ liệu 5 món trong blueprint chính** (`chef.dishes.ts`) — bản tóm tắt biên tập của game 10 món, nguồn được trích dẫn ngay dưới phần giới thiệu game trong Mục 02; mỗi món gắn nguồn WHO *Five Keys to Safer Food* (giữ nóng trên 60°C, giữ lạnh dưới 5°C), USDA FSIS (thịt nguyên miếng 63°C và nghỉ 3 phút; thịt xay/nhồi 71°C) và Quyết định 1246/QĐ-BYT (lưu mẫu 2–8°C, ít nhất 24 giờ); tất cả có `verifiedAt: "2026-12-31"` và `needsReview: true`:
 
 | Món | Kết quả chuẩn | Lỗi cần bắt | Nhiệt độ đo / khoảng chuẩn |
 |---|---|---|---|
-| Phở Bò Tái | Có lỗi | Nước dùng đã nguội (58°C), không còn bốc khói | 58°C / 75–92°C |
-| Cơm Tấm Sườn Bì Chả | Đạt | — (bài học: biết dừng đúng lúc, không phải đĩa nào cũng có lỗi) | 76°C / 70–85°C |
-| Bánh Mì Thịt Nướng | Có lỗi | Thịt nướng chưa chín — giữa còn hồng sống | 63°C / 55–75°C |
-| Bún Chả Hà Nội | Đạt | — (chuẩn mực để soi các suất khác) | 82°C / 75–92°C |
-| Gỏi Cuốn Tôm Thịt | Có lỗi | Khách dị ứng tôm nhưng cuốn vẫn có tôm | 16°C / 8–24°C |
+| Phở Bò Tái | Có lỗi | Nước dùng đã nguội (58°C), không còn bốc khói | 58°C / 60–92°C (giữ nóng trên 60°C) |
+| Cơm Tấm Sườn Bì Chả | Đạt | Không có lỗi (bài học: biết dừng đúng lúc) | 76°C / 60–85°C |
+| Bánh Mì Thịt Nướng | Có lỗi | Thịt nướng chưa chín — giữa còn hồng sống | 63°C / 63–75°C (thịt xay/nhồi 71°C) |
+| Bún Chả Hà Nội | Đạt | Không có lỗi (chuẩn mực để soi các suất khác) | 82°C / 60–92°C |
+| Gỏi Cuốn Tôm Thịt | Có lỗi | Khách dị ứng tôm nhưng cuốn vẫn có tôm | 4°C / 0–5°C (giữ lạnh dưới 5°C) |
 
 ---
 
 ## 4. MỤC 04 — TRANG BỊ HÀNH TRANG (trang `/muc-04-hanh-trang`)
 
-**Tiêu đề**: "Đóng gói hành trang của bạn" · **Dẫn**: "Mười hai kỹ năng nền của nghề đầu bếp, xếp trong balo ba ngăn. Hãy trung thực với từng ô: chưa biết là chưa biết, đang tập là đang tập — xếp đúng ngăn mới mang theo được."
+**Tiêu đề**: "Đóng gói hành trang của bạn" · **Dẫn**: "12 kỹ năng nền của nghề đầu bếp, chia vào 3 ngăn. Đánh giá đúng mức của mình: chưa biết, đang tập hay đã làm được."
 
-### 4.1. Balo đầu bếp ba ngăn (minh họa SVG tương tác)
+### 4.1. Balo đầu bếp 3 ngăn (minh họa SVG tương tác)
 - Balo vẽ nét, 3 ngăn: trái = **Kiến thức nền tảng** (hình cuốn sách, màu mật ong), giữa = **Kỹ năng chuyên môn** (nĩa – muỗng – dao, màu cam đất), phải = **Kỹ năng mềm** (hai người bạn, màu xanh ô-liu). Ngăn đang mở được tô màu và sáng lên; dưới balo có 3 nhãn ngăn và **thanh % sẵn sàng**.
 - Thẻ balo hiển thị: `% đã sẵn sàng (x/12 kỹ năng)`, "Đang mở: [tên ngăn]", câu nhắc "Bỏ một ngăn trống cũng không sao…".
 - Desktop: balo là cột trái dính; mobile: balo gọn phía trên 3 tab.
 
-### 4.2. Ba tab kỹ năng — chấm mức 1–2–3
+### 4.2. 3 tab kỹ năng — chấm mức 1–2–3
 - Mỗi tab hiện tên ngăn, mô tả ngăn, số đã chấm `x/4`, gạch chân cam cho tab đang mở.
 - Mỗi kỹ năng: tên in đậm + 1 dòng giải thích ngắn bên trái; bên phải là 3 nút viên thuốc:
   - **1 · Chưa biết** → nền đỏ nhạt, chữ nâu đỏ
@@ -306,27 +306,27 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 
 ### 4.3. Hộp tóm tắt "Ghi vào sổ tay · Ưu tiên rèn trước"
 - Luôn hiển thị **2 kỹ năng ưu tiên** nên luyện trước: xếp theo mức thấp nhất trước (chưa xếp = 0), hòa mức thì theo độ ưu tiên trong dữ liệu (An toàn vệ sinh thực phẩm → Cầm dao → Sắp xếp quầy → Quản lý thời gian), rồi theo thứ tự gốc. Nếu cả 12 kỹ năng đều mức 3, hộp chuyển thành gợi ý hướng nâng cao (đào sâu một kỹ năng yêu thích và giúp bạn bè cùng tập).
-- Câu nhắc: "Không cần giỏi cả mười hai kỹ năng cùng lúc… bắt đầu từ hai kỹ năng còn yếu nhất này."
-- Hiển thị `Đã xếp x/12 kỹ năng`. Hai kỹ năng ưu tiên này tự động vào Hồ sơ ước mơ và Sổ tay.
+- Câu nhắc: "Không cần giỏi hết 12 kỹ năng ngay. Chọn 2 kỹ năng còn yếu nhất để luyện trước."
+- Hiển thị `Đã xếp x/12 kỹ năng`. 2 kỹ năng ưu tiên này tự động vào Hồ sơ ước mơ và Sổ tay.
 
 ---
 
 ## 5. MỤC 03 — VẼ BẢN ĐỒ TƯƠNG LAI (trang `/muc-03-ban-do-tuong-lai`)
 
-**Tiêu đề**: "Vẽ bản đồ đi từ lớp 9" (nền `linen` + lưới chấm drafting) · **Dẫn**: "Ba lối đi thật sau THCS, năm bậc thang sự nghiệp và cách mở lời với bố mẹ. Không có lối nào đúng cho tất cả — chỉ có lối hợp với hoàn cảnh và quyết tâm của riêng em."
+**Tiêu đề**: "Vẽ bản đồ đi từ lớp 9" (nền `linen` + lưới chấm drafting) · **Dẫn**: "3 lối đi thật sau THCS, 5 bậc thang sự nghiệp và cách mở lời với bố mẹ. Mỗi người có điều kiện và sở thích khác nhau, nên không có một lối đi chung cho tất cả."
 
-### 5.1. Ba lối đi sau THCS (thẻ so sánh + bộ lọc)
+### 5.1. 3 lối đi sau THCS (thẻ so sánh + bộ lọc)
 - **Bộ lọc ưu tiên** (viên thuốc, có hiệu ứng trượt): `Tất cả` · `Đi làm sớm` · `Bằng cấp cao` · `Cân bằng chi phí`.
-- Mỗi thẻ: thời gian (nhãn mono trên đầu), tên lộ trình, nhãn chi phí, mô tả, danh sách ưu điểm (✓), ô **Lưu ý**, danh sách **nguồn tham chiếu** (kèm cảnh báo "Cần giáo viên/phụ huynh duyệt thông tin này" nếu có), nút chọn ở đáy.
+- Mỗi thẻ: thời gian (nhãn mono trên đầu), tên lộ trình, nhãn chi phí, mô tả, danh sách ưu điểm (✓), ô **Lưu ý**, danh sách **nguồn tham chiếu** (kèm ngày cập nhật, link "Xem nguồn" nếu có và cảnh báo "Cần giáo viên/phụ huynh duyệt" nếu `needsReview`), nút chọn ở đáy.
 - Chọn 1 thẻ: thẻ có viền cam + bóng, hiện nhãn **"Đã chọn"** ở góc, nút đổi thành "Đang chọn lối đi này". Chỉ chọn được 1 lộ trình (bấm thẻ khác sẽ đổi sang thẻ đó).
 
 **Lộ trình 1 — Trung học nghề — vừa học văn hóa, vừa học nghề** *(nhóm "Đi làm sớm")*
-- Thời gian: **3 năm, cùng cấp học với THPT**
+- Thời gian: **3 năm · vừa học văn hóa, vừa học nghề**
 - Chi phí: Cần trao đổi cụ thể với trường tại địa phương
-- Mô tả: Bậc học mới theo **Luật Giáo dục nghề nghiệp số 124/2025/QH15** (hiệu lực từ 01/01/2026): cùng cấp học với THPT, học 3 năm, vừa học văn hóa vừa học nghề. Bên cạnh đó, trung cấp (thường gọi là "hệ 9+") còn được tuyển học sinh tốt nghiệp THCS đến hết 31/12/2030, trừ lĩnh vực sức khỏe. Hãy kiểm tra xem trường nghề tại địa phương của bạn đã tuyển sinh trung học nghề ngành bếp chưa.
+- Mô tả: Trung học nghề là bậc học mới theo **Luật Giáo dục nghề nghiệp số 124/2025/QH15** (hiệu lực từ 01/01/2026). Chương trình kéo dài 3 năm: vừa học kiến thức cốt lõi THPT vừa học nghề. Bên cạnh đó, trung cấp (thường gọi là "hệ 9+") vẫn tuyển học sinh tốt nghiệp THCS đến hết 31/12/2030, trừ lĩnh vực sức khỏe. Hãy kiểm tra xem trường nghề tại địa phương đã tuyển sinh trung học nghề ngành bếp chưa.
 - Ưu điểm: Vào nghề sớm nhưng vẫn học văn hóa song song · Tích lũy kinh nghiệm thực hành trong thời gian học · Sau khi tốt nghiệp vẫn có thể liên thông lên cao đẳng, đại học
-- Lưu ý: Khả năng tuyển sinh của từng trường tại địa phương khác nhau. Cần xác nhận trực tiếp với trường và so sánh chương trình thực hành bếp thật của trường.
-- Nguồn (cần duyệt): Luật Giáo dục nghề nghiệp số 124/2025/QH15 — (1) Trung học nghề là bậc học cùng cấp THPT, đào tạo 3 năm; (2) Trung cấp còn được tuyển học sinh tốt nghiệp THCS đến hết 31/12/2030, trừ lĩnh vực sức khỏe.
+- Lưu ý: Khả năng tuyển sinh của từng trường khác nhau. Hãy xác nhận trực tiếp với trường và so sánh chương trình thực hành bếp thật.
+- Nguồn (cần duyệt, cập nhật 31/12/2026): (1) **Luật Giáo dục nghề nghiệp số 124/2025/QH15** — quy định bậc trung học nghề; Điều 45 cho phép tuyển sinh trung cấp đối với người đã hoàn thành THCS đến hết 31/12/2030, trừ các ngành thuộc lĩnh vực sức khỏe; (2) **Thông tư 79/2026/TT-BGDĐT** — chương trình trung học nghề đối với người có bằng tốt nghiệp THCS là 3 năm học, khối lượng tối thiểu 90 tín chỉ (bậc 3) hoặc 100 tín chỉ (bậc 4).
 
 **Lộ trình 2 — THPT → Cao đẳng / Đại học** *(nhóm "Bằng cấp cao")*
 - Thời gian: **3 năm THPT + 2 – 4 năm đào tạo**
@@ -338,12 +338,12 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 **Lộ trình 3 — Sơ cấp nghề / Học nghề tại nơi làm việc** *(nhóm "Cân bằng chi phí")*
 - Thời gian: **3 – 12 tháng khóa sơ cấp, tùy cơ sở**
 - Chi phí: Cân bằng — một số nơi vừa học vừa làm
-- Mô tả: Học các khóa sơ cấp ngắn hạn về bếp Việt, bếp Âu, bánh hoặc pha chế, kết hợp học nghề và tập nghề tại quán ăn, nhà hàng. Theo **Bộ luật Lao động 2019**, người học nghề, tập nghề để làm việc cho người sử dụng lao động phải từ đủ 14 tuổi; người dưới 18 tuổi bị giới hạn công việc được làm và giờ làm việc, đồng thời được khuyến khích tiếp tục học văn hóa.
+- Mô tả: Học các khóa sơ cấp ngắn hạn về bếp Việt, bếp Âu, bánh hoặc pha chế, kết hợp học nghề và tập nghề tại quán ăn, nhà hàng. Theo **khoản 4 Điều 61 Bộ luật Lao động 2019**, người học nghề hoặc tập nghề để làm việc cho người sử dụng lao động phải từ đủ 14 tuổi và đủ sức khỏe phù hợp. Người chưa đủ 18 tuổi còn là lao động chưa thành niên nên bị giới hạn công việc và giờ làm theo Chương XI của luật.
 - Ưu điểm: Thời gian ngắn, thử được nghề thật trước khi quyết định đường dài · Vừa học vừa làm, giảm áp lực tài chính cho gia đình · Dễ chuyển sang lộ trình khác khi đã có nền
-- Lưu ý: Chứng chỉ sơ cấp có giá trị nhất định khi bắt đầu; hãy coi đây là bước thử và tích lũy, đồng thời vẫn duy trì việc học văn hóa.
-- Nguồn (cần duyệt): Bộ luật Lao động 2019, Điều 61 — người học nghề, tập nghề để làm việc cho người sử dụng lao động phải từ đủ 14 tuổi; người dưới 18 tuổi bị giới hạn công việc và giờ làm việc.
+- Lưu ý: Chứng chỉ sơ cấp giúp bắt đầu làm sớm, nhưng em vẫn nên tiếp tục học văn hóa và hỏi rõ điều kiện lao động với người lớn.
+- Nguồn (cần duyệt, cập nhật 31/12/2026): **Bộ luật Lao động 2019** — khoản 4 Điều 61 (người học nghề, tập nghề phải đủ 14 tuổi trở lên và có đủ sức khỏe phù hợp); Chương XI (Điều 143–147) quy định về lao động chưa thành niên là người chưa đủ 18 tuổi.
 
-### 5.2. Năm bậc thang sự nghiệp (timeline bậc thang)
+### 5.2. 5 bậc thang sự nghiệp (timeline bậc thang)
 - Desktop: 5 nút tròn số 01–05 nằm ngang trên đường nét đứt được tô cam dần khi cuộn; chạm mỗi bậc để chọn, thẻ chi tiết bên dưới cập nhật. Mobile: danh sách dọc 5 bậc, bậc chọn mở rộng. Ghi chú: "Khung tham khảo của ngành, không phải cam kết thời gian cho bất kỳ cá nhân nào."
 - Bậc đã chọn được lưu vào hồ sơ (mặc định hiển thị bậc 01 nếu chưa chọn).
 
@@ -356,11 +356,11 @@ Bảng 2 cột: **Trên phim** (câu nói in nghiêng) | **Trong ca bếp thật
 | 05 | Bếp trưởng | 8+ năm kinh nghiệm | Bếp trưởng điều hành | Chịu trách nhiệm toàn bộ bếp: thực đơn, chi phí, tuyển dụng, đào tạo và an toàn thực phẩm. |
 
 ### 5.3. "Bí kíp nói chuyện với bố mẹ" — 3 mẩu giấy nhớ (sticky notes)
-Ba thẻ giấy nhớ ghim nghiêng nhẹ, có băng dính, tông màu mật ong / xanh ô-liu / cam đất. Mỗi thẻ có nút **Đánh dấu đã đọc** → **Đã nghiền ngẫm xong** (đổi nền tối, lưu vào hồ sơ).
+3 thẻ giấy nhớ ghim nghiêng nhẹ, có băng dính, tông màu mật ong / xanh ô-liu / cam đất. Mỗi thẻ có nút **Đánh dấu đã đọc** → **Đã nghiền ngẫm xong** (đổi nền tối, lưu vào hồ sơ).
 
 | # | Tiêu đề | Nội dung |
 |---|---|---|
-| 1 | Chuẩn bị thông tin thật | Trước khi nói chuyện, hãy tìm hiểu ba việc thật: một ngày làm của đầu bếp, lộ trình học sau THCS và lương khởi điểm. Nói có số liệu thì bố mẹ dễ tin hơn. |
+| 1 | Chuẩn bị thông tin thật | Trước khi nói chuyện, hãy tìm hiểu 3 việc thật: một ngày làm của đầu bếp, lộ trình học sau THCS và lương khởi điểm. Nói có số liệu thì bố mẹ dễ tin hơn. |
 | 2 | Chứng minh bằng hành động | Đừng chỉ nói "con ước mơ làm đầu bếp". Hãy nấu một bữa cơm cho cả nhà, dọn quầy sạch, làm đều vài tuần rồi kể lại cho bố mẹ. |
 | 3 | Đặt phương án dự phòng | Trình bày cả hai phương án: nếu được học nghề ngay thì sao, nếu học THPT rồi mới vào nghề thì sao. Khi bố mẹ thấy bạn đã nghĩ kỹ cho cả hai, cuộc trò chuyện sẽ nhẹ nhàng hơn nhiều. |
 
@@ -368,7 +368,7 @@ Ba thẻ giấy nhớ ghim nghiêng nhẹ, có băng dính, tông màu mật ong
 
 ## 6. MỤC 05 — BẮT ĐẦU HÀNH ĐỘNG & XUẤT HỒ SƠ (trang `/muc-05-hanh-dong`)
 
-**Tiêu đề**: "Bảy ngày tập sự an toàn" · **Dẫn**: "Đọc bản đồ xong chưa đủ — phải đi vài bước thật. Bảy ngày tập sự nhỏ, an toàn, luôn có người lớn ở những việc liên quan tới dao và lửa. Làm ngày nào đóng dấu ngày đó."
+**Tiêu đề**: "7 ngày tập sự an toàn" · **Dẫn**: "Xem xong bản đồ rồi, giờ thử làm vài việc thật. 7 ngày tập sự nhỏ, an toàn; việc nào dùng dao hoặc lửa đều có người lớn bên cạnh. Làm ngày nào đóng dấu ngày đó."
 
 ### 6.1. Thử thách "7 ngày tập sự an toàn"
 - **Bảng punch-card 7 ngày** (1 cột mobile → 2 cột → 3 cột → 4 cột desktop): mỗi ô ghi `NGÀY 01`… kèm thời lượng gợi ý `~x phút` và tiêu đề. Chọn 1 ô để xem chi tiết bên dưới.
@@ -390,7 +390,7 @@ Thiết kế như trang sổ có dòng kẻ ngang, gồm 4 ô nhập (cao tối 
 
 | Trường | Nhãn | Gợi ý (placeholder) | Ghi chú |
 |---|---|---|---|
-| `nameClass` | Tên & Lớp *(bắt buộc để tạo chứng chỉ)* | VD: Minh An · 9A2 | Bấm "Tạo Hồ sơ ước mơ" khi chưa có tên sẽ mở hộp nhập tên; chỉ tạo chứng chỉ sau khi nhập tên thật. Kèm dòng cam kết: "Mọi dữ liệu của hành trình này chỉ lưu trên chính thiết bị này — không gửi lên máy chủ, không quảng cáo, không theo dõi." |
+| `nameClass` | Tên & Lớp *(bắt buộc để tạo chứng chỉ)* | VD: Minh An · 9A2 | Bấm "Tạo Hồ sơ ước mơ" khi chưa có tên sẽ mở hộp nhập tên rồi chuyển sang trang `/ho-so-uoc-mo`; trên trang cũng có nút đổi tên. Kèm dòng cam kết: "Mọi dữ liệu của hành trình này chỉ lưu trên chính thiết bị này — không gửi lên máy chủ, không quảng cáo, không theo dõi." |
 | `goal3Months` | Mục tiêu 3 tháng | VD: Nấu được 3 món chín hoàn toàn cùng người lớn… | Bắt buộc để hoàn thành Mục 05 |
 | `smallStep` | Bước nhỏ tuần này | VD: Mỗi tối thứ 7 phụ nấu một món với mẹ… | Bắt buộc |
 | `shareWith` | Người lớn mình sẽ chia sẻ | VD: Mẹ, cô giáo chủ nhiệm… | Bắt buộc |
@@ -398,22 +398,24 @@ Thiết kế như trang sổ có dòng kẻ ngang, gồm 4 ô nhập (cao tối 
 ### 6.3. Khối CTA "Hồ sơ ước mơ" (nền espresso)
 - Tiêu đề "Gom cả hành trình thành một tờ hồ sơ.", mô tả những gì sẽ có trên hồ sơ, nút lớn **TẠO HỒ SƠ ƯỚC MƠ CỦA TÔI**, ghi chú "Có thể tạo ngay cả khi chưa làm hết — hồ sơ sẽ ghi rõ phần nào còn chờ em quay lại."
 
-### 6.4. Hồ sơ ước mơ — Modal xuất kết quả
-- Mở dạng hộp thoại (tải lười khi bấm), có 2 chế độ (tab):
-  1. **A4 · In / PDF**: bản `PosterA4` tỷ lệ 210×297, 1 trang, khung chứng chỉ kép + đinh góc kim cương, tiêu đề "HỒ SƠ ƯỚC MƠ", dòng "Trao cho học sinh [Tên]", dòng "Đã ghi lại hành trình khám phá nghề đầu bếp qua 5 chặng", dải trạng thái **"Hoàn thành hành trình · x/5 chặng"** hoặc **"Đang trên hành trình · x/5 chặng"**, bảng 5 dòng theo chặng, ghi chú nguồn cần duyệt (nếu chọn lộ trình có nguồn), ngày lập hồ sơ, dòng ký tên "Chữ ký của em", con dấu chứng chỉ (rosette vàng + avatar Sóc). Nút **In / Lưu PDF A4** (chỉ in đúng vùng hồ sơ qua `@media print`).
+### 6.4. Hồ sơ ước mơ — Trang riêng `/ho-so-uoc-mo` (chủ đạo Đảo phù thủy)
+- Là **trang riêng** (không còn là modal), chủ đạo là **Đảo phù thủy** (`theme = phep-thuat`, đảo 3D + trời đêm tím sao), có 3 chế độ (tab):
+  1. **A4 · In / PDF**: bản `PosterA4` tỷ lệ 210×297, 1 trang, khung chứng chỉ kép + đinh góc kim cương, tiêu đề "HỒ SƠ ƯỚC MƠ", dòng "Trao cho học sinh [Tên]", dòng "Hành trình khám phá nghề đầu bếp", dải trạng thái **"Hoàn thành hành trình · x/5 chặng"** hoặc **"Đang trên hành trình · x/5 chặng"**, bảng 5 dòng theo chặng, ngày lập hồ sơ, dòng ký tên "Chữ ký của em", con dấu chứng chỉ (rosette vàng + avatar Sóc). Nút **In / Lưu PDF A4** (chỉ in đúng vùng hồ sơ qua `@media print`).
   2. **9:16 · Ảnh PNG**: bản `PosterStory` dọc, tự động chụp thành ảnh **1080×1920** (`modern-screenshot`) ngay khi mở tab. Nút **Tải ảnh PNG 9:16**, **Chia sẻ / Lưu ảnh** (Web Share nếu trình duyệt hỗ trợ), **Tạo lại ảnh**; trên mobile/trình duyệt trong app (Zalo/Facebook…) luôn hiện ảnh xem trước để nhấn giữ lưu thủ công, kèm gợi ý mở Chrome/Safari.
+  3. **16:9 · Ảnh PNG**: bản `PosterWide` ngang, chụp thành ảnh **1920×1080**, tải PNG 16:9 / chia sẻ.
+- Nút **Tên & lớp** để nhập/đổi tên ngay trên trang; chưa có tên thì tự mở hộp nhập tên trước.
 - Nút **Làm lại từ đầu** (có hộp xác nhận, xóa toàn bộ dữ liệu hành trình trên máy).
-- Hỗ trợ bàn phím (focus trap, Esc đóng), khóa cuộn nền.
+- Hỗ trợ bàn phím (focus trap, Esc đóng hộp xác nhận/nhập tên).
 
 **Nội dung 5 dòng trên hồ sơ** (hàm `buildPosterLines`; chặng nào chưa làm sẽ hiện dòng in nghiêng "Chưa khám phá — quay lại Mục 0x", không bao giờ để trống):
 
 | Dòng | Nguồn dữ liệu | Giá trị hiển thị |
 |---|---|---|
-| 01 · Hiểu mình | Mục 01 | `[Hình mẫu tính cách] · Điểm mạnh: [các điểm mạnh đã chọn]` |
-| 02 · Khám phá | Mục 02 | `Môi trường yêu thích: [các môi trường đã chọn] · Trạm Kiểm Duyệt Cửa Bếp: đã kiểm duyệt X lượt · trung bình Y★` |
-| 03 · Bản đồ tương lai | Mục 03 | `[Lộ trình đã chọn] · Bậc thang hướng tới: [bậc đã chọn]` |
-| 04 · Hành trang | Mục 04 | `Sẵn sàng [x]% · Ưu tiên rèn trước: [2 kỹ năng ưu tiên]` |
-| 05 · Hành động | Mục 05 | `Mục tiêu 3 tháng: … · Bước nhỏ tuần này: … · Sẽ chia sẻ với: … · Thử thách 7 ngày: x/7 ngày` |
+| 01 · Hiểu mình | Mục 01 | `[Danh hiệu hình mẫu tính cách]` |
+| 02 · Khám phá | Mục 02 | `[Các môi trường đã chọn]` (chưa chọn: `Kiểm duyệt X lượt`) |
+| 03 · Bản đồ tương lai | Mục 03 | `[Lộ trình đã chọn] · [bậc đã chọn]` |
+| 04 · Hành trang | Mục 04 | `Sẵn sàng [x]%` |
+| 05 · Hành động | Mục 05 | `[Mục tiêu 3 tháng]` |
 
 ---
 
@@ -467,7 +469,7 @@ src/
     ui/                       # MascotSocMo, MaskReveal, EditorialArt/ImageSlot, PaperGrain, OpeningCurtain, ConfirmDialog
   data/careers/
     chef.ts                   # Toàn bộ nội dung Chủ đề 01 (CareerBlueprint)
-    chef.dishes.ts            # 5 món cho Trạm Kiểm Duyệt + nguồn WHO
+    chef.dishes.ts            # 5 món tóm tắt biên tập (game đầy đủ 10 món ở public/thepass) + nguồn WHO/USDA/QĐ 1246
     index.ts                  # registry nghề, DEFAULT_CAREER_ID = "chef"
   hooks/                      # useJourneyProgress, useFocusTrap, useMediaFlags
   lib/                        # scoring.ts (+ scoring.test.ts), storage.ts, sound.ts, export.ts, utils.ts
@@ -493,7 +495,7 @@ scripts/
 
 ### 8.3. Điểm cần lưu ý khi bảo trì / mở rộng
 - **Thêm nghề mới (Chủ đề 02, 03…)**: tạo file `src/data/careers/<nghe>.ts` theo đúng schema `CareerBlueprint`, đăng ký trong `data/careers/index.ts`; không sửa khung giao diện.
-- **Nội dung có yếu tố pháp lý / an toàn** (lộ trình học theo luật, nhiệt độ an toàn thực phẩm, độ tuổi lao động) đều được gắn `sources` với `needsReview: true` — **cần giáo viên/người phụ trách duyệt trước khi dùng chính thức**; không nên xóa cảnh báo này khỏi giao diện khi chưa xác minh lại.
+- **Nội dung có yếu tố pháp lý / an toàn** (lộ trình học theo luật, nhiệt độ an toàn thực phẩm, độ tuổi lao động) đều được gắn `sources` kèm `sourceUrl`, `verifiedAt` (ngày kiểm chứng, hiện `2026-12-31`) và `needsReview: true` — **cần giáo viên/người phụ trách duyệt trước khi dùng chính thức**; không nên xóa cảnh báo này khỏi giao diện khi chưa xác minh lại. Trang giải thích nguồn và tiếp nhận đính chính nằm ở `/ve-noi-dung` (link trong Footer); ngày kiểm chứng dùng chung lấy từ `src/lib/content-meta.ts`.
 - **Không có backend**: mọi dữ liệu nằm ở trình duyệt; nếu triển khai trên máy dùng chung, dùng nút "Phiên học sinh mới" hoặc banner đầu trang để tránh lẫn dữ liệu bạn học trước.
 - **Game Trạm Kiểm Duyệt** nằm riêng trong `public/thepass/index.html`; giao tiếp với trang chính qua `postMessage` (`thepass:resize`, `thepass:start`, `thepass:exit`, `thepass:finish`; trang chính gửi lại `thepass:fullscreen` để đồng bộ trạng thái phủ toàn màn hình) và chỉ nhận message cùng origin.
 - Khi sửa token màu/font, sửa tại `src/app/globals.css` (nguồn sự thật) và `palette` trong `chef.ts`; tránh hard-code màu mới rải rác.

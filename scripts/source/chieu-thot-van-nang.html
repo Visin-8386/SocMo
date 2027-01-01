@@ -503,7 +503,7 @@ page('Trưởng đoàn giải thích phải có dụng cụ riêng. Chú Tám c�
   +d.body+t.body+counter(528)+d.sleeves+d.hd[1]+clip+fingers(346,448,183,'doan',1.15)+fingers(78,532,90,'tam')+fingers(182,532,90,'tam')+vig
   +say(360,105,'Thịt sống một bộ,\nđồ ăn ngay một bộ.\nGiấy dán không tính!',420,215)
   +say(132,250,'Tôi sai rồi.\nTôi xin làm lại.',132,355)
-  +note(40,592,520,112,['Luật An toàn thực phẩm 2010, Điều 29:','có dụng cụ, đồ chứa đựng riêng','cho thực phẩm sống và thực phẩm chín.'],'#ffe27a',26);
+  +note(40,592,520,112,['Luật ATTP 2010, khoản 1 Điều 29:','có dụng cụ, đồ chứa đựng riêng','cho thực phẩm sống và thực phẩm chín.'],'#ffe27a',26);
 });
 
 /* 14. dọn lại */
@@ -573,7 +573,7 @@ page('Sổ tay của Bống: năm điều nhớ để tránh nhiễm chéo.',()=
   s+=txt(324,98,'SỔ TAY CỦA BỐNG',50,K,'middle','font-family="BG,PH" letter-spacing="1"')+line('M160 114 q164 -12 330 0',6,'#ffc93c');
   rows.forEach((r,i)=>{const y=166+i*82;s+=star(86,y+10,25,'#ffc93c',9,.8,3)+txt(86,y+20,String(i+1),28)+txt(126,y,r[0],25,K,'start')+txt(126,y+30,r[1],25,K,'start');});
   s+=line('M70 572 h480',3,K,'stroke-dasharray="8 10"')+txt(324,606,'Thớt sạch không phải là thớt trông sạch.',27,'#c2362b')
-   +txt(274,646,'Tham khảo: Luật ATTP 55/2010/QH12;',19)+txt(274,668,'WHO, "Năm chìa khóa"; khuyến cáo USDA.',19);
+   +txt(274,630,'Tham khảo: Luật ATTP 55/2010/QH12;',19)+txt(274,652,'WHO — Năm chìa khóa an toàn thực phẩm;',19)+txt(274,674,'khuyến cáo USDA.',19);
   return s+G(520,668,.55,headArt('bong','happy'))+germ(512,118,17,{c:'#c98cf0'});
 });
 

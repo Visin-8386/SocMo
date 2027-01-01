@@ -14,6 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/muc-03-ban-do-tuong-lai", priority: 0.8 },
     { path: "/muc-04-hanh-trang", priority: 0.8 },
     { path: "/muc-05-hanh-dong", priority: 0.8 },
+    { path: "/ho-so-uoc-mo", priority: 0.7 },
+    { path: "/ve-noi-dung", priority: 0.4 },
   ];
   return paths.map(({ path, priority }) => ({
     url: absoluteUrl(path),

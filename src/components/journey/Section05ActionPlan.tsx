@@ -146,8 +146,8 @@ export function Section05ActionPlan() {
       <IslandChapterBanner
         no="05"
         kicker="ĐẢO 05 · BẮT ĐẦU HÀNH ĐỘNG"
-        title="Bảy ngày tập sự an toàn"
-        lead="Xem xong bản đồ rồi, giờ thử làm vài việc thật. Bảy ngày tập sự nhỏ, an toàn; việc nào dùng dao hoặc lửa đều có người lớn bên cạnh. Làm ngày nào đóng dấu ngày đó."
+        title="7 ngày tập sự an toàn"
+        lead="Xem xong bản đồ rồi, giờ thử làm vài việc thật. 7 ngày tập sự nhỏ, an toàn; việc nào dùng dao hoặc lửa đều có người lớn bên cạnh. Làm ngày nào đóng dấu ngày đó."
         theme="keo-ngot"
         islandName="Vương quốc kẹo ngọt"
         titleId="muc-05-title"
@@ -454,10 +454,8 @@ export function Section05ActionPlan() {
               <span className="block italic text-accent-dark">thành một tờ hồ sơ.</span>
             </h2>
             <p className="mt-4 text-[15px] leading-[1.7] text-parchment">
-              Hình mẫu của em, môi trường yêu thích, hai kỹ năng ưu tiên, lối đi đã chọn,
-              kế hoạch ba tháng và thử thách 7 ngày, tất cả nằm gọn trên một trang A4 để in,
-              hoặc một ảnh dọc 9:16 để lưu chia sẻ cùng gia đình. Chặng nào chưa làm sẽ hiện
-              dòng nhắc quay lại, không bị bỏ trống khó hiểu.
+              Một tờ chứng chỉ gọn gàng ghi tên em và những điều em đã khám phá —
+              in A4 hoặc lưu ảnh 9:16 để chia sẻ cùng gia đình.
             </p>
             <button
               type="button"
@@ -471,8 +469,7 @@ export function Section05ActionPlan() {
               {blueprint.ui.posterCta}
             </button>
             <p className="mt-3 text-center text-[12.5px] leading-snug text-parchment/85">
-              Cần nhập Tên &amp; Lớp trước khi tạo chứng chỉ. Có thể tạo ngay cả khi chưa làm hết;
-              hồ sơ sẽ ghi rõ phần nào còn chờ em quay lại.
+              Nhập Tên &amp; Lớp để in lên chứng chỉ. Có thể tạo ngay cả khi chưa làm hết.
             </p>
           </div>
         </div>

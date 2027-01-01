@@ -8,6 +8,7 @@ import { IslandChapterBanner } from "./sky/IslandChapterBanner";
 import { useJourney } from "@/components/layout/JourneyShell";
 import { sound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
+import { formatVerifiedDate } from "@/lib/content-meta";
 
 const NOTE_ROTATIONS = ["sm:rotate-[1.5deg]", "sm:-rotate-[1deg]", "sm:rotate-[1deg]"] as const;
 const NOTE_TONES: Record<StickyNote["tone"], string> = {
@@ -48,7 +49,7 @@ export function Section03FutureMap() {
         no="03"
         kicker="ĐẢO 03 · BẢN ĐỒ TƯƠNG LAI"
         title="Vẽ bản đồ đi từ lớp 9"
-        lead="Ba lối đi thật sau THCS, năm bậc thang sự nghiệp và cách mở lời với bố mẹ. Mỗi người có điều kiện và sở thích khác nhau, nên không có một lối đi chung cho tất cả."
+        lead="3 lối đi thật sau THCS, 5 bậc thang sự nghiệp và cách mở lời với bố mẹ. Mỗi người có điều kiện và sở thích khác nhau, nên không có một lối đi chung cho tất cả."
         theme="sa-mac"
         islandName="Ốc đảo sa mạc"
         titleId="muc-03-title"
@@ -56,7 +57,7 @@ export function Section03FutureMap() {
       <div className="relative mx-auto w-full max-w-wide px-4 py-14 sm:px-5 lg:px-8 lg:py-20">
         {/* 3.1 Lộ trình */}
         <h2 className="mt-12 font-display text-2xl font-medium">
-          3.1 <span className="italic text-accent">Ba lối đi</span> sau THCS
+          3.1 · <span className="italic text-accent">3 lối đi</span> sau THCS
         </h2>
 
         <div
@@ -155,9 +156,12 @@ export function Section03FutureMap() {
                       ).map(([sourceName, source]) => (
                         <p key={sourceName} className="flex items-start gap-1.5 text-[12px] leading-snug text-ink-muted">
                           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-honey-deep" strokeWidth={1.5} aria-hidden="true" />
-                          <span>
+                          <span title={source.statement}>
                             {source.sourceName}
-                            {source.needsReview ? " · Cần giáo viên/phụ huynh duyệt thông tin này" : ""}
+                            {source.verifiedAt
+                              ? ` · Cập nhật ${formatVerifiedDate(source.verifiedAt)}`
+                              : ""}
+                            {source.needsReview ? " · Cần giáo viên/phụ huynh duyệt" : ""}
                             {source.sourceUrl ? (
                               <>
                                 {" · "}
@@ -201,7 +205,7 @@ export function Section03FutureMap() {
 
         {/* 3.2 Bậc thang sự nghiệp */}
         <h2 className="mt-16 font-display text-2xl font-medium">
-          3.2 <span className="italic text-accent">Năm bậc thang</span> sự nghiệp
+          3.2 · <span className="italic text-accent">5 bậc thang</span> sự nghiệp
         </h2>
         <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink-muted">
           Chạm từng bậc để xem vai trò và khoảng thời gian ước tính. Đây là khung tham khảo
@@ -324,7 +328,7 @@ export function Section03FutureMap() {
           3.3 Bí kíp nói chuyện với bố mẹ
         </h2>
         <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ink-muted">
-          Ba mẩu giấy nhớ dán trên tủ lạnh nhà mình. Đánh dấu đã đọc khi em đã nghiền ngẫm xong từng mẩu.
+          3 mẩu giấy nhớ dán trên tủ lạnh nhà mình. Đánh dấu đã đọc khi em đã nghiền ngẫm xong từng mẩu.
         </p>
         <div className="relative z-[5] mt-8 grid gap-5 sm:grid-cols-3 sm:gap-4 lg:gap-6">
           {blueprint.stickyNotes.map((note, i) => {

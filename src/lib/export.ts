@@ -50,8 +50,22 @@ export interface PosterCaptureSize {
   height: number;
 }
 
-/** Chuẩn bị bản clone phẳng ở khổ đích ngoài màn hình từ node poster gốc. */
-function prepareFlatClone(source: HTMLElement, size: PosterCaptureSize): HTMLElement {
+/**
+ * Chuẩn bị bản clone phẳng ở khổ đích từ node poster gốc.
+ * Clone nằm trong một host trong suốt (opacity 0) để không nhấp nháy trên màn hình,
+ * nhưng bản thân clone phải giữ position static/left auto: modern-screenshot chụp lại
+ * chính clone này trong foreignObject, nếu để position fixed + left âm thì ảnh xuất ra
+ * sẽ trống trơn (chỉ còn nền).
+ */
+function prepareFlatClone(
+  source: HTMLElement,
+  size: PosterCaptureSize,
+): { clone: HTMLElement; host: HTMLElement } {
+  const host = document.createElement("div");
+  host.setAttribute("aria-hidden", "true");
+  host.style.cssText =
+    "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;";
+
   const clone = source.cloneNode(true) as HTMLElement;
   clone.removeAttribute("id");
   clone.setAttribute("data-poster-clone", "true");
@@ -63,14 +77,19 @@ function prepareFlatClone(source: HTMLElement, size: PosterCaptureSize): HTMLEle
   clone.style.filter = "none";
   clone.style.mixBlendMode = "normal";
   clone.style.opacity = "1";
-  clone.style.position = "fixed";
-  clone.style.left = "-10000px";
-  clone.style.top = "0";
-  clone.style.zIndex = "-1";
+  clone.style.visibility = "visible";
+  // Giữ position relative trên chính gốc để các khung/đinh góc absolute bên trong
+  // vẫn bám đúng tờ poster khi modern-screenshot dựng lại trong foreignObject.
+  clone.style.position = "relative";
+  clone.style.left = "auto";
+  clone.style.top = "auto";
+  clone.style.zIndex = "auto";
   clone.style.background = "#FAF7F2";
   clone.style.borderRadius = "0";
   clone.style.boxShadow = "none";
-  return clone;
+
+  host.appendChild(clone);
+  return { clone, host };
 }
 
 /**
@@ -83,6 +102,7 @@ export async function capturePosterPng(
   size: PosterCaptureSize = { width: 1080, height: 1920 },
 ): Promise<PosterCaptureResult> {
   let clone: HTMLElement | null = null;
+  let host: HTMLElement | null = null;
   try {
     const { domToPng } = await import("modern-screenshot");
 
@@ -90,8 +110,10 @@ export async function capturePosterPng(
       await document.fonts.ready;
     }
 
-    clone = prepareFlatClone(source, size);
-    document.body.appendChild(clone);
+    const prepared = prepareFlatClone(source, size);
+    clone = prepared.clone;
+    host = prepared.host;
+    document.body.appendChild(host);
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => resolve()),
     );
@@ -120,7 +142,7 @@ export async function capturePosterPng(
       reason: error instanceof Error ? error.message : "capture-failed",
     };
   } finally {
-    clone?.remove();
+    host?.remove();
   }
 }
 

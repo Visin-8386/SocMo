@@ -1287,6 +1287,151 @@
   }
 }
 
+/* ---------- Đảo phù thủy: trang Hồ sơ ước mơ ---------- */
+
+.island-theme-phep-thuat {
+  --t-sky-top: #170d3a;
+  --t-sky-mid: #5b2e9c;
+  --t-sky-bot: #e6d9ff;
+  --t-tint: #f3eeff;
+  --t-card: #fcfaff;
+  --t-accent: #6b2fc4;
+  --t-soft: #e7dbff;
+  --t-line: #d4c2f4;
+  --t-stroke: #2a176b;
+  --t-cta-1: #c6a0ff;
+  --t-cta-2: #7c4dff;
+  --t-cta-text: #1c0b45;
+  --t-dot: rgba(107, 47, 196, 0.14);
+}
+
+.island-theme-phep-thuat {
+  background-color: var(--t-tint);
+  --color-paper: var(--t-card);
+  --color-cream: var(--t-card);
+  --color-linen: var(--t-tint);
+  --color-hairline: var(--t-line);
+  --color-accent: var(--t-accent);
+  --color-accent-deep: var(--t-accent);
+  --color-accent-hover: var(--t-stroke);
+  --color-control: #6f5aa8;
+}
+
+.island-theme-phep-thuat .island-banner {
+  background:
+    radial-gradient(55% 70% at 82% 20%, rgba(186, 150, 255, 0.35) 0%, rgba(186, 150, 255, 0) 70%),
+    linear-gradient(180deg, var(--t-sky-top) 0%, var(--t-sky-mid) 62%, var(--t-sky-bot) 100%);
+  border-bottom-color: var(--t-line);
+}
+
+.island-theme-phep-thuat .island-banner-title {
+  color: #fff7df;
+  -webkit-text-stroke-color: var(--t-stroke);
+  text-shadow: 0 3px 0 var(--t-stroke), 0 8px 16px rgba(10, 4, 40, 0.45);
+}
+
+.island-theme-phep-thuat .island-banner-kicker {
+  color: var(--t-accent);
+}
+
+.island-theme-phep-thuat .island-banner-lead {
+  color: var(--t-stroke);
+}
+
+.island-theme-phep-thuat .text-accent {
+  color: var(--t-accent);
+}
+
+.island-theme-phep-thuat .border-accent {
+  border-color: var(--t-accent);
+}
+
+.island-theme-phep-thuat .bg-accent {
+  background-color: var(--t-accent);
+}
+
+.island-theme-phep-thuat .bg-linen {
+  background-color: var(--t-tint);
+}
+
+.island-theme-phep-thuat .bg-paper {
+  background-color: var(--t-card);
+}
+
+.island-theme-phep-thuat .dot-grid {
+  background-image: radial-gradient(circle, var(--t-dot) 1px, transparent 1.2px);
+}
+
+.island-theme-phep-thuat .sky-header-node {
+  color: var(--t-accent) !important;
+  border-color: var(--t-line) !important;
+}
+
+.island-theme-phep-thuat .sky-header-word {
+  color: var(--t-accent) !important;
+}
+
+/* Hero riêng của trang Hồ sơ ước mơ: trời đêm phép thuật + sao lấp lánh */
+.dream-poster-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 3px solid var(--t-line, #d4c2f4);
+  background:
+    radial-gradient(45% 60% at 78% 30%, rgba(255, 224, 150, 0.32) 0%, rgba(255, 224, 150, 0) 70%),
+    radial-gradient(60% 70% at 12% 100%, rgba(140, 90, 255, 0.4) 0%, rgba(140, 90, 255, 0) 70%),
+    linear-gradient(180deg, #140b33 0%, #3b2079 55%, #7c53c9 100%);
+}
+
+.dream-poster-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.65;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.2px, transparent 1.6px),
+    radial-gradient(circle, rgba(255, 224, 150, 0.9) 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(160, 240, 255, 0.9) 1px, transparent 1.4px);
+  background-size: 86px 86px, 137px 137px, 191px 191px;
+  background-position: 0 0, 34px 58px, 92px 22px;
+}
+
+.dream-poster-hero::after {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: 12%;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 38% 36%, #fffbe6 0%, #ffe9a8 45%, rgba(255, 233, 168, 0) 72%);
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dream-poster-hero::before {
+    opacity: 0.45;
+  }
+}
+
+/* Chứng chỉ luôn giữ bảng màu giấy kem + mực nâu son ổn định,
+   không bị nhuộm theo màu đảo của trang đang đứng. */
+.dream-poster-a4,
+[data-poster-story],
+[data-poster-wide] {
+  --color-paper: #fbf6ec;
+  --color-cream: #fbf6ec;
+  --color-linen: #faf5eb;
+  --color-hairline: #e7d9c1;
+  --color-accent: #a66a1f;
+  --color-accent-deep: #8c4a12;
+  --color-accent-hover: #7a3c0e;
+  --color-ink: #33241a;
+  --color-ink-muted: #6b5a48;
+  --color-ink-faint: #7a6855;
+}
+
 /* ---------- Header kính trên trời (toàn bộ trang) ---------- */
 
 .sky-header {
@@ -1705,8 +1850,10 @@
   box-shadow: 0 4px 0 var(--t-accent, #c25d06);
 }
 
-/* Footer và dải "chặng tiếp theo" cũng theo màu đảo */
-footer.relative {
+/* Footer trang và dải "chặng tiếp theo" cũng theo màu đảo.
+   Chỉ nhắm footer của khung trang (.sky-footer) để không nhuộm nền
+   footer bên trong PosterA4 (chứng chỉ). */
+footer.sky-footer {
   background: linear-gradient(180deg, var(--t-sky-mid, #c9ecff) 0%, var(--t-tint, #e4f6ff) 45%, var(--t-card, #f4fbff) 100%) !important;
   border-top-color: var(--t-line, #ffffff) !important;
 }

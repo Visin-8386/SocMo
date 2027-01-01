@@ -30,7 +30,7 @@ interface HopState {
 }
 
 /**
- * Sóc Dẻ 3D đồng hành: đứng cố định trên màn hình (position: fixed), KHÔNG đuổi
+ * Sóc Mơ 3D đồng hành: đứng cố định trên màn hình (position: fixed), KHÔNG đuổi
  * theo nội dung lúc cuộn nên không bao giờ trễ; chỉ nghiêng nhẹ theo tốc độ (±8°).
  * Sau khi cuộn lắng (140ms không có scroll) mới tính một lần từ hình học đã cache
  * theo toạ độ tài liệu: độ dời ròng >= 0,35 màn hình thì nhảy zigzag sang bên kia,

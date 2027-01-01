@@ -47,8 +47,8 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
             </h1>
 
             <div className="sky-wood-banner">
-              <span className="sky-wood-strong">Khám phá · Trải nghiệm · Định hướng</span>
-              <span className="sky-wood-sub">Cùng Sóc Mơ chinh phục ước mơ của bạn</span>
+              <span className="sky-wood-strong">Khám phá nghề đầu bếp</span>
+              <span className="sky-wood-sub">Cùng Sóc Mơ đi qua 5 chặng hành trình</span>
             </div>
 
             <div>
@@ -94,20 +94,16 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
               />
             </div>
 
-            <aside className="sky-benefits" aria-label="Bạn sẽ được gì trong hành trình">
-              <p className="sky-benefits-title">Bạn sẽ được:</p>
+            <aside className="sky-benefits" aria-label="Trong hành trình có gì">
+              <p className="sky-benefits-title">Trong hành trình có:</p>
               <ul className="sky-benefits-list">
                 <li>
                   <span className="sky-benefit-icon" aria-hidden="true"><ChefHat size={17} /></span>
-                  <span>Tìm hiểu về nghề đầu bếp</span>
-                </li>
-                <li>
-                  <span className="sky-benefit-icon" aria-hidden="true"><Gamepad2 size={17} /></span>
-                  <span>Thử thách kỹ năng qua mini-game</span>
+                  <span>Một ca bếp thật và mini-game soi món</span>
                 </li>
                 <li>
                   <span className="sky-benefit-icon" aria-hidden="true"><Star size={17} /></span>
-                  <span>Khám phá lộ trình học tập &amp; nghề nghiệp</span>
+                  <span>3 lối đi sau THCS và 5 bậc thang nghề</span>
                 </li>
               </ul>
             </aside>
@@ -133,7 +129,7 @@ export function SkyHero({ startRoute, completedCount }: SkyHeroProps) {
               <CuttingBoardArt />
             </div>
             <span className="sky-card-foot">
-              <span>Soi lỗi món ăn · có tính giờ 00:60</span>
+              <span>Soi lỗi món ăn · có tính giờ 01:00</span>
               <span className="sky-card-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
             </span>
           </Link>
@@ -196,7 +192,7 @@ function WorldOfKitchensArt() {
   );
 }
 
-/** Thớt gỗ + cà chua, rau củ, dao bếp và đồng hồ 00:60 — minh hoạ cho thử thách đầu bếp. */
+/** Thớt gỗ + cà chua, rau củ, dao bếp và đồng hồ 01:00 — minh hoạ cho thử thách đầu bếp. */
 function CuttingBoardArt() {
   return (
     <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -312,13 +308,13 @@ function CuttingBoardArt() {
       <path d="M276 84 l2.2 -5.2 2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 Z" fill="#ffffff" opacity="0.9" />
       <path d="M68 60 l1.6 -3.8 1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 Z" fill="#ffffff" opacity="0.8" />
 
-      {/* Đồng hồ tính giờ 00:60 */}
+      {/* Đồng hồ tính giờ 01:00 */}
       <g transform="translate(22 18)">
         <rect x="0" y="3" width="100" height="34" rx="17" fill="#5c2c08" opacity="0.25" />
         <rect x="0" y="0" width="100" height="34" rx="17" fill="url(#cb-timer)" stroke="#ffffff" strokeWidth="2.5" />
         <circle cx="20" cy="17" r="10.5" fill="#ffd45e" stroke="#7c3e0f" strokeWidth="2" />
         <path d="M20 11.5 V17 L24.5 19.5" stroke="#7c3e0f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <text x="62" y="22" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="800" fontFamily="Nunito, system-ui, sans-serif" letterSpacing="0.5">00:60</text>
+        <text x="62" y="22" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="800" fontFamily="Nunito, system-ui, sans-serif" letterSpacing="0.5">01:00</text>
       </g>
     </svg>
   );

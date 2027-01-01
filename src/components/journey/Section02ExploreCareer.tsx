@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import {
@@ -20,6 +21,7 @@ import { EditorialImageSlot } from "@/components/ui/EditorialImageSlot";
 import { IslandChapterBanner } from "./sky/IslandChapterBanner";
 import { useMediaFlags } from "@/hooks/useMediaFlags";
 import { withBasePath } from "@/lib/base-path";
+import { formatVerifiedDate } from "@/lib/content-meta";
 import { sound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
@@ -238,13 +240,24 @@ export function Section02ExploreCareer() {
     ? Math.max(...kitchenEntries.map((entry) => entry.stars))
     : 0;
 
+  // Nguồn an toàn thực phẩm lấy từ blueprint.dishes để phần giới thiệu game
+  // và dữ liệu món dùng chung một danh sách nguồn, có ngày kiểm chứng.
+  const dishSources = Array.from(
+    new Map(
+      blueprint.dishes
+        .flatMap((dish) => dish.sources ?? [])
+        .map((source) => [source.sourceName, source] as const),
+    ).values(),
+  );
+  const dishVerifiedAt = dishSources.find((source) => source.verifiedAt)?.verifiedAt;
+
   return (
     <section id="muc-02" className="sky-chapter island-theme-mua-dong scroll-mt-20" aria-labelledby="muc-02-title">
       <IslandChapterBanner
         no="02"
         kicker={`ĐẢO 02 · KHÁM PHÁ NGHỀ ${blueprint.careerName.toUpperCase()}`}
         title="Một ngày trong bếp thật"
-        lead="Năm mốc giờ dưới đây là một ca làm việc thường gặp. Giờ giấc ở mỗi bếp khác nhau (quán nhỏ, nhà hàng, trường học), nhưng thứ tự công việc đại loại thế này."
+        lead="Trong chặng này, em xem một ca bếp thật, đọc truyện tranh ngắn, so 4 môi trường làm việc với phim ảnh rồi tự soi món ở Trạm Kiểm Duyệt Cửa Bếp. 5 mốc giờ bên dưới chỉ là một ca thường gặp; mỗi bếp có thể khác giờ giấc nhưng thứ tự công việc đại loại như vậy."
         theme="mua-dong"
         islandName="Đảo mùa đông"
         titleId="muc-02-title"
@@ -290,6 +303,33 @@ export function Section02ExploreCareer() {
               <ArrowDown className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </a>
           </div>
+          {dishSources.length > 0 ? (
+            <p className="mt-3 text-[12.5px] leading-relaxed text-parchment/80">
+              Nguồn nhiệt độ &amp; lưu mẫu:{" "}
+              {dishSources.map((source, index) => (
+                <span key={source.sourceName}>
+                  {index > 0 ? " · " : ""}
+                  {source.sourceUrl ? (
+                    <a
+                      href={source.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="underline underline-offset-2"
+                    >
+                      {source.sourceName}
+                    </a>
+                  ) : (
+                    source.sourceName
+                  )}
+                </span>
+              ))}
+              {dishVerifiedAt ? ` · Cập nhật ${formatVerifiedDate(dishVerifiedAt)}` : ""}
+              {" · "}
+              <Link href="/ve-noi-dung" className="underline underline-offset-2">
+                Về nội dung &amp; đính chính
+              </Link>
+            </p>
+          ) : null}
 
           <div ref={timelineRef} className="relative mt-10">
             {/* Desktop/laptop: chọn mốc bên trái, chi tiết sticky bên phải */}
@@ -493,7 +533,7 @@ export function Section02ExploreCareer() {
               2.3 / Môi trường làm việc
             </p>
             <h2 className="mt-4 font-display text-[clamp(1.6rem,4vw,2.6rem)] font-medium leading-[1.12]">
-              Cùng một nghề, <span className="italic text-accent">bốn thế giới khác nhau</span>
+              Cùng một nghề, <span className="italic text-accent">4 thế giới khác nhau</span>
             </h2>
             <p className="mt-3 max-w-[62ch] text-[15.5px] leading-[1.65] text-ink-muted sm:text-base">
               Chạm vào thẻ để lật xem mặt sau: ưu điểm và hạn chế thật của từng môi trường.

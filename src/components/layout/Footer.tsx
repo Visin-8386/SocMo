@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpenText } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { CareerBlueprint } from "@/types/career";
 import { Island, type IslandTheme } from "@/components/journey/sky/Island";
 
@@ -9,12 +9,12 @@ interface FooterProps {
 }
 
 /**
- * Footer "bầu trời về nhà": giữ nguyên các đường dẫn chặng và khe mở rộng
- * cho Chủ đề nghề 02, 03 (Multi-Career Engine), nhưng chuyển sang tông đảo nổi.
+ * Footer "bầu trời về nhà": giữ các đường dẫn chặng và link trang Về nội dung,
+ * chuyển sang tông đảo nổi.
  */
 export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
   return (
-    <footer className="relative z-[2] overflow-hidden border-t-[3px] border-white/80 bg-gradient-to-b from-[#c9ecff] via-[#e4f6ff] to-[#f4fbff] text-ink">
+    <footer className="sky-footer relative z-[2] overflow-hidden border-t-[3px] border-white/80 bg-gradient-to-b from-[#c9ecff] via-[#e4f6ff] to-[#f4fbff] text-ink">
       <div className="mx-auto w-full max-w-wide px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-12 sm:px-5 lg:px-8 lg:pt-16">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div className="max-w-xl">
@@ -26,8 +26,8 @@ export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
               <span className="block italic text-accent">một cú nhảy vọt.</span>
             </h2>
             <p className="mt-4 max-w-[62ch] text-[15px] leading-[1.65] text-ink-muted lg:text-base">
-              Nó đến từ những bước nhỏ được lặp lại mỗi tuần: một món ăn tử tế, một
-              cuốn sổ ghi chép, một cuộc trò chuyện thẳng thắn với người lớn mình tin tưởng.
+              Nó đến từ những bước nhỏ lặp lại mỗi tuần: một món ăn tử tế và một cuộc
+              trò chuyện thẳng thắn với người lớn mình tin tưởng.
             </p>
           </div>
           <div className="w-[min(210px,42vw)] shrink-0" aria-hidden="true">
@@ -51,33 +51,21 @@ export function Footer({ blueprint, islandTheme = "quan-an" }: FooterProps) {
           ))}
         </nav>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-2" aria-label="Các chủ đề nghề tiếp theo">
-          {[
-            { no: "02", label: "Chủ đề nghề tiếp theo", note: "Đang được biên soạn dựa trên cùng khung hành trình 5 chặng." },
-            { no: "03", label: "Chủ đề nghề tiếp theo nữa", note: "Khung hành trình 5 chặng đã sẵn sàng để mở thêm chủ đề nghề mới." },
-          ].map((item) => (
-            <div
-              key={item.no}
-              className="flex items-center gap-4 rounded-2xl border border-hairline bg-white/80 px-5 py-4"
-            >
-              <BookOpenText className="h-6 w-6 shrink-0 text-accent" strokeWidth={1.5} aria-hidden="true" />
-              <div>
-                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
-                  Số {item.no} · {item.label}
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-ink-muted">{item.note}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-6">
           <p className="font-display text-lg italic text-ink">
             Viết lên ước mơ <span className="not-italic text-accent">— Hành trình trở thành {blueprint.careerName.toLowerCase()}.</span>
           </p>
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
-            Dành cho học sinh lớp 9 · Không lưu dữ liệu lên máy chủ
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-muted">
+              Dành cho học sinh lớp 9 · Không lưu dữ liệu lên máy chủ
+            </p>
+            <Link
+              href="/ve-noi-dung"
+              className="font-mono text-[12px] uppercase tracking-[0.12em] text-accent-deep underline underline-offset-2"
+            >
+              Về nội dung &amp; đính chính
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

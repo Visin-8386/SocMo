@@ -189,7 +189,7 @@ export function SkyChapterMap({ blueprint, statuses }: SkyChapterMapProps) {
             <div>
               <p className="sky-next-kicker">{nextChapter ? "Đảo tiếp theo" : "Hoàn tất hành trình"}</p>
               <p className="sky-next-title">
-                {nextChapter ? `${nextChapter.no} · ${nextChapter.label}` : "Em đã đi hết cả năm hòn đảo!"}
+                {nextChapter ? `${nextChapter.no} · ${nextChapter.label}` : "Em đã đi hết cả 5 hòn đảo!"}
               </p>
               <p className="sky-next-sub">
                 {nextChapter

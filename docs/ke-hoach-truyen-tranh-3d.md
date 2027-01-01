@@ -32,7 +32,7 @@ Biến truyện “Hộp mẫu biến mất” từ **một trang web lật ản
 | Lật trang | CSS `perspective: 2400px`, mỗi trang là một tấm phẳng `rotateY(0 → -180deg)` quanh mép trái, 620 ms; mặt sau là nền giấy trống; khối giấy, độ dày, bóng đổ khi lật: **không có** |
 | Màn nhỏ | `stack` (điện thoại dọc) và `split` (ngang thấp) đẩy chữ xuống dưới/bên cạnh tranh → mất hoàn toàn cảm giác trang truyện |
 | Nhúng vào web | iframe cùng origin `hop-mau-bien-mat.html` trong khung `.flipbook-comic-frame` cao `min(78svh, 640px)`, tối thiểu 480 px; `FlipbookComic.tsx` lo toàn màn hình, focus trap, `inert` nền, Esc, postMessage `comic:ready` / `comic:escape` / `comic:goto-thepass`, nút “Mở tab mới” |
-| Tranh | Phong cách 3D hoạt hình (Pixar-like), nhưng **có chữ tiếng Việt nằm sẵn trong ảnh**: “MẪU LƯU · CẤM ĂN”, “CANH / RAU / THỊT KHO”, “2–8°C”, “SỔ LƯU MẪU”, “37°C”…; nhân vật thiếu nhất quán nhỏ (Sóc Dẻ mất nơ đỏ ở trang 3 và 6) |
+| Tranh | Phong cách 3D hoạt hình (Pixar-like), nhưng **có chữ tiếng Việt nằm sẵn trong ảnh**: “MẪU LƯU · CẤM ĂN”, “CANH / RAU / THỊT KHO”, “2–8°C”, “SỔ LƯU MẪU”, “37°C”…; nhân vật thiếu nhất quán nhỏ (Sóc Mơ mất nơ đỏ ở trang 3 và 6) |
 | Hạ tầng | Next.js static export (`output: "export"`, basePath theo `PAGES_BASE_PATH`); `three@0.188.0` đã có trong dependencies và đang được dynamic import cho Sóc 3D và Đảo 3D; font site: Viaoda Libre (tiêu đề) + Be Vietnam Pro (nội dung) + Xanh Mono (nhãn); SW `public/sw.js` bản `v20` precache đúng 1 file HTML truyện, ảnh/font cache-first, file `.js/.css` không được SW chặn |
 
 ### 2.2 Vì sao hiện tại “chưa thật”
@@ -108,7 +108,7 @@ Biến truyện “Hộp mẫu biến mất” từ **một trang web lật ản
 | Spread 3 (p6–p7) | Bếp trưởng “vẫn đang lưu” | Vàng mật `#E6B784`, nắng chéo | Vàng mật |
 | Spread 4 (p8–p9) | Sổ lưu mẫu & câu hỏi | Kem sáng `#ECBC8F`, giấy trắng nổi bật | Kem – trắng |
 | Spread 5 (p10–p11) | 37°C | Hổ phách nóng dần `#E0C8AD`, đỏ cảnh báo chỉ ở chi tiết nhiệt kế/tia | Hổ phách |
-| Spread 6 (p12–p13) | Sóc Dẻ chốt + 3 điều | Hồng dịu chuyển xanh trời trong `#DFF2FF` | Xanh trời non |
+| Spread 6 (p12–p13) | Sóc Mơ chốt + 3 điều | Hồng dịu chuyển xanh trời trong `#DFF2FF` | Xanh trời non |
 | Trang kết (p14–p15) | Hết truyện | Sáng dần như trời hửng, khớp nền `linen` của section | Kem + xanh trời |
 
 ### 4.3 Trang truyện & lời thoại (lettering)
@@ -119,7 +119,7 @@ Biến truyện “Hộp mẫu biến mất” từ **một trang web lật ản
   - Tiêu đề bìa / tên truyện / tiêu đề trang: **Viaoda Libre** (font display của site) + nhũ vàng; giữ đúng nhận diện “Viết lên ước mơ”.
   - Lời kể: hộp caption giấy vàng `#FFF3D6`, viền mực 2 px `#1C1917`, bóng cứng lệch 2 px, chữ Be Vietnam Pro 600, cỡ tương đương 15–16 px ở khung 1280 px.
   - Thoại: bong bóng trắng ngà `#FFFDF8`, viền mực 2,5 px, bán kính lớn, đuôi bong bóng cong (quadratic) chỉ đúng vị trí miệng nhân vật; tên người nói in nhỏ màu `#B93C0B` (giữ như bản hiện tại để học sinh lớp 9 dễ theo dõi trên máy chiếu).
-  - Câu thoại dài (Sóc Dẻ ở panel 1 và panel 6) **tách thành 2–3 bong bóng nối tiếp**, không đổi một chữ nào — vì một bong bóng 24 từ không bao giờ có trong truyện tranh thật.
+  - Câu thoại dài (Sóc Mơ ở panel 1 và panel 6) **tách thành 2–3 bong bóng nối tiếp**, không đổi một chữ nào — vì một bong bóng 24 từ không bao giờ có trong truyện tranh thật.
   - SFX “Ợ~”: nét mực vẽ tay (path SVG + viền kem), không dùng font.
 - **Vùng an toàn**: chữ tránh gáy ±8% bề rộng trang; lề ngoài 7%; không đè số trang; không cắt chữ khi trang cong ở gáy.
 - **Chống tràn chữ**: script/unit test tự động kiểm tra hộp chữ không vượt vùng an toàn và không chồng nhau ở cả 3 cỡ bake (desktop/tablet/mobile); nếu tràn → fail test kèm ảnh chụp trang.
@@ -131,14 +131,14 @@ Vật lý: **1 bìa trước + 8 tờ giấy + 1 bìa sau = 10 lượt lật** (
 
 | Spread | Trang trái | Trang phải | Nội dung | Nguồn dữ liệu |
 |---|---|---|---|---|
-| Bìa trước | — | Bìa cứng | “Hộp mẫu biến mất”, “Truyện tranh 3D · Tập 1”, tem “An toàn thực phẩm”, tranh Sóc Dẻ; gáy in nhũ | Sự kiện hiện có |
-| S0 | Endpaper trước (họa tiết bếp + ô “Cuốn truyện của: ______”) | **p1 — Trang tiêu đề**: tên truyện, “Tập 1 — Khám phá nghề”, 3 chân dung nhân vật (Sóc Dẻ, Em, Bếp trưởng) | Giới thiệu vai trò nhân vật, không thêm dữ kiện |
-| S1 | p2 | p3 | **Panel 1 — 22:00, lời dặn.** Tranh tràn spread đêm tím: bếp vắng, 3 hộp mẫu trên quầy, Sóc Dẻ chỉ vào biển “MẪU LƯU · CẤM ĂN” | `t-2200` / lời hiện tại |
+| Bìa trước | — | Bìa cứng | “Hộp mẫu biến mất”, “Truyện tranh 3D · Tập 1”, tem “An toàn thực phẩm”, tranh Sóc Mơ; gáy in nhũ | Sự kiện hiện có |
+| S0 | Endpaper trước (họa tiết bếp + ô “Cuốn truyện của: ______”) | **p1 — Trang tiêu đề**: tên truyện, “Tập 1 — Khám phá nghề”, 3 chân dung nhân vật (Sóc Mơ, Em, Bếp trưởng) | Giới thiệu vai trò nhân vật, không thêm dữ kiện |
+| S1 | p2 | p3 | **Panel 1 — 22:00, lời dặn.** Tranh tràn spread đêm tím: bếp vắng, 3 hộp mẫu trên quầy, Sóc Mơ chỉ vào biển “MẪU LƯU · CẤM ĂN” | `t-2200` / lời hiện tại |
 | S2 | p4 | p5 | **Panel 2 — 06:30, hộp thịt kho biến mất.** Tủ mở, khoang trống; khoang tủ vẽ lại không chữ, nhãn “CANH / RAU / THỊT KHO” và “2–8°C” là prop | Lời hiện tại |
 | S3 | p6 | p7 | **Panel 3 — “Con cứ ghi là vẫn đang lưu.”** Bếp trưởng ngồi xỉa răng, hộp rỗng trước mặt; trang phải: Em khựng lại, nét mặt nghi ngờ | Lời hiện tại |
 | S4 | p8 | p9 | **Panel 4 — Sổ lưu mẫu.** Em mở sổ, cột nhiệt độ trống; prop “SỔ LƯU MẪU”, “NHIỆT ĐỘ ___ °C” | Lời hiện tại |
 | S5 | p10 | p11 | **Panel 5 — 37°C (spread hero).** Bếp trưởng xoa bụng, tia nhiệt đỏ, nhiệt kế “37°C”; trang phải: SFX “Ợ~” cỡ lớn. **Ứng viên pop-up 3D Phase 6** | Lời hiện tại |
-| S6 | p12 | p13 | **Panel 6 — Sóc Dẻ chốt luật.** Trang trái: Sóc Dẻ đeo kính, giơ tay nhắc; trang phải: infographic **3 điều** (24 giờ · 2–8°C · báo ngay, không giấu) | Lời hiện tại + 3 điều cuối |
+| S6 | p12 | p13 | **Panel 6 — Sóc Mơ chốt luật.** Trang trái: Sóc Mơ đeo kính, giơ tay nhắc; trang phải: infographic **3 điều** (24 giờ · 2–8°C · báo ngay, không giấu) | Lời hiện tại + 3 điều cuối |
 | S7 | p14 | p15 | **p14 — Hết truyện**: tiêu đề “Nhớ 3 điều trước khi rời bếp”, nút **Vào Trạm Kiểm Duyệt**, **Đọc lại từ đầu**. **p15 — Colophon**: nguồn kiến thức (lưu mẫu 24 giờ, 2–8°C), ghi chú “Ấn phẩm nội bộ phục vụ học sinh”, “Viết lên ước mơ” | Dữ liệu hiện có, không thêm số liệu |
 | S8 | p16 | Endpaper sau | **p16 — Ghi chú của em**: 3 dòng kẻ + 3 câu hỏi tự kiểm tra dựa đúng 3 điều (không lưu dữ liệu); endpaper sau họa tiết + lời mời “Lật lại từ đầu” | 3 điều hiện có |
 | Bìa sau | — | Bìa cứng | Blurb ngắn (dùng lại lời giới thiệu đang có ở Section 02), 3 chấm “24 giờ · 2–8°C · báo ngay”, chữ ký “Viết lên ước mơ”, “Tập 1” | Lời giới thiệu hiện có |
@@ -312,7 +312,7 @@ export interface Spread {
 
 ### 6.1 Model sheet (làm trước mọi tranh)
 
-- **Sóc Dẻ**: chuột sóc lông cam, mũ đầu bếp trắng, kính tròn gọng tối, **nơ đỏ** (bắt buộc ở mọi trang), đuôi bông lớn, có sách xanh có sao vàng khi cần — 3 góc: chính diện, 3/4, toàn thân; 4 biểu cảm: thân thiện, nghiêm, hài hước, khích lệ.
+- **Sóc Mơ**: chuột sóc lông cam, mũ đầu bếp trắng, kính tròn gọng tối, **nơ đỏ** (bắt buộc ở mọi trang), đuôi bông lớn, có sách xanh có sao vàng khi cần — 3 góc: chính diện, 3/4, toàn thân; 4 biểu cảm: thân thiện, nghiêm, hài hước, khích lệ.
 - **Em**: học sinh lớp 9 (không cố định giới tính rõ ràng), tóc đen ngắn, tạp dề kem trơn, mũ beret kem, đồng phục đơn giản không logo — 3 góc + biểu cảm (lo lắng, nghiêm, nhẹ nhõm).
 - **Bếp trưởng**: nam trung niên, mũ đầu bếp cao, áo trắng cài hai hàng cúc, khăn cổ cam, ria + chòm râu nhỏ, không huy hiệu chữ — 3 góc + biểu cảm (tỉnh bơ, khựng lại, ngượng).
 - **Bối cảnh**: bộ kit bếp chung (tủ mát, quầy inox, đèn thả, cửa sổ nhìn thành phố) để 6 spread cùng một thế giới; bảng màu lấy từ mục 4.2.
@@ -370,7 +370,7 @@ Giả định: 1 lập trình viên frontend/WebGL + 1 họa sĩ 3D; họa sĩ l
 **Cảm giác & hình ảnh**
 - [ ] Ảnh chụp 1280×640 (khung nhúng) và 1920×1080 (toàn màn hình) cho thấy rõ: bìa cứng có gáy, chồng giấy, trang trái + trang phải, ánh đèn, bóng đổ — người xem lạ mô tả được “đây là cuốn sách” mà không cần giải thích.
 - [ ] Ở giữa lượt lật (p = 0,5) tờ giấy cong rõ, hai mặt hiện đúng tranh, không lộ mặt sau trắng trơn, không rách hình, không z-fighting.
-- [ ] 6 spread + bìa + trang kết hiển thị đúng color script; không trang nào lệch nhân vật (nơ đỏ Sóc Dẻ, kính, mũ, tạp dề Em, khăn cổ bếp trưởng).
+- [ ] 6 spread + bìa + trang kết hiển thị đúng color script; không trang nào lệch nhân vật (nơ đỏ Sóc Mơ, kính, mũ, tạp dề Em, khăn cổ bếp trưởng).
 - [ ] Chữ trên trang sắc nét ở trạng thái nghỉ (so sánh ảnh crop 1:1 với DOM); không chữ nào nằm trong tranh gốc; không lỗi dấu tiếng Việt.
 
 **Chuyển động & tương tác**
@@ -452,12 +452,12 @@ Sau P0, hội đồng nhỏ (giáo viên + học sinh + người làm web) xem *
 
 | Panel | Lời kể | Thoại | SFX |
 |---|---|---|---|
-| 1 | 22 giờ, tan ca. Sóc Dẻ dặn với theo một câu. | Sóc Dẻ: “Ba hộp này là mẫu lưu đấy. Đủ 24 tiếng mới được dọn, CẤM ĂN nghe chưa!” *(tách 2 bong bóng)* | — |
+| 1 | 22 giờ, tan ca. Sóc Mơ dặn với theo một câu. | Sóc Mơ: “Ba hộp này là mẫu lưu đấy. Đủ 24 tiếng mới được dọn, CẤM ĂN nghe chưa!” *(tách 2 bong bóng)* | — |
 | 2 | Sáng hôm sau, 6 giờ 30. Em mở tủ kiểm tra. | Em: “Chú ơi!!! Hộp mẫu thịt kho đâu mất rồi?” | — |
 | 3 | Bếp trưởng đang ngồi xỉa răng. Chú khựng lại. | Bếp trưởng: “…Con cứ ghi là vẫn đang lưu.” | — |
 | 4 | Em mở sổ lưu mẫu, nghiêm mặt hỏi. | Em: “Lưu ở đâu ạ? Sổ ghi cả nhiệt độ nữa mà.” | — |
 | 5 | Chú xoa bụng. Im một lúc lâu. | Bếp trưởng: “Ba mươi bảy độ.” | Ợ~ |
-| 6 | Sóc Dẻ chốt lại một câu. | Sóc Dẻ: “Đừng học chú nha! Mẫu lưu phải để tủ mát 2–8°C, ai lại để trong bụng. Mất mẫu thì báo ngay, đừng giấu.” *(tách 3 bong bóng)* | — |
+| 6 | Sóc Mơ chốt lại một câu. | Sóc Mơ: “Đừng học chú nha! Mẫu lưu phải để tủ mát 2–8°C, ai lại để trong bụng. Mất mẫu thì báo ngay, đừng giấu.” *(tách 3 bong bóng)* | — |
 | Kết | Nhớ 3 điều trước khi rời bếp | ① Giữ mẫu lưu đủ **24 giờ**. ② Bảo quản trong tủ mát **2–8°C**. ③ Mất mẫu phải báo ngay, không giấu. | — |
 
 ## Phụ lục B — Thông số nhanh cho lập trình viên

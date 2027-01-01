@@ -91,7 +91,7 @@ async function main() {
 
     await page.goto(journeyUrl, { waitUntil: "networkidle", timeout: 60000 });
     await page.waitForTimeout(1500);
-    check("Trang tải, tiêu đề đúng", /Việt Lên Ước Mơ|Viết lên ước mơ/i.test(await page.title()));
+    check("Trang tải, tiêu đề đúng", /Viết lên ước mơ/i.test(await page.title()));
     check(
       "Hero H1 + CTA bắt đầu hiện",
       (await page.getByRole("heading", { level: 1, name: /Hành trình trở thành.*ĐẦU BẾP/i }).isVisible()) &&
@@ -111,7 +111,7 @@ async function main() {
       if (mascotState1?.canvas && mascotState1?.state === "wave") break;
       await page.waitForTimeout(300);
     }
-    check("Sóc Dẻ 3D dựng canvas + chào (wave)", mascotState1?.canvas && mascotState1?.state === "wave", JSON.stringify(mascotState1));
+    check("Sóc Mơ 3D dựng canvas + chào (wave)", mascotState1?.canvas && mascotState1?.state === "wave", JSON.stringify(mascotState1));
     const box = await mascot.boundingBox();
     if (box) {
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -119,7 +119,7 @@ async function main() {
       await page.waitForTimeout(700);
     }
     const mascotState2 = await page.evaluate(() => { const el = document.querySelector("soc-mascot-3d"); return el ? el.state : null; });
-    check("Chạm Sóc Dẻ đổi điệu bộ (next -> talk)", mascotState2 === "talk", String(mascotState2));
+    check("Chạm Sóc Mơ đổi điệu bộ (next -> talk)", mascotState2 === "talk", String(mascotState2));
     await shot(page, "01-hero-mascot");
 
     // Âm thanh
@@ -217,7 +217,7 @@ async function main() {
     const ledgerText = (await page.locator("#muc-02").innerText()).toLowerCase();
     check("Ledger desktop đủ Cơ hội + Thách thức", ledgerText.includes("cơ hội") && ledgerText.includes("thách thức") && ledgerText.includes("phim ảnh"));
 
-    // Sóc Dẻ 3D nhảy ziczac: đậu bên trái ở lưới môi trường, rồi nhảy sang bên phải ở khung game
+    // Sóc Mơ 3D nhảy ziczac: đậu bên trái ở lưới môi trường, rồi nhảy sang bên phải ở khung game
     // Đưa sóc về điểm đậu đầu Mục 02 trước để hành trình nhảy tới lưới môi trường diễn ra trọn vẹn
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(2000);
@@ -270,9 +270,9 @@ async function main() {
       const wrap = el?.closest("div.fixed");
       return wrap ? wrap.innerText.trim() === "" : false;
     });
-    check("Không còn dòng chữ dưới chân Sóc Dẻ", captionGone);
+    check("Không còn dòng chữ dưới chân Sóc Mơ", captionGone);
 
-    // Sóc Dẻ 3D tìm điểm đậu khi cuộn tới khung game (màn >=768px)
+    // Sóc Mơ 3D tìm điểm đậu khi cuộn tới khung game (màn >=768px)
     const gameFrameEl = page.locator("iframe[title*='Trạm Kiểm Duyệt']");
     await gameFrameEl.scrollIntoViewIfNeeded();
     await page.waitForTimeout(2400);
@@ -440,8 +440,12 @@ async function main() {
     check("Nút tạo chứng chỉ bị khóa khi tên trống", await submitName.isDisabled());
     await page.locator("#certificate-student-name").fill("An · 9A2");
     await submitName.click();
-    await page.waitForTimeout(1400);
-    check("Sau khi nhập tên -> mở được Poster A4", (await page.locator("#print-root").count()) === 1);
+    await page.waitForURL(/\/ho-so-uoc-mo\/?$/, { timeout: 15000 });
+    await page.waitForTimeout(900);
+    check(
+      "Sau khi nhập tên -> mở trang riêng Hồ sơ ước mơ (A4)",
+      (await page.locator("#print-root").count()) === 1 && /ho-so-uoc-mo/.test(page.url()),
+    );
     await shot(page, "09-poster-a4");
     await page.getByRole("tab", { name: /9:16/ }).click();
     await page.waitForTimeout(600);
@@ -462,9 +466,11 @@ async function main() {
     check("Tải PNG 16:9 xuống máy", /ho-so-uoc-mo-16x9\.png/.test(wideDlName), wideDlName);
     check("Poster ngang 16:9 có node chụp data-poster-wide", (await page.locator("[data-poster-wide]").count()) === 1);
     await shot(page, "10b-poster-wide");
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(700);
-    check("Escape đóng Poster", (await page.locator('[role="dialog"]').count()) === 0);
+    check(
+      "Trang Hồ sơ ước mơ mang chủ đề Đảo phù thủy",
+      (await page.locator(".island-theme-phep-thuat").count()) > 0 &&
+        (await page.locator(".dream-poster-hero").count()) === 1,
+    );
 
     // Sổ tay: mở, Escape, focus trả về
     const notebookBtn = page.locator('button[aria-label^="Sổ tay"]');

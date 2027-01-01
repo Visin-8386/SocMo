@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, prefer-const, @typescript-eslint/no-unused-vars -- mã nguồn engine được bảo toàn nguyên trạng từ bản gốc */
 // @ts-nocheck
-/* Sóc Dẻ 3D — engine mascot dựng bằng Three.js thuần (fur-shell, tự tối ưu FPS,
+/* Sóc Mơ 3D — engine mascot dựng bằng Three.js thuần (fur-shell, tự tối ưu FPS,
    tự pause khi ra khỏi viewport, hỗ trợ prefers-reduced-motion).
    File gốc: soc-mascot-3d.js (bản standalone nạp qua CDN). Bản này bundle cùng
    ứng dụng qua npm `three` để không phát sinh request ra bên thứ ba lúc chạy.

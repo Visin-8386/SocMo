@@ -27,7 +27,7 @@ Claude thực hiện **hai đầu việc tách bạch**:
 
 - 8 file ảnh: `panel-01.png` … `panel-08.png`, mỗi panel khổ **1600×1200** (tỉ lệ 4:3 ngang), nền giấy kem liền mạch.
 - 1 file JSON theo cấu trúc ở mục 5.
-- 1 bản model-sheet: Sóc Dẻ và nhân vật “Em” ở 3 góc độ (mặt trước, nghiêng ¾, toàn thân) trên nền trắng — để các panel sau giữ đúng nhân vật. Nếu công cụ vẽ không làm được model-sheet, thay bằng cam kết dùng nguyên văn chuỗi mô tả nhân vật ở mục 3 trong mọi prompt.
+- 1 bản model-sheet: Sóc Mơ và nhân vật “Em” ở 3 góc độ (mặt trước, nghiêng ¾, toàn thân) trên nền trắng — để các panel sau giữ đúng nhân vật. Nếu công cụ vẽ không làm được model-sheet, thay bằng cam kết dùng nguyên văn chuỗi mô tả nhân vật ở mục 3 trong mọi prompt.
 
 ## 2. Đặc tả chung
 
@@ -44,7 +44,7 @@ Claude thực hiện **hai đầu việc tách bạch**:
 
 ## 3. Nhân vật (dùng nguyên văn chuỗi này trong mọi prompt)
 
-- **Sóc Dẻ (dẫn truyện):** `a cute fluffy orange squirrel mascot wearing a white chef hat, round glasses and a red bow tie, holding a teal book with a gold star on the cover, big bushy tail`
+- **Sóc Mơ (dẫn truyện):** `a cute fluffy orange squirrel mascot wearing a white chef hat, round glasses and a red bow tie, holding a teal book with a gold star on the cover, big bushy tail`
 - **“Em” (nhân vật học sinh phụ bếp):** `a Vietnamese grade-9 student helper in a plain cream apron over a simple school uniform, short black hair, seen mostly from behind or side, face simple and friendly, no school logo or text on clothing` — tránh đặc tả giới tính cố định; đeo tạp dề kem trơn.
 - **Bếp trưởng (mentor, chỉ xuất hiện từ panel 4):** `a kind professional head chef in white double-breasted jacket and tall chef hat, calm instructive gesture, no name badge text`
 
@@ -53,7 +53,7 @@ Claude thực hiện **hai đầu việc tách bạch**:
 Cột “Lời/thoại mẫu” là bản nháp định hướng — Claude được trau chuốt lại cho tự nhiên, miễn giữ đúng ý và giới hạn từ.
 
 ### Panel 01 — Mở đầu: 6:30 sáng, ca bắt đầu
-- Bối cảnh: quầy bếp buổi sớm, đèn ấm, Sóc Dẻ vẫy chào ở cửa bếp.
+- Bối cảnh: quầy bếp buổi sớm, đèn ấm, Sóc Mơ vẫy chào ở cửa bếp.
 - Lời kể mẫu: “6 giờ 30 sáng. Khi cả khu phố còn ngái ngủ, một ca bếp đã bắt đầu.”
 - Thoại Sóc: “Chào em! Hôm nay em phụ ca cùng anh đến tối nhé.”
 - SFX: không có.
@@ -137,7 +137,7 @@ Quy ước: `speaker` chỉ dùng `soc` | `em` | `bep-truong`. Thứ tự panel 
 ## 6. Checklist nghiệm thu trước khi đưa vào web
 
 - [ ] Mỗi panel đúng khổ 1600×1200, nền giấy kem liền mạch, không chữ trong ảnh.
-- [ ] Sóc Dẻ nhất quán mọi panel: mũ đầu bếp trắng, kính tròn, nơ đỏ, đuôi bông lớn, sách bìa xanh đậm có sao vàng.
+- [ ] Sóc Mơ nhất quán mọi panel: mũ đầu bếp trắng, kính tròn, nơ đỏ, đuôi bông lớn, sách bìa xanh đậm có sao vàng.
 - [ ] Không logo trường/tên quán có thật, không chữ rác (pseudo-text) trong tranh.
 - [ ] Thoại ≤ 18 từ/bong bóng; lời kể ≤ 25 từ/ô; dấu tiếng Việt đúng khi lắp bằng font của web.
 - [ ] Việc dao/lửa luôn có người lớn cạnh; không số liệu lương/học phí/pháp luật tự chế.

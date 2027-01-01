@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   ...pageMetadata({
     title: "Hộp mẫu biến mất — truyện tranh 3D · Viết lên ước mơ",
     description:
-      "Đọc truyện tranh 3D “Hộp mẫu biến mất”: đêm 22 giờ tan ca, ba hộp mẫu lưu để trong tủ mát 2–8°C, sáng hôm sau chỉ còn hai. Lật từng trang sách trên bàn bếp, có bản chữ đầy đủ.",
+      "Đọc truyện tranh 3D “Hộp mẫu biến mất”: đêm 22 giờ tan ca, 3 hộp mẫu lưu để trong tủ mát 2–8°C, sáng hôm sau chỉ còn 2. Lật từng trang sách trên bàn bếp, có bản chữ đầy đủ.",
     path: "/truyen-tranh",
   }),
   // Trang đọc riêng của truyện nhúng trong Mục 02 — không lập chỉ mục trùng nội dung.

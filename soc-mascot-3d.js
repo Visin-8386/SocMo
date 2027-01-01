@@ -1,4 +1,4 @@
-/* Sóc Dẻ 3D. Nạp file này bằng thẻ script có type="module"
+/* Sóc Mơ 3D. Nạp file này bằng thẻ script có type="module"
    <soc-mascot-3d size="360"></soc-mascot-3d>
    API: el.play('idle'|'wave'|'jump'|'read'|'idea'|'love'|'talk'|'sleep')
         el.talk(5)   // nhép miệng 5 giây (bỏ trống số = nhép đến khi gọi stop)

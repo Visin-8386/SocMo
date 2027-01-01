@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Mục 04 · Trang bị hành trang — Viết lên ước mơ",
   description:
-    "Balo đầu bếp ba ngăn với mười hai kỹ năng nền của nghề, tự đánh giá mức độ và chọn hai kỹ năng rèn trước.",
+    "Balo đầu bếp 3 ngăn với 12 kỹ năng nền của nghề, tự đánh giá mức độ và chọn 2 kỹ năng rèn trước.",
   path: "/muc-04-hanh-trang",
 });
 

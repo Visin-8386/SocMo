@@ -2,7 +2,7 @@
  * Dữ liệu truyện tranh 3D “Hộp mẫu biến mất” (Tập 1).
  *
  * - Toàn bộ lời kể, thoại, SFX, 3 điều tóm tắt giữ nguyên như bản lật trang cũ
- *   (chỉ tách câu dài của Sóc Dẻ thành nhiều bong bóng; sửa một lỗi ngôi nhân vật
+ *   (chỉ tách câu dài của Sóc Mơ thành nhiều bong bóng; sửa một lỗi ngôi nhân vật
  *   ở p6: “Chú khựng lại” → “Em khựng lại” để khớp thái độ tỉnh bơ của bếp trưởng).
  * - Toạ độ tính theo đơn vị BỀ RỘNG TRANG: x ∈ [0, 1], y ∈ [0, 1.35] (trang 1 : 1,35).
  * - Ảnh gốc là 6 panel 4:3 trong public/comic/art. Mỗi trang cắt một vùng `crop`
@@ -127,7 +127,7 @@ export interface PageLayout {
 export const PANELS: Record<PanelId, { src: string; alt: string }> = {
   1: {
     src: "panel-1",
-    alt: "Đêm ở quầy bếp: đèn thả, cửa sổ đêm và ba hộp mẫu lưu canh, rau, thịt kho dưới biển MẪU LƯU · CẤM ĂN; Sóc Dẻ chỉ tay dặn dò.",
+    alt: "Đêm ở quầy bếp: đèn thả, cửa sổ đêm và ba hộp mẫu lưu canh, rau, thịt kho dưới biển MẪU LƯU · CẤM ĂN; Sóc Mơ chỉ tay dặn dò.",
   },
   2: {
     src: "panel-2",
@@ -135,7 +135,7 @@ export const PANELS: Record<PanelId, { src: string; alt: string }> = {
   },
   3: {
     src: "panel-3",
-    alt: "Bếp trưởng ngồi xỉa răng tỉnh bơ giữa bàn ăn, trước mặt là hộp thịt kho rỗng; Sóc Dẻ và Em đứng cạnh nhìn sang.",
+    alt: "Bếp trưởng ngồi xỉa răng tỉnh bơ giữa bàn ăn, trước mặt là hộp thịt kho rỗng; Sóc Mơ và Em đứng cạnh nhìn sang.",
   },
   4: {
     src: "panel-4",
@@ -147,12 +147,12 @@ export const PANELS: Record<PanelId, { src: string; alt: string }> = {
   },
   6: {
     src: "panel-6",
-    alt: "Sóc Dẻ đeo kính, đội mũ đầu bếp, nơ đỏ, vẫy tay nhắc người đọc.",
+    alt: "Sóc Mơ đeo kính, đội mũ đầu bếp, nơ đỏ, vẫy tay nhắc người đọc.",
   },
 };
 
 export const SPEAKER_NAMES: Record<SpeakerId, string> = {
-  soc: "Sóc Dẻ",
+  soc: "Sóc Mơ",
   em: "Em",
   "bep-truong": "Bếp trưởng",
 };
@@ -200,7 +200,7 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 1,
     side: "right",
     kind: "title",
-    alt: "Trang tiêu đề: Hộp mẫu biến mất — Truyện tranh an toàn thực phẩm, Tập 1. Ba nhân vật: Sóc Dẻ dẫn truyện, Em phụ bếp, Bếp trưởng người hướng dẫn. Đêm 22 giờ tan ca, ba hộp mẫu lưu phải để đủ 24 tiếng; sáng hôm sau chỉ còn hai hộp.",
+    alt: "Trang tiêu đề: Hộp mẫu biến mất — Truyện tranh an toàn thực phẩm, Tập 1. Ba nhân vật: Sóc Mơ dẫn truyện, Em phụ bếp, Bếp trưởng người hướng dẫn. Đêm 22 giờ tan ca, ba hộp mẫu lưu phải để đủ 24 tiếng; sáng hôm sau chỉ còn hai hộp.",
   },
   p2: {
     id: "p2",
@@ -215,7 +215,7 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
       focus: [0.5, 0.52],
     },
     caption: {
-      text: "22 giờ, tan ca. Sóc Dẻ dặn với theo một câu.",
+      text: "22 giờ, tan ca. Sóc Mơ dặn với theo một câu.",
       x: 0.07,
       y: 0.9,
       w: 0.83,
@@ -226,7 +226,7 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 3,
     side: "right",
     kind: "art",
-    alt: "Cận cảnh Sóc Dẻ đeo kính, đội mũ đầu bếp, nơ đỏ, chỉ tay dặn dò.",
+    alt: "Cận cảnh Sóc Mơ đeo kính, đội mũ đầu bếp, nơ đỏ, chỉ tay dặn dò.",
     art: {
       panel: 1,
       crop: [0.58, 0.29, 1, 0.92],
@@ -303,7 +303,7 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 6,
     side: "left",
     kind: "art",
-    alt: "Bếp trưởng ngồi xỉa răng tỉnh bơ trước hộp thịt kho rỗng; Sóc Dẻ và Em đứng bên cạnh, cửa sổ nhìn ra thành phố lúc mặt trời lên.",
+    alt: "Bếp trưởng ngồi xỉa răng tỉnh bơ trước hộp thịt kho rỗng; Sóc Mơ và Em đứng bên cạnh, cửa sổ nhìn ra thành phố lúc mặt trời lên.",
     art: {
       panel: 3,
       crop: [0.04, 0.16, 0.96, 1],
@@ -437,7 +437,7 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 12,
     side: "left",
     kind: "art",
-    alt: "Cận cảnh Sóc Dẻ đeo kính, giơ tay nhắc nhở.",
+    alt: "Cận cảnh Sóc Mơ đeo kính, giơ tay nhắc nhở.",
     art: {
       panel: 6,
       crop: [0.2, 0.32, 0.98, 1],
@@ -445,7 +445,7 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
       focus: [0.3, 0.5],
     },
     caption: {
-      text: "Sóc Dẻ chốt lại một câu.",
+      text: "Sóc Mơ chốt lại một câu.",
       x: 0.07,
       y: 0.062,
       w: 0.58,
@@ -484,7 +484,7 @@ export const PAGES: Partial<Record<PageId, PageLayout>> = {
     folio: 13,
     side: "right",
     kind: "rules",
-    alt: "Trang tổng kết ba điều Sóc Dẻ dặn: giữ mẫu lưu đủ 24 giờ, bảo quản tủ mát 2–8°C, mất mẫu phải báo ngay.",
+    alt: "Trang tổng kết ba điều Sóc Mơ dặn: giữ mẫu lưu đủ 24 giờ, bảo quản tủ mát 2–8°C, mất mẫu phải báo ngay.",
   },
   p14: {
     id: "p14",
@@ -546,7 +546,7 @@ export const SPREADS: Spread[] = [
     mood: "cover",
     label: "Trang tiêu đề",
     announce:
-      "Bìa trong và trang tiêu đề. Hộp mẫu biến mất — Tập 1. Nhân vật: Sóc Dẻ dẫn truyện, Em phụ bếp, Bếp trưởng người hướng dẫn.",
+      "Bìa trong và trang tiêu đề. Hộp mẫu biến mất — Tập 1. Nhân vật: Sóc Mơ dẫn truyện, Em phụ bếp, Bếp trưởng người hướng dẫn.",
   },
   {
     id: "s1",
@@ -554,7 +554,7 @@ export const SPREADS: Spread[] = [
     mood: "night",
     label: "Trang 2–3",
     announce:
-      "Trang 2 và 3. 22 giờ, tan ca. Sóc Dẻ dặn với theo một câu. Sóc Dẻ: Ba hộp này là mẫu lưu đấy. Đủ 24 tiếng mới được dọn, CẤM ĂN nghe chưa!",
+      "Trang 2 và 3. 22 giờ, tan ca. Sóc Mơ dặn với theo một câu. Sóc Mơ: Ba hộp này là mẫu lưu đấy. Đủ 24 tiếng mới được dọn, CẤM ĂN nghe chưa!",
   },
   {
     id: "s2",
@@ -594,7 +594,7 @@ export const SPREADS: Spread[] = [
     mood: "amber",
     label: "Trang 12–13",
     announce:
-      "Trang 12 và 13. Sóc Dẻ chốt lại một câu. Sóc Dẻ: Đừng học chú nha! Mẫu lưu phải để tủ mát 2–8°C, ai lại để trong bụng. Mất mẫu thì báo ngay, đừng giấu. Ba điều cần nhớ: " +
+      "Trang 12 và 13. Sóc Mơ chốt lại một câu. Sóc Mơ: Đừng học chú nha! Mẫu lưu phải để tủ mát 2–8°C, ai lại để trong bụng. Mất mẫu thì báo ngay, đừng giấu. Ba điều cần nhớ: " +
       RULES.join(" "),
   },
   {
@@ -624,7 +624,7 @@ export const STORY = {
   cast: [
     {
       who: "soc" as SpeakerId,
-      name: "Sóc Dẻ",
+      name: "Sóc Mơ",
       role: "Dẫn truyện",
       panel: 6 as PanelId,
       crop: [0.18, 0.42, 0.72, 0.98] as [number, number, number, number],
@@ -645,9 +645,9 @@ export const STORY = {
     },
   ],
   blurb:
-    "Đêm đó, 22 giờ tan ca, Sóc Dẻ dặn ba hộp mẫu lưu phải để đủ 24 tiếng. Sáng hôm sau, chỉ còn lại hai hộp. Bếp trưởng ngồi tỉnh bơ bảo “vẫn đang lưu” — em có tin không?",
+    "Đêm đó, 22 giờ tan ca, Sóc Mơ dặn ba hộp mẫu lưu phải để đủ 24 tiếng. Sáng hôm sau, chỉ còn lại hai hộp. Bếp trưởng ngồi tỉnh bơ bảo “vẫn đang lưu” — em có tin không?",
   coverAlt:
-    "Bìa truyện Hộp mẫu biến mất: Sóc Dẻ đeo kính, đội mũ đầu bếp, đeo nơ đỏ, vẫy tay chào người đọc.",
+    "Bìa truyện Hộp mẫu biến mất: Sóc Mơ đeo kính, đội mũ đầu bếp, đeo nơ đỏ, vẫy tay chào người đọc.",
   rules: RULES,
   endTitle: "Nhớ 3 điều trước khi rời bếp",
   endKicker: "Hết truyện",
@@ -656,6 +656,7 @@ export const STORY = {
     "Truyện tranh 3D · Khám phá nghề đầu bếp",
     "Ấn phẩm nội bộ phục vụ học sinh.",
     "Kiến thức trong truyện: giữ mẫu lưu thức ăn đủ 24 giờ; bảo quản trong tủ mát 2–8°C; mất mẫu phải báo ngay, không giấu.",
+    "Tham khảo: Quyết định 1246/QĐ-BYT (2017) — Bộ Y tế.",
   ],
   notesPrompts: [
     "Điều em nhớ nhất sau khi đọc truyện:",

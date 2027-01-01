@@ -4,7 +4,6 @@ import {
   buildPosterLines,
   posterCompletion,
   posterDisplayName,
-  posterReviewSources,
 } from "./buildSummary";
 import { PosterSeal } from "./PosterSeal";
 
@@ -29,7 +28,6 @@ const FRAME_INK = "#33241A";
 export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
   const lines = buildPosterLines(blueprint, state);
   const displayName = posterDisplayName(state);
-  const reviewSources = posterReviewSources(blueprint, state);
   const completion = posterCompletion(blueprint, state);
   const now = new Date();
   const dateLine = `Ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
@@ -73,7 +71,7 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
         />
       ))}
 
-      <div className="relative flex flex-1 px-[5cqw] py-[2.6cqw]">
+      <div className="relative flex flex-1 px-[5cqw] pb-[3.6cqw] pt-[3cqw]">
         {/* Cột trái: danh hiệu + người nhận + chữ ký */}
         <div className="flex w-[31%] shrink-0 flex-col">
           <p
@@ -85,9 +83,6 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
           <h3 className="mt-[1.6cqw] whitespace-nowrap font-display text-[3.4cqw] font-medium uppercase leading-[1.05] tracking-[0.03em]">
             Hồ sơ ước mơ
           </h3>
-          <p className="mt-[1cqw] line-clamp-2 font-display text-[1.8cqw] italic leading-[1.3] text-accent-deep">
-            {blueprint.hero.titleLines.join(" ")}
-          </p>
           <div aria-hidden="true" className="mt-[1.8cqw] flex w-[62%] items-center gap-[0.8cqw]">
             <span className="h-px flex-1" style={{ backgroundColor: GOLD }} />
             <span className="block h-[0.8cqw] w-[0.8cqw] rotate-45" style={{ backgroundColor: GOLD }} />
@@ -99,8 +94,7 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
             {displayName}
           </p>
           <p className="mt-[1cqw] line-clamp-2 text-[1.75cqw] leading-[1.45] text-ink-muted">
-            Đã ghi lại hành trình khám phá nghề {blueprint.careerName.toLowerCase()} qua{" "}
-            {blueprint.chapters.length} chặng
+            Hành trình khám phá nghề {blueprint.careerName.toLowerCase()}
           </p>
           <p className="mt-[1.6cqw]">
             <span
@@ -144,13 +138,13 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
           <p className="font-mono text-[1.7cqw] uppercase tracking-[0.22em] text-accent-deep">
             Hành trình {blueprint.chapters.length} chặng
           </p>
-          <dl className="mt-[1cqw] flex-1 divide-y divide-hairline border-y border-hairline">
+          <dl className="mt-[1cqw] flex flex-1 flex-col divide-y divide-hairline border-y border-hairline">
             {lines.map((line) => {
               const pending = line.value.startsWith("Chưa khám phá");
               return (
                 <div
                   key={line.no}
-                  className="grid grid-cols-[24%_minmax(0,1fr)] items-start gap-[4%] py-[0.95cqw]"
+                  className="grid flex-1 grid-cols-[24%_minmax(0,1fr)] items-center gap-[4%] py-[0.6cqw]"
                 >
                   <dt className="flex flex-wrap items-baseline gap-x-[1cqw]">
                     <span
@@ -164,11 +158,11 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
                     </span>
                   </dt>
                   <dd
-                    className={`line-clamp-3 leading-[1.4] ${
-                      line.value.length > 170
-                        ? "text-[1.35cqw]"
-                        : line.value.length > 110
-                          ? "text-[1.45cqw]"
+                    className={`line-clamp-2 leading-[1.4] ${
+                      line.value.length > 95
+                        ? "text-[1.3cqw]"
+                        : line.value.length > 60
+                          ? "text-[1.38cqw]"
                           : "text-[1.55cqw]"
                     } ${
                       pending ? "italic text-ink-muted" : "font-medium text-ink"
@@ -181,15 +175,8 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
             })}
           </dl>
 
-          {reviewSources.length > 0 ? (
-            <p className="mt-[1.6cqw] text-[1.6cqw] italic leading-relaxed text-ink-muted">
-              Thông tin lộ trình tham chiếu: {reviewSources.join(" · ")} — cần giáo viên/phụ huynh duyệt trước
-              khi dùng chính thức.
-            </p>
-          ) : null}
-          <p className="mt-auto line-clamp-2 max-w-[92%] pt-[1.2cqw] text-[1.55cqw] leading-[1.5] text-ink-muted">
-            Hồ sơ này do chính học sinh tạo trong hành trình “Viết lên ước mơ”. Dữ liệu chỉ được lưu trên thiết
-            bị của học sinh và không gửi đi nơi khác.
+          <p className="mt-auto pt-[1.6cqw] font-mono text-[1.4cqw] uppercase tracking-[0.16em] text-ink-muted">
+            Viết lên ước mơ
           </p>
         </div>
       </div>

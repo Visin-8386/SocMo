@@ -44,7 +44,7 @@ export interface MascotApi {
 type SocMascotElement = HTMLElement & MascotApi;
 
 /**
- * Sóc Dẻ 3D (mascot đầu bếp) — lazy-load engine Three.js trong effect
+ * Sóc Mơ 3D (mascot đầu bếp) — lazy-load engine Three.js trong effect
  * nên chunk 3D chỉ tải sau khi Hero hiển thị, không chặn tải trang chính.
  * Engine tự: pause khi ra khỏi viewport, giảm độ phân giải khi FPS thấp,
  * tôn trọng prefers-reduced-motion, nắm kéo để di chuyển + Shift/đ chuột phải để xoay
@@ -57,13 +57,13 @@ export function SocMascot3D(props: SocMascot3DProps) {
     autoWave = false,
     initialState = "idle",
     onStateChange,
-    label = "Sóc Dẻ 3D — nắm kéo để đặt sóc, Shift + kéo để xoay, nhấp để chơi cùng Sóc",
+    label = "Sóc Mơ 3D — nắm kéo để đặt sóc, Shift + kéo để xoay, nhấp để chơi cùng Sóc",
     apiRef,
     decorative = false,
   } = props;
   const flags = useMediaFlags();
   // Màn hẹp / cảm ứng / giảm chuyển động: không tải engine Three.js —
-  // hiện ảnh tĩnh nền trong suốt render từ chính model Sóc Dẻ 3D.
+  // hiện ảnh tĩnh nền trong suốt render từ chính model Sóc Mơ 3D.
   const useStatic = flags.narrow || flags.coarsePointer || flags.reducedMotion;
 
   if (!flags.mounted || useStatic) {
@@ -103,7 +103,7 @@ function SocMascot3DEngine({
   autoWave = false,
   initialState = "idle",
   onStateChange,
-  label = "Sóc Dẻ 3D — nắm kéo để đặt sóc, Shift + kéo để xoay, nhấp để chơi cùng Sóc",
+  label = "Sóc Mơ 3D — nắm kéo để đặt sóc, Shift + kéo để xoay, nhấp để chơi cùng Sóc",
   apiRef,
   decorative = false,
 }: SocMascot3DProps) {

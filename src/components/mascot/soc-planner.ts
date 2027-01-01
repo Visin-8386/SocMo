@@ -1,5 +1,5 @@
 /**
- * Bộ lập kế hoạch chỗ đứng cho Sóc Dẻ đồng hành — thuần, không DOM, không React.
+ * Bộ lập kế hoạch chỗ đứng cho Sóc Mơ đồng hành — thuần, không DOM, không React.
  * Toạ độ đầu vào là toạ độ viewport (đã trừ scrollY khi lập kế hoạch).
  * rects: [l, t, r, b, weight]; weight 3 = bấm được (nút/link/ô nhập/iframe),
  * 2 = h1–h3, 1 = chữ khác, 0.5 = ảnh/svg/canvas >= 48px.
