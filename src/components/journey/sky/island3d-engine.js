@@ -170,7 +170,7 @@ export function createIslandEngine() {
 
   /* đảo vệ tinh */
   function satellites(th,deco){
-    [[-9.8,1.2,-1,1.3],[9.6,-2.8,2,1.25],[-6.8,-5.6,3.2,.75],[8.4,-5.8,-2.4,.8],[4.2,2.8,-9.5,1]].forEach(([x,y,z,s],i)=>{
+    [[-13.2,1.2,-1,1.55],[12.8,-3.2,2,1.45],[-8.8,-7.6,4,.8],[11.2,-7.8,-3,.85],[5,3.5,-13,1.1]].forEach(([x,y,z,s],i)=>{
       const g=moving(b=>{
         const e=a=>1+.12*Math.sin(a*5+i);
         b.add(strip([a=>[0,.05,0],a=>polar(a,e(a),0),a=>polar(a,e(a)+.1,-.18),a=>polar(a,e(a)*.85,-.3-.12*Math.max(0,Math.sin(a*9)))],36),th.lip);
@@ -187,7 +187,7 @@ export function createIslandEngine() {
     for(let i=0;i<5;i++){
       const g=moving(b=>{for(let k=0;k<7;k++)b.ball(k*.55-1.6+rnd(-.2,.2),rnd(-.12,.25),rnd(-.4,.4),rnd(.35,.75)*(k>0&&k<6?1:.6),col,{d:2,s:[1,.72,1]})});
       g.children.forEach(m=>m.castShadow=false);
-      const r=rnd(8,9.8),a0=i/5*TAU+rnd(),y=rnd(-2.5,4.5);g.scale.setScalar(rnd(.4,.65));
+      const r=rnd(14,19),a0=i/5*TAU+rnd(),y=rnd(-6,8);g.scale.setScalar(rnd(.55,.95));
       X.anim.push(t=>{const a=a0+t*.025;g.position.set(Math.cos(a)*r,y,Math.sin(a)*r);g.rotation.y=-a+PI/2});
     }
   }
@@ -763,7 +763,7 @@ export function createIslandEngine() {
     scatter(10,.4,(x,z)=>bush(x,z,rnd(.25,.42),[0x2f7a90,0x3f9aa8,0x5a58b0],[0x8dfff0,0xff9ae8,0xffe36b]));
     scatter(14,.2,(x,z)=>mushroom(x,z,rnd(.3,.6),pick([0x35d8ff,0xb44cff,0xff5ac8]),0xffffff,RNG()<.5));
     grass([0x4fb8a0,0x67d0b4,0x6a72c8],1500,[0xbffcff,0xff9ae8,0xffe36b,0xc9a8ff],120);
-    const moon=moving(()=>{X.bag.ball(0,0,0,1.5,0xfff6cf,{d:4,m:'glow'});[[.5,.3,.3],[-.4,-.5,.24],[-.3,.6,.18]].forEach(([x,y,r])=>X.bag.ball(x,y,1.33,r,0xe8dca8,{m:'glow',s:[1,1,.4]}))});moon.position.set(-6.5,5.5,-5.5);moon.lookAt(0,4,20);glow(-6.5,5.5,-5.5,3,0xfff0b0,.6);
+    const moon=moving(()=>{X.bag.ball(0,0,0,1.5,0xfff6cf,{d:4,m:'glow'});[[.5,.3,.3],[-.4,-.5,.24],[-.3,.6,.18]].forEach(([x,y,r])=>X.bag.ball(x,y,1.33,r,0xe8dca8,{m:'glow',s:[1,1,.4]}))});moon.position.set(-11,9,-10);moon.lookAt(0,4,20);glow(-11,9,-10,8,0xfff0b0,.6);
     particles(150,[0xfff38a,0x8dfff0,0xff9ae8],{size:.045,rise:true});
     satellites(this,i=>{i%2?mushroom(0,0,1.2,pick([0x35d8ff,0xff5ac8]),0xffffff,true):crystal(0,.6,0,1.4,0x6dfff0)});
    }},
@@ -965,34 +965,27 @@ export function createIslandEngine() {
   let interacted = false;
   const FOCUS = new THREE.Vector3(0, -0.9, 0);
   controls.target.copy(FOCUS);
-  // Giới hạn góc dọc: vẫn xoay tròn 360° tự do nhưng không lật lên/xuống cực đoan
-  // làm biến mất mặt trên của đảo (cây, nhà, tháp...).
-  controls.minPolarAngle = Math.PI * 0.25;
-  controls.maxPolarAngle = Math.PI * 0.47;
+  // Không khóa góc dọc: xoay tự do 360° như trước (kể cả nhìn từ dưới đáy đảo).
+  controls.minPolarAngle = 0;
+  controls.maxPolarAngle = Math.PI;
 
   let sceneRadius = 12.5;
-  /** Đo độ phủ thực tế của cảnh theo trục ngang (bán kính quay quanh trục Y) và
-      trục dọc, bỏ hạt bay & đuôi thác mờ: dùng làm khung an toàn cho MỌI theme
-      ở mọi góc xoay mà không làm đảo bị thu nhỏ quá mức. */
+  /** Đo hình cầu bao quanh TOÀN BỘ cảnh thật (đảo + vệ tinh + mây + trăng + quầng sáng,
+      bỏ chỉ hạt tuyết/sao nền bay tự do) để mở rộng khung camera đủ chứa mọi góc xoay. */
   const fitRadius = () => {
     if (!X) return;
-    let maxRadial = 0, maxVertical = 0;
-    const box = new THREE.Box3();
+    let maxR = 0;
     for (const t of [0, 1.7, 3.4, 5.1]) {
       for (const f of X.anim) f(t, 0);
       X.root.updateMatrixWorld(true);
       for (const child of X.root.children) {
         if (child.isInstancedMesh) continue;
-        box.setFromObject(child);
-        box.min.y = Math.max(box.min.y, -9);
-        box.max.y = Math.min(box.max.y, 11);
-        const rx = Math.max(Math.abs(box.min.x), Math.abs(box.max.x));
-        const rz = Math.max(Math.abs(box.min.z), Math.abs(box.max.z));
-        maxRadial = Math.max(maxRadial, Math.hypot(rx, rz));
-        maxVertical = Math.max(maxVertical, Math.abs(box.min.y - FOCUS.y), Math.abs(box.max.y - FOCUS.y));
+        const sph = new THREE.Box3().setFromObject(child).getBoundingSphere(new THREE.Sphere());
+        maxR = Math.max(maxR, sph.radius + sph.center.distanceTo(FOCUS));
       }
     }
-    sceneRadius = THREE.MathUtils.clamp(Math.max(maxRadial, maxVertical), 11, 13.5);
+    sceneRadius = maxR;
+    canvas.dataset.fit = maxR.toFixed(1);
     for (const f of X.anim) f(0, 0);
   };
   const frame = () => {

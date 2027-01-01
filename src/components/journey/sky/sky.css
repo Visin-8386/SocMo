@@ -1276,6 +1276,12 @@
   flex: none;
 }
 
+@media (min-width: 1024px) {
+  .island-banner-art {
+    width: 380px;
+  }
+}
+
 .island-banner-art .island-3d-stage {
   aspect-ratio: 1.25 / 1;
 }
