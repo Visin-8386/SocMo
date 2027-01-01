@@ -26,7 +26,7 @@ interface PageMetadataInput {
  */
 export function pageMetadata({ title, description, path }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
-  const image = absoluteUrl("/og-cover.jpg");
+  const image = absoluteUrl("/og-cover-v2.jpg");
   return {
     title,
     description,

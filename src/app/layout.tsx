@@ -46,7 +46,7 @@ const SITE_DESCRIPTION =
 
 // Next.js không tự thêm basePath cho URL trong metadata (manifest, icon, ảnh OG)
 // nên phải tự gắn — nếu không, khi deploy ở thư mục con (/SocMo) các URL này sẽ 404.
-const OG_IMAGE = withBasePath("/og-cover.jpg");
+const OG_IMAGE = withBasePath("/og-cover-v2.jpg");
 
 const WEBSITE_JSON_LD = JSON.stringify({
   "@context": "https://schema.org",
