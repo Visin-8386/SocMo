@@ -315,7 +315,13 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       setMode("article");
       return;
     }
-    renderer.setSourceSize(dims.width, dims.height);
+    // Khớp backing-store canvas với viewport×DPR (capped theo tier): ảnh nguồn hd vẫn sắc
+    // 1920×1080 nhưng mỗi khung chỉ vẽ/composite đúng số pixel màn hình thật, không vẽ thừa
+    // 2× rồi mới co lại bằng CSS → giảm đáng kể tải GPU/CPU trên laptop mà không mờ thêm.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const canvasW = Math.max(1, Math.min(dims.width, Math.round((stage.clientWidth || window.innerWidth) * dpr)));
+    const canvasH = Math.max(1, Math.min(dims.height, Math.round((stage.clientHeight || window.innerHeight) * dpr)));
+    renderer.setSourceSize(canvasW, canvasH);
 
     let disposed = false;
 

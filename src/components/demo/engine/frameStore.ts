@@ -128,7 +128,7 @@ export class CinemaFrameStore {
     this.blobs = new Array<Blob | null>(this.total).fill(null);
     this.lru = new FrameLRU<CanvasImageSource>(this.opts.cacheSize, (source) => this.releaseSource(source));
     // Cửa sổ giải mã trước/sau quanh vị trí đang hiển thị, vừa trong LRU để bitmap
-    // giải mã sớm không đẩy chính khung đang vẽ ra ngoài (hd cache 16 → 8+3+1=12).
+    // giải mã sớm không đẩy chính khung đang vẽ ra ngoài (hd cache 12 → 6+2+1=9).
     this.decodeAhead = Math.max(4, Math.floor(this.opts.cacheSize / 2));
     this.decodeBehind = Math.max(2, Math.floor(this.opts.cacheSize / 5));
   }

@@ -122,7 +122,7 @@ export const CINEMA_TUNING = {
    *  rồi mới nạp nền trước khi SW đăng ký ở 2,5 s. */
   keyPrefetchDelayMs: 2000,
   /** Nhiều kết nối đồng thời hơn (HTTP/2): trên RTT ~150–250ms, 6 kết nối chỉ ~24–40 khung/s. */
-  concurrency: 10,
+  concurrency: 6,
   maxFailRatio: 0.1,
   settleEpsilon: 0.0003,
 } as const;
@@ -144,7 +144,7 @@ export const CINEMA_TIERS: Record<
   CinemaTier,
   { width: number; height: number; pad: number; bytes: number; cacheSize: number; frameDivisor: number }
 > = {
-  hd: { width: 1920, height: 1080, pad: 3, bytes: 15_266_148, cacheSize: 16, frameDivisor: 1 },
+  hd: { width: 1920, height: 1080, pad: 3, bytes: 15_266_148, cacheSize: 12, frameDivisor: 1 },
   md: { width: 1280, height: 720, pad: 3, bytes: 8_450_370, cacheSize: 20, frameDivisor: 1 },
   sm: { width: 854, height: 480, pad: 3, bytes: 5_012_822, cacheSize: 24, frameDivisor: 2 },
 };
