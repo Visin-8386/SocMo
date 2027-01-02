@@ -52,9 +52,10 @@ INTERPOLATION = 2
 
 # (ten tier, rong, cao, chat luong webp, ngan sach byte, do net unsharp, sigma blur)
 # uu tien net tren man hinh that (ban q55/1024 bi mo khi phong to toan man hinh):
-# runtime chi tai 216 khung that (chi so chan) — hd ~10,5 MB, md ~8,2 MB, sm ~2,5 MB.
+# runtime chi tai 216 khung that (chi so chan) — hd 1920x1080 q74 (1:1 man Full HD),
+# md ~8,2 MB, sm ~2,5 MB.
 TIERS = [
-    ("hd", 1600, 900, 64, 26_000_000, 0.42, 1.1),
+    ("hd", 1920, 1080, 74, 30_000_000, 0.42, 1.1),
     ("md", 1280, 720, 64, 22_000_000, 0.42, 1.1),
     ("sm", 854, 480, 64, 14_000_000, 0.30, 1.0),
 ]

@@ -53,7 +53,7 @@ export const CINEMA_DELIVERY = {
 /** Có tiền tố basePath để chạy được cả ở GitHub Pages dạng thư mục con (/SocMo). */
 export const CINEMA_ASSET_BASE = withBasePath("/media/cuon");
 /** Phiên bản bộ asset — đổi khi thay khung/still để không trúng cache cũ (SW, CDN). */
-export const CINEMA_ASSET_VERSION = 6;
+export const CINEMA_ASSET_VERSION = 7;
 
 /** URL đầy đủ (có version) cho một file tương đối trong public/media/cuon. */
 export function cuonAssetUrl(rel: string): string {
@@ -132,11 +132,11 @@ export type CinemaTier = "hd" | "md" | "sm";
 /**
  * Kích thước canvas theo tier (khớp manifest.json, v5 — nét trên màn hình thật,
  * không phóng to từ ảnh nhỏ):
- *  - hd: 1600×900 q=64 — màn Retina / rộng ≥ 1900 CSS px.
- *  - md: 1280×720 q=64 — laptop phổ thông DPR 1 (gần 1:1 với viewport 1280–1366).
+ *  - hd: 1920×1080 q=74 — laptop/1080p/Retina ≥ 1360 px thiết bị (1:1 màn Full HD).
+ *  - md: 1280×720 q=64 — màn nhỏ hơn / thiết bị trung bình.
  *  - sm: 854×480 q=64 — điện thoại / mạng chậm.
  * `bytes` là tổng các file trên đĩa (216 khung chẵn/tier):
- * hd 10,3 MB (216 khung, 24 fps) · md 8,1 MB (216 khung, 24 fps) · sm 4,8 MB
+ * hd 14,6 MB (216 khung, 24 fps) · md 8,1 MB (216 khung, 24 fps) · sm 4,8 MB
  * (216 khung trên đĩa, 108 khung runtime sau `frameDivisor: 2` → 12 fps, asset 0, 4, …, 428).
  * `cacheSize` là số bitmap giải mã giữ trong LRU (RAM ≈ cacheSize × width × height × 4 byte).
  */
@@ -144,7 +144,7 @@ export const CINEMA_TIERS: Record<
   CinemaTier,
   { width: number; height: number; pad: number; bytes: number; cacheSize: number; frameDivisor: number }
 > = {
-  hd: { width: 1600, height: 900, pad: 3, bytes: 10_765_286, cacheSize: 16, frameDivisor: 1 },
+  hd: { width: 1920, height: 1080, pad: 3, bytes: 15_266_148, cacheSize: 16, frameDivisor: 1 },
   md: { width: 1280, height: 720, pad: 3, bytes: 8_450_370, cacheSize: 20, frameDivisor: 1 },
   sm: { width: 854, height: 480, pad: 3, bytes: 5_012_822, cacheSize: 24, frameDivisor: 2 },
 };

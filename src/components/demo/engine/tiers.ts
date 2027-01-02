@@ -6,8 +6,8 @@
  *  2. reduced-motion / Save-Data / mạng 2G → chế độ đọc tĩnh (article).
  *  3. Màn nhỏ / con trỏ cảm ứng → tier "sm"; mạng 3G → "sm" (tiết kiệm byte).
  *  4. Còn lại chọn theo số pixel thiết bị (viewport × DPR):
- *       ≥ 1900 px thiết bị → "hd" (1600×900, màn Retina / rộng);
- *       ngược lại → "md" (1280×720, laptop phổ thông DPR 1).
+ *       ≥ 1360 px thiết bị → "hd" (1920×1080, laptop/1080p/Retina — không phóng to làm mờ);
+ *       ngược lại → "md" (1280×720, màn nhỏ hơn).
  */
 import type { CinemaMode, CinemaTierName, TierEnv } from "./types";
 
@@ -22,7 +22,7 @@ export function chooseTier(
   if (env.effectiveType && env.effectiveType !== "4g") return "sm";
   const dpr = Number.isFinite(env.deviceScaleFactor) && env.deviceScaleFactor > 0 ? env.deviceScaleFactor : 1;
   const devicePixels = env.viewportWidth * Math.min(dpr, 2);
-  return devicePixels >= 1900 ? "hd" : "md";
+  return devicePixels >= 1360 ? "hd" : "md";
 }
 
 export function chooseAutoMode(env: TierEnv): CinemaMode {

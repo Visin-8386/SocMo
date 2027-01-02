@@ -12,14 +12,17 @@ const base: TierEnv = {
 };
 
 describe("chooseTier", () => {
-  it("laptop phổ thông DPR 1 (1366) → md", () => {
-    expect(chooseTier(base)).toBe("md");
-    expect(chooseTier({ ...base, viewportWidth: 1440 })).toBe("md");
-  });
-  it("màn rộng ≥ 1900 px thiết bị → hd", () => {
+  it("laptop DPR 1 ≥ 1360 px thiết bị → hd (không phóng to làm mờ)", () => {
+    expect(chooseTier(base)).toBe("hd");
+    expect(chooseTier({ ...base, viewportWidth: 1440 })).toBe("hd");
     expect(chooseTier({ ...base, viewportWidth: 1920 })).toBe("hd");
     expect(chooseTier({ ...base, viewportWidth: 1440, deviceScaleFactor: 2 })).toBe("hd");
     expect(chooseTier({ ...base, viewportWidth: 1280, deviceScaleFactor: 1.5 })).toBe("hd");
+  });
+  it("màn < 1360 px thiết bị → md", () => {
+    expect(chooseTier({ ...base, viewportWidth: 768 })).toBe("md");
+    expect(chooseTier({ ...base, viewportWidth: 1280 })).toBe("md");
+    expect(chooseTier({ ...base, viewportWidth: 1359 })).toBe("md");
   });
   it("con trỏ cảm ứng → sm dù màn rộng", () => {
     expect(chooseTier({ ...base, coarsePointer: true })).toBe("sm");
@@ -27,7 +30,6 @@ describe("chooseTier", () => {
   it("màn hẹp < 768 → sm dù con trỏ tinh", () => {
     expect(chooseTier({ ...base, viewportWidth: 700 })).toBe("sm");
     expect(chooseTier({ ...base, viewportWidth: 767 })).toBe("sm");
-    expect(chooseTier({ ...base, viewportWidth: 768 })).toBe("md");
   });
   it("mạng 3G/2G → sm (tiết kiệm byte); 4G/không rõ → theo màn hình", () => {
     expect(chooseTier({ ...base, effectiveType: "3g" })).toBe("sm");
@@ -58,8 +60,8 @@ describe("chooseAutoMode", () => {
 
 describe("chooseInitial", () => {
   it("không có lựa chọn lưu → theo môi trường", () => {
-    expect(chooseInitial(base, null)).toEqual({ mode: "cinema", tier: "md" });
-    expect(chooseInitial({ ...base, reducedMotion: true }, null)).toEqual({ mode: "article", tier: "md" });
+    expect(chooseInitial(base, null)).toEqual({ mode: "cinema", tier: "hd" });
+    expect(chooseInitial({ ...base, reducedMotion: true }, null)).toEqual({ mode: "article", tier: "hd" });
     expect(chooseInitial({ ...base, coarsePointer: true, viewportWidth: 390 }, null)).toEqual({
       mode: "cinema",
       tier: "sm",
@@ -67,13 +69,13 @@ describe("chooseInitial", () => {
   });
 
   it("lựa chọn thủ công trong phiên thắng môi trường (kể cả reduced-motion)", () => {
-    expect(chooseInitial({ ...base, reducedMotion: true }, "cinema")).toEqual({ mode: "cinema", tier: "md" });
-    expect(chooseInitial(base, "article")).toEqual({ mode: "article", tier: "md" });
-    expect(chooseInitial({ ...base, saveData: true }, "cinema")).toEqual({ mode: "cinema", tier: "md" });
+    expect(chooseInitial({ ...base, reducedMotion: true }, "cinema")).toEqual({ mode: "cinema", tier: "hd" });
+    expect(chooseInitial(base, "article")).toEqual({ mode: "article", tier: "hd" });
+    expect(chooseInitial({ ...base, saveData: true }, "cinema")).toEqual({ mode: "cinema", tier: "hd" });
   });
 
   it("giá trị lưu lạ bị bỏ qua", () => {
-    expect(chooseInitial(base, "lung-tung")).toEqual({ mode: "cinema", tier: "md" });
+    expect(chooseInitial(base, "lung-tung")).toEqual({ mode: "cinema", tier: "hd" });
   });
 
   it("tier ép từ ?debug=1&tier=… được ưu tiên", () => {

@@ -510,6 +510,10 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       const sf = lastSource > 0 ? (fFloatLogical * lastSource) / (FRAME_COUNT - 1) : 0;
       const sLo = Math.max(0, Math.min(lastSource, Math.floor(sf)));
       const frac = sLo >= lastSource ? 0 : Math.min(1, Math.max(0, sf - sLo));
+      // Giữ nguyên một khung sắc trong 0..0,32 và 0,68..1, chỉ hòa mượt bằng smoothstep
+      // ở dải giữa: liên tục không giật, nhưng tránh hòa 50/50 (giảm ~45% độ nét) hầu hết thời gian.
+      const t = Math.min(1, Math.max(0, (frac - 0.32) / 0.36));
+      const blend = t * t * (3 - 2 * t);
       const lo = sLo * sourceStep;
       const hiFrame = Math.min(FRAME_COUNT - 1, (sLo + 1) * sourceStep);
       // Focus tải/decode nhìn trước theo vận tốc đích (~0,35 s): cuộn nhanh thì khung
@@ -540,8 +544,8 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
         visual = {
           lo: resLo.source,
           hi: resHi.source,
-          frac,
-          key: lo * 10000 + Math.round(frac * 1000),
+          frac: blend,
+          key: lo * 10000 + Math.round(blend * 1000),
           label: nearest,
           drawnFrame: lo,
         };

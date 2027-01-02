@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T02:19:45.948Z",
-  "url": "http://127.0.0.1:62226/SocMo/",
+  "generatedAt": "2027-01-02T03:05:15.720Z",
+  "url": "http://127.0.0.1:53557/SocMo/",
   "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "viewports": [
     {
@@ -20,9 +20,9 @@
       "consoleErrors": 0,
       "axeSerious": null,
       "perf": {
-        "lcp": 212,
+        "lcp": 188,
         "cls": 0,
-        "fcp": 212
+        "fcp": 188
       }
     },
     {
@@ -60,9 +60,9 @@
       "consoleErrors": 0,
       "axeSerious": [],
       "perf": {
-        "lcp": 224,
+        "lcp": 216,
         "cls": 0.002,
-        "fcp": 224
+        "fcp": 216
       }
     },
     {
