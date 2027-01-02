@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-31T11:35:36.471Z",
-  "url": "http://127.0.0.1:62587/",
+  "generatedAt": "2027-01-02T01:19:05.111Z",
+  "url": "http://127.0.0.1:51510/SocMo/",
   "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "viewports": [
     {
@@ -20,9 +20,9 @@
       "consoleErrors": 0,
       "axeSerious": null,
       "perf": {
-        "lcp": 192,
+        "lcp": 236,
         "cls": 0,
-        "fcp": 192
+        "fcp": 236
       }
     },
     {
@@ -60,9 +60,9 @@
       "consoleErrors": 0,
       "axeSerious": [],
       "perf": {
-        "lcp": 224,
-        "cls": 0.001,
-        "fcp": 224
+        "lcp": 248,
+        "cls": 0.002,
+        "fcp": 248
       }
     },
     {
@@ -129,8 +129,121 @@
       "perf": null
     }
   ],
+  "routeChecks": [
+    {
+      "viewport": "all-routes-desktop",
+      "route": "/",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-desktop",
+      "route": "muc-01-hieu-minh",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-desktop",
+      "route": "muc-02-kham-pha",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-desktop",
+      "route": "muc-03-ban-do-tuong-lai",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-desktop",
+      "route": "muc-04-hanh-trang",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-desktop",
+      "route": "muc-05-hanh-dong",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-desktop",
+      "route": "ho-so-uoc-mo",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-desktop",
+      "route": "ve-noi-dung",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-desktop",
+      "route": "truyen-tranh",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-desktop",
+      "route": "chieu-thot-van-nang",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-desktop",
+      "route": "demo-cuon",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "/",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "muc-01-hieu-minh",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "muc-02-kham-pha",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "muc-03-ban-do-tuong-lai",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "muc-04-hanh-trang",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "muc-05-hanh-dong",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "ho-so-uoc-mo",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "ve-noi-dung",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "truyen-tranh",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "chieu-thot-van-nang",
+      "issues": []
+    },
+    {
+      "viewport": "all-routes-mobile",
+      "route": "demo-cuon",
+      "issues": []
+    }
+  ],
   "totalOffenders": 0,
   "axeSeriousNodesTotal": 0,
+  "axeModerateNodesTotal": 0,
   "consoleErrorsAll": [],
   "hydrationChecks": [
     {
@@ -164,6 +277,15 @@
       "focusInside": true,
       "dialogGone": false,
       "focusReturned": true
+    },
+    {
+      "scenario": "poster-date-shift-hydration",
+      "consoleErrors": []
+    },
+    {
+      "scenario": "nested-confirm-escape",
+      "dialogsAfterEscape": 1,
+      "notebookOpen": true
     }
   ]
 }

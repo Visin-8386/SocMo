@@ -59,27 +59,85 @@ export function ThotComicPanel() {
     const body = document.body;
     const prevStyle = {
       rootOverflow: root.style.overflow,
+      rootGutter: root.style.scrollbarGutter,
       bodyOverflow: body.style.overflow,
       bodyOverscroll: body.style.overscrollBehavior,
     };
     root.style.overflow = "hidden";
+    root.style.scrollbarGutter = "auto";
     body.style.overflow = "hidden";
     body.style.overscrollBehavior = "none";
     const trigger = triggerRef.current;
     closeRef.current?.focus();
 
+    // Đánh dấu nền là inert trong lúc portal toàn màn hình mở (giống FlipbookComic).
+    const siblings: Array<{ el: HTMLElement; hadInert: boolean; ariaHidden: string | null }> = [];
+    for (const child of Array.from(document.body.children)) {
+      if (
+        !(child instanceof HTMLElement) ||
+        child.contains(trigger) ||
+        child.contains(closeRef.current) ||
+        child.getAttribute("role") === "dialog"
+      ) continue;
+      siblings.push({
+        el: child,
+        hadInert: child.hasAttribute("inert"),
+        ariaHidden: child.getAttribute("aria-hidden"),
+      });
+      child.setAttribute("inert", "");
+      child.setAttribute("aria-hidden", "true");
+    }
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
         setFullscreen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const dialog = document.querySelector<HTMLElement>('.thot-embed-fullscreen[role="dialog"]');
+      if (!dialog) return;
+      const items = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"]), canvas[tabindex]',
+        ),
+      ).filter((el) => el.getClientRects().length > 0);
+      if (items.length === 0) {
+        e.preventDefault();
+        closeRef.current?.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey && (active === first || !dialog.contains(active))) {
+        e.preventDefault();
+        last.focus({ preventScroll: true });
+      } else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+        e.preventDefault();
+        first.focus({ preventScroll: true });
+      }
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      const dialog = document.querySelector<HTMLElement>('.thot-embed-fullscreen[role="dialog"]');
+      if (dialog && e.target instanceof Node && !dialog.contains(e.target)) {
+        closeRef.current?.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("focusin", onFocusIn);
     return () => {
+      document.removeEventListener("focusin", onFocusIn);
       root.style.overflow = prevStyle.rootOverflow;
+      root.style.scrollbarGutter = prevStyle.rootGutter;
       body.style.overflow = prevStyle.bodyOverflow;
       body.style.overscrollBehavior = prevStyle.bodyOverscroll;
       window.removeEventListener("keydown", onKeyDown);
+      for (const item of siblings) {
+        if (!item.hadInert) item.el.removeAttribute("inert");
+        if (item.ariaHidden === null) item.el.removeAttribute("aria-hidden");
+        else item.el.setAttribute("aria-hidden", item.ariaHidden);
+      }
       trigger?.focus();
     };
   }, [fullscreen]);

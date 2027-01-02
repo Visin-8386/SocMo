@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function TruyenTranhPage() {
   return (
-    <main className="comic-standalone-page">
+    <div className="comic-standalone-page">
       <h1 className="sr-only">Hộp mẫu biến mất — truyện tranh 3D</h1>
       <ComicBook standalone keyboardScope="window" />
       <Link
@@ -28,6 +28,6 @@ export default function TruyenTranhPage() {
         <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
         <span>Khám phá nghề</span>
       </Link>
-    </main>
+    </div>
   );
 }

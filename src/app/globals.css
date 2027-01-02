@@ -28,9 +28,9 @@
   --color-parchment: #c2dcef;
   --color-control: #527b9c;
 
-  --font-display: var(--font-display), Georgia, serif;
-  --font-sans: var(--font-sans), system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --font-display: var(--font-display-font), Georgia, serif;
+  --font-sans: var(--font-sans-font), system-ui, sans-serif;
+  --font-mono: var(--font-mono-font), ui-monospace, monospace;
 
   --animate-marquee: marquee 36s linear infinite;
 
@@ -257,11 +257,9 @@ html.curtain-seen .opening-curtain {
 @keyframes comic-shelf-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 

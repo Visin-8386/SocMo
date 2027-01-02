@@ -1,3 +1,5 @@
+"use client";
+
 import type { CareerBlueprint, JourneyState } from "@/types/career";
 import {
   buildPosterLines,
@@ -5,6 +7,7 @@ import {
   posterDisplayName,
 } from "./buildSummary";
 import { PosterSeal } from "./PosterSeal";
+import { useTodayDateLine } from "./useTodayDateLine";
 
 interface PosterA4Props {
   blueprint: CareerBlueprint;
@@ -26,8 +29,7 @@ export function PosterA4({ blueprint, state }: PosterA4Props) {
   const lines = buildPosterLines(blueprint, state);
   const displayName = posterDisplayName(state);
   const completion = posterCompletion(blueprint, state);
-  const now = new Date();
-  const dateLine = `Ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+  const dateLine = useTodayDateLine();
 
   return (
     <div
@@ -75,9 +77,9 @@ export function PosterA4({ blueprint, state }: PosterA4Props) {
           <p className="font-mono text-[1.7cqw] uppercase tracking-[0.3em] text-accent-deep">
             Viết lên ước mơ · Số {blueprint.edition}
           </p>
-          <h3 className="mt-[2.5%] font-display text-[7.8cqw] font-medium uppercase leading-[1.05] tracking-[0.04em]">
+          <h2 className="mt-[2.5%] font-display text-[7.8cqw] font-medium uppercase leading-[1.05] tracking-[0.04em]">
             Hồ sơ ước mơ
-          </h3>
+          </h2>
 
           {/* Đường kẻ trang trí có kim cương ở giữa */}
           <div aria-hidden="true" className="mx-auto mt-[3%] flex w-[44%] max-w-[240px] items-center gap-2">
@@ -146,7 +148,7 @@ export function PosterA4({ blueprint, state }: PosterA4Props) {
             Viết lên ước mơ
           </p>
           <div className="shrink-0 text-center">
-            <p className="font-mono text-[1.5cqw] uppercase tracking-[0.14em] text-ink-muted">{dateLine}</p>
+            <p className="font-mono text-[1.5cqw] uppercase tracking-[0.14em] text-ink-muted">{dateLine || "\u00A0"}</p>
             <p className="mt-[2%] font-display text-[2.6cqw] italic leading-none text-ink/80">
               {displayName}
             </p>

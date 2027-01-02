@@ -27,3 +27,12 @@ Thumbs.db
 # raw source clips (quá lớn cho git; giữ trên máy để sinh lại asset)
 YTSave.to_YouTube_Media_*.mp4
 cuon.mp4
+*.mp4
+__pycache__/
+# Công cụ ghi demo/QA cục bộ, không thuộc bản phát hành
+fake_typing.py
+soc-3d-demo.html
+soc-mascot-3d.js
+"soc-mo-phim.mp4"
+"Quản Đảo Bay 3D.html"
+tram-kiem-duyet-cua-bep.html

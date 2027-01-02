@@ -1,3 +1,5 @@
+"use client";
+
 import type { RefObject } from "react";
 import type { CareerBlueprint, JourneyState } from "@/types/career";
 import {
@@ -6,6 +8,7 @@ import {
   posterDisplayName,
 } from "./buildSummary";
 import { PosterSeal } from "./PosterSeal";
+import { useTodayDateLine } from "./useTodayDateLine";
 
 interface PosterWideProps {
   blueprint: CareerBlueprint;
@@ -29,8 +32,7 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
   const lines = buildPosterLines(blueprint, state);
   const displayName = posterDisplayName(state);
   const completion = posterCompletion(blueprint, state);
-  const now = new Date();
-  const dateLine = `Ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+  const dateLine = useTodayDateLine();
 
   return (
     <div
@@ -80,9 +82,9 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
           >
             Viết lên ước mơ · Số {blueprint.edition}
           </p>
-          <h3 className="mt-[1.6cqw] whitespace-nowrap font-display text-[3.4cqw] font-medium uppercase leading-[1.05] tracking-[0.03em]">
+          <h2 className="mt-[1.6cqw] whitespace-nowrap font-display text-[3.4cqw] font-medium uppercase leading-[1.05] tracking-[0.03em]">
             Hồ sơ ước mơ
-          </h3>
+          </h2>
           <div aria-hidden="true" className="mt-[1.8cqw] flex w-[62%] items-center gap-[0.8cqw]">
             <span className="h-px flex-1" style={{ backgroundColor: GOLD }} />
             <span className="block h-[0.8cqw] w-[0.8cqw] rotate-45" style={{ backgroundColor: GOLD }} />
@@ -126,7 +128,7 @@ export function PosterWide({ blueprint, state, captureRef }: PosterWideProps) {
             <p
               className="mt-[0.8cqw] whitespace-nowrap font-mono text-[1.35cqw] uppercase tracking-[0.1em] text-ink-muted"
             >
-              {dateLine}
+              {dateLine || "\u00A0"}
             </p>
           </div>
         </div>

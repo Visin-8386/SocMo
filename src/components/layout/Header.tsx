@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
@@ -37,6 +37,9 @@ export function Header({
   onOpenNotebook,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState<{ left: number; top: number; width: number } | null>(null);
+  const mobileMenuRef = useRef<HTMLUListElement | null>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
   const pathname = usePathname();
@@ -61,6 +64,37 @@ export function Header({
   const travelSpring = useSpring(travelMV, { stiffness: 90, damping: 18, mass: 0.6 });
   const squirrelLeft = useTransform(travelSpring, (v) => `calc(${v}% - 14px)`);
   const travelBarWidth = useTransform(travelSpring, (v) => `${v}%`);
+
+  // Đóng menu mobile bằng Escape ở bất kỳ vị trí focus nào, và đóng khi sang màn hình ≥640px.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    const mq = window.matchMedia("(min-width: 640px)");
+    const onChange = () => setMobileMenuOpen(false);
+    document.addEventListener("keydown", onKeyDown);
+    mq.addEventListener("change", onChange);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      mq.removeEventListener("change", onChange);
+    };
+  }, [mobileMenuOpen]);
+
+  const onMenuKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End") return;
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLAnchorElement>('a[role="menuitem"]'));
+    if (items.length === 0) return;
+    const cur = items.indexOf(document.activeElement as HTMLAnchorElement);
+    const next =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? items.length - 1
+          : (cur + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    e.preventDefault();
+    items[next]?.focus();
+  };
 
   return (
     <header
@@ -112,7 +146,7 @@ export function Header({
                 <Link
                   key={chapter.id}
                   href={chapter.route}
-                  aria-current={pathname === chapter.route ? "page" : undefined}
+                  aria-current={normalizedPath === chapter.route ? "page" : undefined}
                   className={cn(
                     "relative z-[2] flex h-11 min-w-11 flex-col items-center justify-center rounded-full px-1",
                     chapter.done ? "text-herb" : "text-ink-muted",
@@ -153,10 +187,20 @@ export function Header({
           <button
             type="button"
             aria-expanded={mobileMenuOpen}
-            aria-haspopup="true"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setMobileMenuOpen(false);
+            aria-haspopup="menu"
+            ref={menuTriggerRef}
+            onClick={() => {
+              if (mobileMenuOpen) {
+                setMobileMenuOpen(false);
+                return;
+              }
+              const r = menuTriggerRef.current?.getBoundingClientRect();
+              if (r) {
+                const width = Math.min(280, window.innerWidth - 16);
+                const left = Math.max(8, Math.min(window.innerWidth - 8 - width, r.left + r.width / 2 - width / 2));
+                setMenuPos({ left, top: r.bottom + 8, width });
+              }
+              setMobileMenuOpen(true);
             }}
             className="flex min-h-11 w-full items-center gap-2 rounded-full border border-hairline bg-paper px-3 transition-transform active:scale-[0.98]"
           >
@@ -164,7 +208,7 @@ export function Header({
               <MascotSocMo variant="run" size={24} title="" />
             </span>
             <span className="min-w-0 flex-1 text-left">
-              <span className="hidden text-[12px] font-medium leading-[1.2] text-ink min-[360px]:block">
+              <span className="hidden truncate whitespace-nowrap text-[12px] font-medium leading-[1.2] text-ink min-[360px]:block">
                 {pillChapter ? `${pillChapter.no} · ${pillChapter.label}` : "5 chặng"}
               </span>
               <span className="relative mt-1 block h-1.5 overflow-hidden rounded-full border border-hairline bg-linen" aria-hidden="true">
@@ -190,9 +234,12 @@ export function Header({
           <AnimatePresence>
             {mobileMenuOpen ? (
               <motion.ul
+                ref={mobileMenuRef}
                 role="menu"
                 aria-label="Danh sách 5 chặng"
-                className="absolute left-1/2 top-[calc(100%+8px)] z-50 w-[min(280px,86vw)] -translate-x-1/2 overflow-hidden rounded-2xl border border-hairline bg-paper shadow-[0_24px_50px_-20px_rgba(28,25,23,0.5)]"
+                onKeyDown={onMenuKeyDown}
+                style={menuPos ? { left: menuPos.left, top: menuPos.top, width: menuPos.width } : undefined}
+                className="fixed z-50 overflow-hidden rounded-2xl border border-hairline bg-paper shadow-[0_24px_50px_-20px_rgba(28,25,23,0.5)]"
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
@@ -203,7 +250,7 @@ export function Header({
                     <Link
                       href={chapter.route}
                       role="menuitem"
-                      aria-current={pathname === chapter.route ? "page" : undefined}
+                      aria-current={normalizedPath === chapter.route ? "page" : undefined}
                       onClick={() => setMobileMenuOpen(false)}
                       className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left transition-colors active:bg-linen [@media(hover:hover)_and_(pointer:fine)]:hover:bg-linen"
                     >

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import type { LeafThroughHandle } from "leafthrough/react";
 import { THOT_PAGES } from "@/data/comic/chieu-thot-van-nang";
-import { withBasePath } from "@/lib/base-path";
 import "./thot-reader.css";
 
 const ThotMagazine = dynamic(
@@ -37,9 +36,9 @@ export function ThotLeafThrough() {
   }, []);
 
   return (
-    <main className="thot-reader comic-standalone-page">
+    <div className="thot-reader comic-standalone-page">
       <header className="thot-bar thot-bar-top">
-        <Link href={withBasePath("/")} className="thot-back" aria-label="Về trang chủ">
+        <Link href="/" className="thot-back" aria-label="Về trang chủ">
           <ArrowLeft size={17} strokeWidth={1.9} aria-hidden="true" />
           <span>Về trang chủ</span>
         </Link>
@@ -110,6 +109,6 @@ export function ThotLeafThrough() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

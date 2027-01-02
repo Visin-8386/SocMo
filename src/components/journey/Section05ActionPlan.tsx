@@ -48,6 +48,7 @@ export function Section05ActionPlan() {
   /* Đồng hồ mini tính bằng mốc thời gian Date.now() — không cộng dồn setInterval. */
   const [running, setRunning] = useState(false);
   const [remainingSec, setRemainingSec] = useState(0);
+  const [timerFinished, setTimerFinished] = useState(false);
   const endAtRef = useRef<number | null>(null);
   const startAccumRef = useRef(0);
 
@@ -62,6 +63,7 @@ export function Section05ActionPlan() {
       if (remainingMs <= 0) {
         setRemainingSec(0);
         setRunning(false);
+        setTimerFinished(true);
         startAccumRef.current = 0;
         endAtRef.current = null;
         return;
@@ -78,6 +80,7 @@ export function Section05ActionPlan() {
 
   const toggleTimer = () => {
     sound.softTick();
+    setTimerFinished(false);
     if (running) {
       setRunning(false);
     } else {
@@ -94,6 +97,7 @@ export function Section05ActionPlan() {
   const resetTimer = () => {
     sound.softTick();
     setRunning(false);
+    setTimerFinished(false);
     setRemainingSec(0);
     startAccumRef.current = 0;
     endAtRef.current = null;
@@ -197,6 +201,7 @@ export function Section05ActionPlan() {
                   sound.paperRustle();
                   setSelectedTaskId(task.id);
                   setRunning(false);
+                  setTimerFinished(false);
                   setRemainingSec(0);
                   endAtRef.current = null;
                   startAccumRef.current = 0;
@@ -295,6 +300,9 @@ export function Section05ActionPlan() {
                   </p>
                   <p className="mt-2 font-mono text-[40px] font-medium leading-none tabular-nums text-ink" aria-label={`Thời gian còn lại của đồng hồ: ${formatClock(remainingSec)}`}>
                     {formatClock(remainingSec)}
+                  </p>
+                  <p className="sr-only" role="status" aria-live="polite">
+                    {timerFinished ? "Hẹn giờ đã kết thúc." : ""}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button

@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, RotateCcw, Volume2, VolumeX } from "lucide-react";
@@ -14,6 +15,33 @@ import { ComicReaderText } from "./ComicReaderText";
 import type { ComicEngineHandle, ComicEngineState } from "./engine/comicEngine";
 
 const SOUND_KEY = "viet-len-uoc-mo:comic-sound";
+
+const soundListeners = new Set<() => void>();
+function readComicSound(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(SOUND_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function subscribeComicSound(onChange: () => void): () => void {
+  soundListeners.add(onChange);
+  const onStorage = () => onChange();
+  window.addEventListener("storage", onStorage);
+  return () => {
+    soundListeners.delete(onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+function writeComicSound(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(SOUND_KEY, enabled ? "1" : "0");
+  } catch {
+    /* storage bị khoá */
+  }
+  soundListeners.forEach((cb) => cb());
+}
 
 export interface ComicBookProps {
   /** CTA “Vào Trạm Kiểm Duyệt” (khi nhúng trong FlipbookComic để đóng toàn màn hình + cuộn tới #thepass). */
@@ -52,19 +80,16 @@ export function ComicBook({ onGoToThePass, standalone = false, keyboardScope = "
   const [comicState, setComicState] = useState<ComicEngineState | null>(null);
   const [view, setView] = useState<ViewMode>("3d");
   const [textSpread, setTextSpread] = useState(0);
-  const [soundOn, setSoundOn] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return window.localStorage.getItem(SOUND_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const soundOn = useSyncExternalStore(
+    subscribeComicSound,
+    readComicSound,
+    () => false,
+  );
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const ctaHref = `${withBasePath("/muc-02-kham-pha")}#thepass`;
 
-  /* -------- giảm chuyển động & tuỳ chọn âm thanh (bọc try/catch vì lưu trữ có thể bị khoá) -------- */
+  /* -------- giảm chuyển động & tuỳ chọn âm thanh -------- */
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => {
@@ -78,11 +103,6 @@ export function ComicBook({ onGoToThePass, standalone = false, keyboardScope = "
 
   useEffect(() => {
     soundRef.current = soundOn;
-    try {
-      window.localStorage.setItem(SOUND_KEY, soundOn ? "1" : "0");
-    } catch {
-      /* bỏ qua */
-    }
     engineRef.current?.setSoundEnabled(soundOn && !reducedMotion);
   }, [soundOn, reducedMotion, engineReady]);
 
@@ -290,7 +310,7 @@ export function ComicBook({ onGoToThePass, standalone = false, keyboardScope = "
   }, [view, comicState, textSpread, engineError, fallbackReason, scrollTextTop]);
 
   const toggleSound = useCallback(() => {
-    setSoundOn((v) => !v);
+    writeComicSound(!readComicSound());
   }, []);
 
   const retry = useCallback(() => {

@@ -9,7 +9,8 @@
  * prefetch hoạt động đúng trên GitHub Pages. Chạy tự động sau `next build`
  * qua npm script "postbuild".
  */
-import { copyFileSync, existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -63,6 +64,19 @@ function collectStatic(dir) {
 }
 if (existsSync(nextStatic)) collectStatic(nextStatic);
 swAssets.sort();
-writeFileSync(join(outDir, "sw-assets.json"), JSON.stringify(swAssets) + "\n", "utf8");
+const assetsJson = JSON.stringify(swAssets) + "\n";
+writeFileSync(join(outDir, "sw-assets.json"), assetsJson, "utf8");
+
+// Gắn hash của danh sách asset vào tên cache của out/sw.js: mỗi lần deploy đổi asset
+// sẽ tự đổi cache version, không cần tăng tay v26 → v27 → v28…
+const swPath = join(outDir, "sw.js");
+if (existsSync(swPath)) {
+  const hash = createHash("sha256").update(assetsJson).digest("hex").slice(0, 10);
+  const sw = readFileSync(swPath, "utf8").replace(
+    /const CACHE = "viet-len-uoc-mo-v\d+(?:-[a-f0-9]+)?";/,
+    `const CACHE = "viet-len-uoc-mo-v26-${hash}";`,
+  );
+  writeFileSync(swPath, sw, "utf8");
+}
 
 console.log(`[flatten-pages-segments] đã tạo ${copied} file payload phẳng + sw-assets.json (${swAssets.length} file _next/static) cho GitHub Pages.`);

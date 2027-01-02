@@ -129,6 +129,11 @@ def main() -> int:
     cap, fps, first, last = open_reader(args.src, args.start, args.end)
 
     out_dir = os.path.abspath(args.out)
+    # Chỉ cho phép xoá/ghi lại thư mục đích nằm trong public/media của dự án,
+    # tránh xoá nhầm thư mục tuỳ ý khi chạy --out sai.
+    allowed = os.path.abspath(os.path.join(ROOT, "public", "media"))
+    if out_dir != allowed and not out_dir.startswith(allowed + os.sep):
+        raise SystemExit(f"Từ chối --out ngoài {allowed}: {out_dir}")
     if os.path.isdir(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir, exist_ok=True)

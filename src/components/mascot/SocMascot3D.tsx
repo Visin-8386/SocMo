@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useMediaFlags } from "@/hooks/useMediaFlags";
 import { withBasePath } from "@/lib/base-path";
 
@@ -110,6 +110,7 @@ function SocMascot3DEngine({
   const hostRef = useRef<HTMLDivElement | null>(null);
   const elementRef = useRef<SocMascotElement | null>(null);
   const readyRef = useRef(false);
+  const [engineFailed, setEngineFailed] = useState(false);
   const onStateChangeRef = useRef(onStateChange);
   useEffect(() => {
     onStateChangeRef.current = onStateChange;
@@ -159,7 +160,8 @@ function SocMascot3DEngine({
         }
       })
       .catch(() => {
-        // Engine nạp lỗi (mạng/WebGL bị chặn): khung minh họa phía sau vẫn hiển thị bình thường.
+        // Engine nạp lỗi (mạng/WebGL bị chặn): chuyển sang ảnh tĩnh cùng model.
+        if (!cancelled) setEngineFailed(true);
       });
     };
 
@@ -196,5 +198,21 @@ function SocMascot3DEngine({
     }
   }, [initialState]);
 
-  return <div ref={hostRef} className={className} aria-label={label} />;
+  return (
+    <div ref={hostRef} className={className}>
+      {engineFailed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={withBasePath("/mascot/soc-3d-static.webp")}
+          alt={decorative ? "" : label}
+          aria-hidden={decorative ? true : undefined}
+          role={decorative ? undefined : "img"}
+          width={size}
+          height={size}
+          draggable={false}
+          style={{ width: `${size}px`, maxWidth: "100%", aspectRatio: "1", display: "block" }}
+        />
+      ) : null}
+    </div>
+  );
 }

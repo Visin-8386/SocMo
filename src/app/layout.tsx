@@ -22,14 +22,15 @@ const viaodaLibre = Viaoda_Libre({
   subsets: ["vietnamese", "latin"],
   weight: "400",
   display: "swap",
-  variable: "--font-display",
+  // Tên riêng để @theme trong globals.css không tự tham chiếu (tránh cyclic custom property).
+  variable: "--font-display-font",
 });
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-sans",
+  variable: "--font-sans-font",
 });
 
 const xanhMono = Xanh_Mono({
@@ -37,7 +38,7 @@ const xanhMono = Xanh_Mono({
   weight: "400",
   style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-mono",
+  variable: "--font-mono-font",
 });
 
 const SITE_TITLE = "Viết lên ước mơ — Hành trình trở thành đầu bếp";

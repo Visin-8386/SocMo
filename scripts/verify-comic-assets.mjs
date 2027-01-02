@@ -2,7 +2,7 @@
  * Kiểm tra bộ asset & ràng buộc tĩnh của truyện tranh 3D “Hộp mẫu biến mất”:
  *   - Đủ 6 panel × 2 kích thước WebP (900×675, 1600×1200), đọc kích thước từ header.
  *   - Đủ 9 file font Be Vietnam Pro tự host (500/700/800 × 3 subset), dung lượng hợp lý.
- *   - Không còn tham chiếu iframe/trang HTML cũ trong mã nguồn; sw.js đã lên v22 + precache /truyen-tranh.
+ *   - Không còn tham chiếu iframe/trang HTML cũ trong mã nguồn; sw.js đã precache /truyen-tranh.
  *   - Không gọi mạng ngoài (http/https) trong mã truyện.
  *   - Dữ liệu dùng đủ 6 panel; các file crop không phải ảnh rỗng.
  *
@@ -89,16 +89,19 @@ const comicSources = [
 for (const file of comicSources) {
   const rel = relative(ROOT, file).replace(/\\/g, "/");
   const text = readFileSync(file, "utf8");
-  if (/hop-mau-bien-mat\.html/.test(text) && !/\/\/|\*/.test(rel)) {
-    // (không còn iframe cũ trong mã truyện)
-    errors.push(`${rel}: còn tham chiếu hop-mau-bien-mat.html`);
-  }
-  if (/<iframe/.test(text)) errors.push(`${rel}: còn dùng iframe`);
+  const lines = text.split(/\r?\n/);
+  const isComment = (line) => /^\s*(\/\/|\*|\/\*)/.test(line);
+  lines.forEach((line) => {
+    if (/hop-mau-bien-mat\.html/.test(line) && !isComment(line)) {
+      errors.push(`${rel}: còn tham chiếu hop-mau-bien-mat.html`);
+    }
+    if (/<iframe/.test(line) && !isComment(line)) errors.push(`${rel}: còn dùng iframe`);
+  });
   const urls = text.match(/https?:\/\/[^\s"'`)]+/g) ?? [];
   for (const u of urls) {
     // Cho phép URL tài liệu trong chú thích (không tải thực tế); chặn mọi URL trong mã thực thi.
-    const line = text.split(/\r?\n/).find((l) => l.includes(u)) ?? "";
-    if (!/^\s*(\/\/|\*|\/\*)/.test(line)) errors.push(`${rel}: URL ngoài trong mã: ${u}`);
+    const line = lines.find((l) => l.includes(u)) ?? "";
+    if (!isComment(line)) errors.push(`${rel}: URL ngoài trong mã: ${u}`);
   }
 }
 for (const file of [...comicSources, join(ROOT, "src", "components", "comics", "engine", "comicEngine.ts")]) {
@@ -110,7 +113,7 @@ for (const file of [...comicSources, join(ROOT, "src", "components", "comics", "
 
 /* 4. Service worker */
 const sw = readFileSync(join(ROOT, "public", "sw.js"), "utf8");
-if (!/const CACHE = "viet-len-uoc-mo-v26"/.test(sw)) errors.push("sw.js: cache chưa lên v26");
+if (!/const CACHE = "viet-len-uoc-mo-v\d+(?:-[a-f0-9]+)?"/.test(sw)) errors.push("sw.js: thiếu tên cache phiên bản");
 if (!/"truyen-tranh"/.test(sw)) errors.push("sw.js: thiếu precache \"truyen-tranh\"");
 if (/truyen-tranh\/hop-mau-bien-mat\.html/.test(sw)) errors.push("sw.js: còn precache trang HTML cũ");
 
@@ -154,4 +157,4 @@ if (errors.length) {
 console.log("ĐẠT kiểm tra asset truyện tranh 3D:");
 for (const line of info) console.log(" · " + line);
 console.log(` · ${comicSources.length} file mã nguồn truyện đã quét (không iframe, không URL ngoài)`);
-console.log(" · SW v23 precache /truyen-tranh · đủ 6 panel · bản iframe cũ đã xoá");
+console.log(" · SW precache /truyen-tranh · đủ 6 panel · bản iframe cũ đã xoá");

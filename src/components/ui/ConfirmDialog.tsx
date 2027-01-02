@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { cn } from "@/lib/utils";
@@ -33,7 +33,13 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const titleId = useId();
   const bodyId = useId();
-  const trapRef = useFocusTrap<HTMLDivElement>({ active: open, onEscape: onClose });
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  // Mặc định焦点 vào nút Huỷ (an toàn cho thao tác phá hủy), không vào nút nền mờ.
+  const trapRef = useFocusTrap<HTMLDivElement>({
+    active: open,
+    onEscape: onClose,
+    initialFocusRef: cancelRef,
+  });
 
   return (
     <AnimatePresence>
@@ -72,13 +78,13 @@ export function ConfirmDialog({
                 <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
                   <button
                     type="button"
-                    autoFocus
                     onClick={onConfirm}
                     className="min-h-12 flex-1 rounded-full bg-accent px-5 font-medium text-paper transition-transform active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-hover"
                   >
                     {confirmLabel}
                   </button>
                   <button
+                    ref={cancelRef}
                     type="button"
                     onClick={onClose}
                     className="min-h-12 flex-1 rounded-full border border-control px-5 font-medium text-ink transition-transform active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink"

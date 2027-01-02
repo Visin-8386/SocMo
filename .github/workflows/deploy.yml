@@ -20,7 +20,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint -- --max-warnings=0
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Verify comic assets
+        run: npm run verify:comic
+
+      - name: Verify cuon assets
+        run: npm run check:cuon
+
   build:
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

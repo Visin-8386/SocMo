@@ -135,8 +135,8 @@ export type CinemaTier = "hd" | "md" | "sm";
  *  - md: 1280×720 q=64 — laptop phổ thông DPR 1 (gần 1:1 với viewport 1280–1366).
  *  - sm: 854×480 q=64 — điện thoại / mạng chậm.
  * `bytes` là tổng các file trên đĩa (216 khung chẵn/tier):
- * hd 10,3 MB (216 khung, 24 fps) · md 8,1 MB (216 khung, 24 fps) · sm 2,4 MB
- * (108 khung runtime, 12 fps — `frameDivisor: 2`, asset 0, 4, …, 428).
+ * hd 10,3 MB (216 khung, 24 fps) · md 8,1 MB (216 khung, 24 fps) · sm 4,8 MB
+ * (216 khung trên đĩa, 108 khung runtime sau `frameDivisor: 2` → 12 fps, asset 0, 4, …, 428).
  * `cacheSize` là số bitmap giải mã giữ trong LRU (RAM ≈ cacheSize × width × height × 4 byte).
  */
 export const CINEMA_TIERS: Record<

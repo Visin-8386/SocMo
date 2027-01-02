@@ -40,9 +40,17 @@ function chromeExecutable() {
 }
 
 async function startStaticServer() {
+  // Suy ra basePath từ bản build (CI build với PAGES_BASE_PATH=/SocMo), để QA chạy
+  // đúng trên cùng URL mà người dùng gặp, không bị 404 hàng loạt do thiếu tiền tố.
+  const indexHtml = await readFile(join(OUT_DIR, "index.html"), "utf8");
+  const baseMatch = /"(\/[^"/]+)\/_next\//.exec(indexHtml);
+  const basePath = baseMatch ? baseMatch[1] : "";
   const server = createServer(async (req, res) => {
     try {
-      const urlPath = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+      let urlPath = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+      if (basePath && (urlPath === basePath || urlPath.startsWith(basePath + "/"))) {
+        urlPath = urlPath.slice(basePath.length) || "/";
+      }
       const rel = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
       const filePath = normalize(join(OUT_DIR, rel));
       if (!filePath.startsWith(OUT_DIR)) {
@@ -70,7 +78,7 @@ async function startStaticServer() {
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
-  return { server, url: `http://127.0.0.1:${port}/` };
+  return { server, url: `http://127.0.0.1:${port}${basePath}/` };
 }
 
 const VIEWPORTS = [
@@ -161,7 +169,10 @@ async function main() {
   const results = [];
   let totalOffenders = 0;
   let axeSeriousTotal = 0;
+  let axeModerateTotal = 0;
   const consoleErrorsAll = [];
+  const routeChecks = [];
+  const routeIssues = [];
 
   try {
     for (const vp of VIEWPORTS) {
@@ -202,7 +213,7 @@ async function main() {
           // axe-core dùng window.axe sau khi inject script.
           const res = await window.axe.run(document, { resultTypes: ["violations"] });
           return res.violations
-            .filter((v) => v.impact === "serious" || v.impact === "critical")
+            .filter((v) => ["serious", "critical", "moderate"].includes(v.impact))
             .map((v) => ({
               id: v.id,
               impact: v.impact,
@@ -214,7 +225,12 @@ async function main() {
               })),
             }));
         });
-        axeSeriousTotal += axe.reduce((s, v) => s + v.nodes, 0);
+        axeSeriousTotal += axe
+          .filter((v) => v.impact === "serious" || v.impact === "critical")
+          .reduce((s, v) => s + v.nodes, 0);
+        axeModerateTotal += axe
+          .filter((v) => v.impact === "moderate")
+          .reduce((s, v) => s + v.nodes, 0);
       }
 
       let perf = null;
@@ -398,21 +414,130 @@ async function main() {
       await context.close();
     }
 
+    // Quét tất cả route còn lại ở 2 viewport đại diện: tràn ngang, lỗi console,
+    // ID trùng, <main> lồng nhau, basePath gắn kép và axe serious/critical/moderate.
+    const ALL_ROUTES = [
+      "", "muc-01-hieu-minh", "muc-02-kham-pha", "muc-03-ban-do-tuong-lai",
+      "muc-04-hanh-trang", "muc-05-hanh-dong", "ho-so-uoc-mo", "ve-noi-dung",
+      "truyen-tranh", "chieu-thot-van-nang", "demo-cuon",
+    ];
+    for (const vp of [
+      { name: "all-routes-desktop", width: 1366, height: 768 },
+      { name: "all-routes-mobile", width: 390, height: 844 },
+    ]) {
+      for (const route of ALL_ROUTES) {
+        const context = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          isMobile: vp.width < 600,
+          hasTouch: vp.width < 600,
+        });
+        const page = await context.newPage();
+        const errs = [];
+        page.on("console", (m) => { if (m.type() === "error") errs.push(m.text().slice(0, 240)); });
+        page.on("pageerror", (e) => errs.push(String(e).slice(0, 240)));
+        try {
+          await page.goto(url + route, { waitUntil: "domcontentloaded", timeout: 45000 });
+          await page.waitForTimeout(700);
+          const basePrefix = new URL(url).pathname;
+          const info = await page.evaluate((prefix) => {
+            const seen = new Set();
+            const dupIds = [];
+            for (const el of document.querySelectorAll("[id]")) {
+              if (seen.has(el.id)) dupIds.push(el.id);
+              seen.add(el.id);
+            }
+            return {
+              sw: document.documentElement.scrollWidth,
+              iw: window.innerWidth,
+              dupIds: [...new Set(dupIds)],
+              mains: document.querySelectorAll("main").length,
+              doubleBase: [...document.querySelectorAll('a[href]')]
+                .map((a) => a.getAttribute("href"))
+                .filter((h) => h && prefix.length > 1 && h.startsWith(prefix + prefix.replace(/\/$/, ""))),
+            };
+          }, basePrefix);
+          await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+          const axe = await page.evaluate(async () => {
+            const r = await window.axe.run(document, { resultTypes: ["violations"] });
+            return r.violations
+              .filter((v) => ["serious", "critical", "moderate"].includes(v.impact))
+              .map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }));
+          });
+          axeSeriousTotal += axe.filter((v) => v.impact !== "moderate").reduce((s, v) => s + v.nodes, 0);
+          axeModerateTotal += axe.filter((v) => v.impact === "moderate").reduce((s, v) => s + v.nodes, 0);
+          const issues = [];
+          if (info.sw > info.iw + 2) issues.push(`overflow ${info.sw}>${info.iw}`);
+          if (info.dupIds.length) issues.push(`dupIds=${info.dupIds.join(",")}`);
+          if (info.mains > 1) issues.push(`multipleMain=${info.mains}`);
+          if (info.doubleBase.length) issues.push(`doubleBasePath=${info.doubleBase.length}`);
+          if (errs.length) issues.push(`console=${errs.slice(0, 2).join(" | ")}`);
+          if (axe.length) issues.push(`axe=${axe.map((v) => v.id + ":" + v.nodes).join(",")}`);
+          consoleErrorsAll.push(...errs.map((e) => `[${vp.name}:${route || "/"}] ${e}`));
+          routeChecks.push({ viewport: vp.name, route: route || "/", issues });
+          if (issues.length) routeIssues.push(`${vp.name}:${route || "/"} => ${issues.join(" ;; ")}`);
+        } catch (e) {
+          routeIssues.push(`${vp.name}:${route || "/"} => EXCEPTION ${String(e).slice(0, 120)}`);
+        }
+        await context.close();
+      }
+    }
+    if (routeIssues.length) console.log("  Route issues:", routeIssues.join("\n  "));
+
+    // Kịch bản hydration đổi ngày trên bản export tĩnh: chặn HTML và dời ngày build +1.
+    {
+      const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+      const page = await context.newPage();
+      const errs = [];
+      page.on("console", (m) => { if (m.type() === "error") errs.push(m.text().slice(0, 240)); });
+      page.on("pageerror", (e) => errs.push(String(e).slice(0, 240)));
+      await page.route((u) => u.pathname.endsWith("/ho-so-uoc-mo"), async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace(
+          /Ngày (\d+) tháng (\d+) năm (\d+)/,
+          (_, d, m, y) => `Ngày ${Number(d) + 1} tháng ${m} năm ${y}`,
+        );
+        await route.fulfill({ response, body });
+      });
+      await page.goto(url + "ho-so-uoc-mo", { waitUntil: "networkidle" });
+      await page.waitForTimeout(600);
+      hydrationChecks.push({ scenario: "poster-date-shift-hydration", consoleErrors: errs });
+      consoleErrorsAll.push(...errs.map((e) => `[date-shift] ${e}`));
+      await context.close();
+    }
+
+    // Kịch bản ConfirmDialog lồng trong NotebookDrawer: Escape chỉ đóng hộp xác nhận.
+    {
+      const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+      const page = await context.newPage();
+      await page.goto(journeyUrl, { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: /Sổ tay 0\/5/ }).click();
+      await page.getByRole("button", { name: "Phiên học sinh mới" }).click();
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(900);
+      const dialogs = await page.locator('[role="dialog"]').count();
+      const notebookOpen = (await page.locator("#notebook-title").count()) === 1;
+      hydrationChecks.push({ scenario: "nested-confirm-escape", dialogsAfterEscape: dialogs, notebookOpen });
+      if (dialogs !== 1 || !notebookOpen) routeIssues.push(`nested-confirm-escape => dialogs=${dialogs} notebookOpen=${notebookOpen}`);
+      await context.close();
+    }
+
     const report = {
       generatedAt: new Date().toISOString(),
       url,
       chrome: exe,
       viewports: results,
+      routeChecks,
       totalOffenders,
       axeSeriousNodesTotal: axeSeriousTotal,
+      axeModerateNodesTotal: axeModerateTotal,
       consoleErrorsAll,
       hydrationChecks,
     };
     await writeFile(join(ROOT, "qa-results.json"), JSON.stringify(report, null, 2), "utf8");
     console.log(
-      `\nTỔNG: offenders=${totalOffenders} axeSeriousNodes=${axeSeriousTotal} consoleErrors=${consoleErrorsAll.length} — chi tiết: qa-results.json, ảnh: qa-screenshots/`,
+      `\nTỔNG: offenders=${totalOffenders} axeSeriousNodes=${axeSeriousTotal} axeModerateNodes=${axeModerateTotal} consoleErrors=${consoleErrorsAll.length} routeIssues=${routeIssues.length} — chi tiết: qa-results.json, ảnh: qa-screenshots/`,
     );
-    if (totalOffenders > 0 || axeSeriousTotal > 0 || consoleErrorsAll.length > 0) {
+    if (totalOffenders > 0 || axeSeriousTotal > 0 || routeIssues.length > 0 || consoleErrorsAll.length > 0) {
       process.exitCode = 1;
     }
   } finally {

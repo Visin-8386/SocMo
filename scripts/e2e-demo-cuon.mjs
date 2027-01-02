@@ -65,7 +65,6 @@ const BEATS = [
   { fromP: 0.858, toP: 0.931, fromFrame: 192, toFrame: 204 },
 ];
 const END_FROM_P = 0.931;
-const SEAM_MID = (0.814 + 0.858) / 2;
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
 }
@@ -199,7 +198,7 @@ async function waitSettled(page, p, tol = 1, timeout = 15000) {
   try {
     const expectedFrame = frameForP(p);
     await page.waitForFunction(
-      ({ targetP, tolFrames, expected, segments }) => {
+      ({ tolFrames, expected, segments }) => {
         const d = typeof window.__cinemaDebug === "function" ? window.__cinemaDebug() : null;
         if (!d) return false;
         const f = Number(d.frame);
@@ -220,7 +219,7 @@ async function waitSettled(page, p, tol = 1, timeout = 15000) {
         const withinTol = Math.abs(f - expected) <= tolFrames;
         return converged && frameExactForP && withinTol;
       },
-      { targetP: p, tolFrames: tol, expected: expectedFrame, segments: SEGMENTS },
+      { tolFrames: tol, expected: expectedFrame, segments: SEGMENTS },
       { timeout },
     );
     // Ổn định 300 ms: dataset.frame không đổi

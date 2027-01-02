@@ -236,8 +236,11 @@ export function ScrollCinema({ home = false }: { home?: boolean } = {}) {
             <span className="cinema-hint-coarse">{CINEMA_HINT.coarse}</span>
           </div>
 
-          {home && isCinema && !(nearTop && !atEnd) ? (
-            <h1 className="cinema-sr">Viết lên ước mơ — Hành trình trở thành đầu bếp</h1>
+          {/* Đảm bảo luôn có đúng một h1 trong chế độ chiếu phim (kể cả /demo-cuon và màn kết). */}
+          {isCinema && !(home && nearTop && !atEnd) ? (
+            <h1 className="cinema-sr">
+              {home ? "Viết lên ước mơ — Hành trình trở thành đầu bếp" : CINEMA_INTRO.title}
+            </h1>
           ) : null}
 
           {home && isCinema && nearTop && !atEnd ? (

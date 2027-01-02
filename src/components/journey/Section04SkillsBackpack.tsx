@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Backpack, BriefcaseBusiness, GraduationCap, Users } from "lucide-react";
 import type { CareerBlueprint, SkillLevel } from "@/types/career";
@@ -144,7 +144,19 @@ export function Section04SkillsBackpack() {
   const nextRoute =
     blueprint.chapters.find((c) => c.id === "chapter-5")?.route ?? "/muc-05-hanh-dong";
   const [activeGroupId, setActiveGroupId] = useState(blueprint.skillGroups[0]?.id ?? "");
+  const groupTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const activeGroup = blueprint.skillGroups.find((g) => g.id === activeGroupId) ?? blueprint.skillGroups[0];
+  const onGroupTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!delta && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const total = blueprint.skillGroups.length;
+    const next = e.key === "Home" ? 0 : e.key === "End" ? total - 1 : (index + delta + total) % total;
+    const group = blueprint.skillGroups[next];
+    if (!group) return;
+    setActiveGroupId(group.id);
+    groupTabRefs.current[next]?.focus();
+  };
   const percent = skillReadinessPercent(blueprint, state.skills);
   const priorities = useMemo(
     () => getPrioritySkills(blueprint, state.skills),
@@ -208,19 +220,22 @@ export function Section04SkillsBackpack() {
               aria-label="3 ngăn kỹ năng"
               className="flex gap-1 border-b border-hairline pb-px"
             >
-              {blueprint.skillGroups.map((group) => {
+              {blueprint.skillGroups.map((group, i) => {
                 const Icon = GROUP_ICONS[group.id as keyof typeof GROUP_ICONS] ?? Backpack;
                 const isActive = group.id === activeGroupId;
                 const groupSkills = blueprint.skills.filter((s) => s.groupId === group.id);
                 const groupRated = groupSkills.filter((s) => state.skills[s.id] !== undefined).length;
                 return (
                   <button
+                    ref={(el) => { groupTabRefs.current[i] = el; }}
                     key={group.id}
                     type="button"
                     role="tab"
                     id={`tab-${group.id}`}
                     aria-selected={isActive}
                     aria-controls={`panel-${group.id}`}
+                    tabIndex={isActive ? 0 : -1}
+                    onKeyDown={(e) => onGroupTabKeyDown(e, i)}
                     onClick={() => {
                       sound.paperRustle();
                       setActiveGroupId(group.id);

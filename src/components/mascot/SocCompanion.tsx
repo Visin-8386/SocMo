@@ -490,8 +490,10 @@ export function SocCompanion({ completedCount }: { completedCount: number }) {
       childList: true,
       subtree: true,
       characterData: true,
+      // Không theo dõi "style": animation/transition đổi style mỗi khung sẽ kích hoạt
+      // collectGeometry toàn DOM; ResizeObserver ở trên đã lo thay đổi kích thước.
       attributes: true,
-      attributeFilter: ["class", "style", "aria-pressed", "aria-expanded", "hidden"],
+      attributeFilter: ["class", "aria-pressed", "aria-expanded", "hidden"],
     });
     void document.fonts?.ready.then(scheduleCheck);
 

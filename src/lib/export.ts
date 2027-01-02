@@ -67,7 +67,33 @@ function prepareFlatClone(
     "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;";
 
   const clone = source.cloneNode(true) as HTMLElement;
-  clone.removeAttribute("id");
+  // Đổi tiền tố mọi id trong bản clone và ánh xạ lại tham chiếu url(#id)/href="#id"
+  // để bản chụp foreignObject không bị trùng id với DOM gốc.
+  const idMap = new Map<string, string>();
+  source.querySelectorAll("[id]").forEach((el) => {
+    if (el.id) idMap.set(el.id, `poster-clone-${el.id}`);
+  });
+  clone.querySelectorAll("[id]").forEach((el) => {
+    const mapped = idMap.get(el.id);
+    if (mapped) el.id = mapped;
+  });
+  const remapRefs = (value: string): string => {
+    let out = value;
+    for (const [oldId, newId] of idMap) {
+      out = out.replaceAll(`#${oldId})`, `#${newId})`);
+      out = out.replaceAll(`#${oldId}"`, `#${newId}"`);
+      out = out.replaceAll(`#${oldId}'`, `#${newId}'`);
+    }
+    return out;
+  };
+  clone.querySelectorAll("*").forEach((el) => {
+    for (const attr of Array.from(el.attributes)) {
+      if (attr.value.includes("#")) {
+        const next = remapRefs(attr.value);
+        if (next !== attr.value) el.setAttribute(attr.name, next);
+      }
+    }
+  });
   clone.setAttribute("data-poster-clone", "true");
   clone.style.width = `${size.width}px`;
   clone.style.minHeight = `${size.height}px`;

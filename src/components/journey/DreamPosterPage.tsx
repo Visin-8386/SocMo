@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowLeft,
   FileImage,
@@ -31,6 +31,7 @@ import {
   dataUrlToPngFile,
   detectInAppBrowser,
   printDreamPosterA4,
+  sharePngFile,
   triggerImageDownload,
 } from "@/lib/export";
 import { sound } from "@/lib/sound";
@@ -64,29 +65,58 @@ export function DreamPosterPage() {
   const hasName = hasStudentName(state.plan.nameClass);
   const showNamePrompt =
     forceNamePrompt || (hydrated && !hasName && !namePromptDismissed);
-  const [isInApp] = useState<boolean>(() =>
-    typeof window === "undefined" ? false : detectInAppBrowser(),
+  // useSyncExternalStore: hydration dùng snapshot server (false), sau đó đọc UA thật
+  // mà không cần effect/setState đồng bộ → không lệch hydration trên in-app browser.
+  const isInApp = useSyncExternalStore(
+    () => () => {},
+    detectInAppBrowser,
+    () => false,
   );
-  const [isMobileLike, setIsMobileLike] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return (
-      window.matchMedia("(pointer: coarse)").matches ||
-      detectInAppBrowser() ||
-      window.innerWidth < 768
-    );
-  });
   const [mode, setMode] = useState<PosterMode>("a4");
   const [captureStatus, setCaptureStatus] = useState<CaptureStatus>("idle");
   const [pngDataUrl, setPngDataUrl] = useState<string | null>(null);
   const [pngFile, setPngFile] = useState<File | null>(null);
   const [captureAttempt, setCaptureAttempt] = useState(0);
   const [readLarge, setReadLarge] = useState(false);
+  const [forceMobilePreview, setForceMobilePreview] = useState(false);
 
   const storyCaptureRef = useRef<HTMLDivElement | null>(null);
   const wideCaptureRef = useRef<HTMLDivElement | null>(null);
+  const modeTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const captureSeqRef = useRef(0);
+  const posterModes: PosterMode[] = ["a4", "png", "wide"];
+  const resetCapture = useCallback(() => {
+    captureSeqRef.current += 1;
+    setPngDataUrl(null);
+    setPngFile(null);
+    setCaptureStatus("idle");
+  }, []);
+  const switchMode = useCallback(
+    (next: PosterMode) => {
+      if (next === mode) return;
+      resetCapture();
+      setMode(next);
+    },
+    [mode, resetCapture],
+  );
+  const retryCapture = useCallback(() => {
+    resetCapture();
+    setCaptureAttempt((v) => v + 1);
+  }, [resetCapture]);
+  const onModeTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!delta && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const next = e.key === "Home" ? 0 : e.key === "End" ? posterModes.length - 1 : (index + delta + posterModes.length) % posterModes.length;
+    switchMode(posterModes[next]);
+    modeTabRefs.current[next]?.focus();
+  };
   const flags = useMediaFlags();
+  const isMobileLike =
+    isInApp || flags.coarsePointer || flags.narrow || forceMobilePreview;
 
   const generatePng = useCallback(async () => {
+    const seq = ++captureSeqRef.current;
     const node = mode === "wide" ? wideCaptureRef.current : storyCaptureRef.current;
     if (!node) {
       setCaptureStatus("error");
@@ -94,6 +124,8 @@ export function DreamPosterPage() {
     }
     setCaptureStatus("loading");
     const result = await capturePosterPng(node, posterCaptureSize(mode));
+    // Bỏ kết quả cũ nếu người dùng đã đổi khổ / bấm tạo lại / rời trang.
+    if (seq !== captureSeqRef.current) return;
     if (result.ok && result.dataUrl) {
       setPngDataUrl(result.dataUrl);
       setPngFile(dataUrlToPngFile(result.dataUrl, posterFilename(mode)));
@@ -121,14 +153,14 @@ export function DreamPosterPage() {
     if (!pngDataUrl) return;
     sound.softTick();
     const ok = triggerImageDownload(pngDataUrl, posterFilename(mode));
-    if (!ok) setIsMobileLike(true);
+    if (!ok) setForceMobilePreview(true);
   };
 
   const handleShare = async () => {
     if (!pngFile) return;
     sound.softTick();
+    // Gọi trực tiếp trong sự kiện chạm để không mất user activation trên iOS Safari.
     try {
-      const { sharePngFile } = await import("@/lib/export");
       await sharePngFile(pngFile);
     } catch {
       /* người dùng hủy chia sẻ — giữ nguyên ảnh preview */
@@ -222,12 +254,17 @@ export function DreamPosterPage() {
         >
           <div className="flex gap-1">
             <button
+              ref={(el) => { modeTabRefs.current[0] = el; }}
               type="button"
               role="tab"
+              id="poster-mode-a4"
               aria-selected={mode === "a4"}
+              aria-controls="poster-mode-panel"
+              tabIndex={mode === "a4" ? 0 : -1}
+              onKeyDown={(e) => onModeTabKeyDown(e, 0)}
               onClick={() => {
                 sound.softTick();
-                setMode("a4");
+                switchMode("a4");
               }}
               className={cn(
                 TAB_BASE,
@@ -240,12 +277,17 @@ export function DreamPosterPage() {
               <span className="truncate">A4 · In/PDF</span>
             </button>
             <button
+              ref={(el) => { modeTabRefs.current[1] = el; }}
               type="button"
               role="tab"
+              id="poster-mode-png"
               aria-selected={mode === "png"}
+              aria-controls="poster-mode-panel"
+              tabIndex={mode === "png" ? 0 : -1}
+              onKeyDown={(e) => onModeTabKeyDown(e, 1)}
               onClick={() => {
                 sound.softTick();
-                setMode("png");
+                switchMode("png");
               }}
               className={cn(
                 TAB_BASE,
@@ -258,12 +300,17 @@ export function DreamPosterPage() {
               <span className="truncate">9:16 · Dọc</span>
             </button>
             <button
+              ref={(el) => { modeTabRefs.current[2] = el; }}
               type="button"
               role="tab"
+              id="poster-mode-wide"
               aria-selected={mode === "wide"}
+              aria-controls="poster-mode-panel"
+              tabIndex={mode === "wide" ? 0 : -1}
+              onKeyDown={(e) => onModeTabKeyDown(e, 2)}
               onClick={() => {
                 sound.softTick();
-                setMode("wide");
+                switchMode("wide");
               }}
               className={cn(
                 TAB_BASE,
@@ -279,7 +326,12 @@ export function DreamPosterPage() {
         </div>
 
         {/* Chứng chỉ */}
-        <div className="mt-7">
+        <div
+          id="poster-mode-panel"
+          role="tabpanel"
+          aria-labelledby={`poster-mode-${mode}`}
+          className="mt-7"
+        >
           {mode === "a4" ? (
             <div className="mx-auto w-full max-w-[640px]">
               <div className="mb-3 flex justify-end">
@@ -338,7 +390,7 @@ export function DreamPosterPage() {
                     </p>
                     <button
                       type="button"
-                      onClick={() => setCaptureAttempt((v) => v + 1)}
+                      onClick={retryCapture}
                       className="mt-2.5 min-h-11 rounded-full bg-accent px-5 text-sm font-medium text-paper transition-transform active:scale-[0.98]"
                     >
                       Thử tạo ảnh lại
@@ -413,7 +465,7 @@ export function DreamPosterPage() {
           ) : (
             <button
               type="button"
-              onClick={() => setCaptureAttempt((v) => v + 1)}
+              onClick={retryCapture}
               disabled={captureStatus === "loading"}
               className="flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-control bg-paper px-7 font-medium text-ink transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >

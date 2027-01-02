@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
@@ -48,25 +48,28 @@ function FlipEnvironmentCard({
   env,
   isFavorite,
   reducedMotion,
+  favoriteLimitReached,
   onToggleFavorite,
 }: {
   env: EnvironmentCard;
   isFavorite: boolean;
   reducedMotion: boolean;
+  favoriteLimitReached: boolean;
   onToggleFavorite: (id: string) => boolean;
 }) {
   const [flipped, setFlipped] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [blockedHere, setBlockedHere] = useState(false);
+
+  // Cảnh báo suy ra từ state chung: tự biến mất ngay khi bỏ chọn ở bất kỳ thẻ nào.
+  const message =
+    blockedHere && favoriteLimitReached
+      ? "Em đã chọn đủ 2 môi trường rồi. Bỏ chọn một môi trường trước khi chọn môi trường này."
+      : null;
 
   const handleFavorite = () => {
     const ok = onToggleFavorite(env.id);
-    if (!ok) {
-      setMessage("Em đã chọn đủ 2 môi trường rồi. Bỏ chọn một môi trường trước khi chọn môi trường này.");
-      sound.softTick();
-    } else {
-      setMessage(null);
-      sound.softTick();
-    }
+    setBlockedHere(!ok);
+    sound.softTick();
   };
 
   const frontFace = (
@@ -212,6 +215,7 @@ export function Section02ExploreCareer() {
     useJourney();
   const [activeMomentId, setActiveMomentId] = useState(blueprint.timeline[0]?.id ?? "");
   const [ledgerTab, setLedgerTab] = useState<"opportunities" | "challenges">("opportunities");
+  const ledgerTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const flags = useMediaFlags();
 
@@ -231,6 +235,16 @@ export function Section02ExploreCareer() {
 
   const ledgerItems =
     ledgerTab === "opportunities" ? blueprint.opportunities : blueprint.challenges;
+  const ledgerTabs = ["opportunities", "challenges"] as const;
+  const onLedgerTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!delta && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const next =
+      e.key === "Home" ? 0 : e.key === "End" ? ledgerTabs.length - 1 : (index + delta + ledgerTabs.length) % ledgerTabs.length;
+    setLedgerTab(ledgerTabs[next]);
+    ledgerTabRefs.current[next]?.focus();
+  };
 
   // Trạng thái mini-game đọc từ hồ sơ chung (state.kitchen) để hiện ngay ở đầu Mục 02
   // và cạnh khung game — người học biết chơi là một phần bắt buộc để hoàn thành chặng 02.
@@ -548,6 +562,7 @@ export function Section02ExploreCareer() {
                 env={env}
                 isFavorite={state.favoriteEnvironments.includes(env.id)}
                 reducedMotion={flags.reducedMotion}
+                favoriteLimitReached={state.favoriteEnvironments.length >= 2}
                 onToggleFavorite={onToggleEnvironment}
               />
             ))}
@@ -573,14 +588,19 @@ export function Section02ExploreCareer() {
                     { id: "opportunities", label: "Cơ hội" },
                     { id: "challenges", label: "Thách thức" },
                   ] as const
-                ).map((tabItem) => {
+                ).map((tabItem, i) => {
                   const selected = ledgerTab === tabItem.id;
                   return (
                     <button
+                      ref={(el) => { ledgerTabRefs.current[i] = el; }}
                       key={tabItem.id}
                       type="button"
                       role="tab"
+                      id={`ledger-tab-${tabItem.id}`}
                       aria-selected={selected}
+                      aria-controls="ledger-tabpanel"
+                      tabIndex={selected ? 0 : -1}
+                      onKeyDown={(e) => onLedgerTabKeyDown(e, i)}
                       onClick={() => {
                         sound.paperRustle();
                         setLedgerTab(tabItem.id);
@@ -603,25 +623,27 @@ export function Section02ExploreCareer() {
                   );
                 })}
               </div>
-              <AnimatePresence mode="wait">
-                <motion.ul
-                  key={ledgerTab}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-4 divide-y divide-hairline rounded-3xl border border-hairline bg-linen/60 px-5"
-                >
-                  {ledgerItems.map((item, i) => (
-                    <li key={item} className="flex gap-3 py-4 text-[15px] leading-relaxed text-ink">
-                      <span className="font-mono text-[12px] leading-6 tracking-[0.12em] text-accent-deep">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span className="min-w-0">{item}</span>
-                    </li>
-                  ))}
-                </motion.ul>
-              </AnimatePresence>
+              <div id="ledger-tabpanel" role="tabpanel" aria-labelledby={`ledger-tab-${ledgerTab}`}>
+                <AnimatePresence mode="wait">
+                  <motion.ul
+                    key={ledgerTab}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className="mt-4 divide-y divide-hairline rounded-3xl border border-hairline bg-linen/60 px-5"
+                  >
+                    {ledgerItems.map((item, i) => (
+                      <li key={item} className="flex gap-3 py-4 text-[15px] leading-relaxed text-ink">
+                        <span className="font-mono text-[12px] leading-6 tracking-[0.12em] text-accent-deep">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span className="min-w-0">{item}</span>
+                      </li>
+                    ))}
+                  </motion.ul>
+                </AnimatePresence>
+              </div>
             </div>
 
             {/* Desktop: hai cột đối xứng kẻ hairline */}

@@ -78,11 +78,8 @@ export class CameraRig {
     return hi;
   }
 
-  setRegion(region: CameraRegion, immediate: boolean, keepWidth = false): void {
+  setRegion(region: CameraRegion, immediate: boolean): void {
     this.region = region;
-    if (keepWidth) {
-      // Giữ nguyên khoảng cách ngang cũ khi chỉ đổi vùng ngang (dùng khi resize nhẹ).
-    }
     this.targetCx = region.cx;
     this.targetDist = this.fitDistance(region);
     if (immediate) {

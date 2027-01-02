@@ -53,9 +53,9 @@ export function PosterStory({ blueprint, state, captureRef }: PosterStoryProps) 
           <p className="font-mono text-[2.6cqw] uppercase tracking-[0.28em] text-accent-deep">
             Viết lên ước mơ · Số {blueprint.edition}
           </p>
-          <h3 className="mt-[2.5cqw] font-display text-[7.4cqw] font-medium uppercase leading-[1.05] tracking-[0.03em]">
+          <h2 className="mt-[2.5cqw] font-display text-[7.4cqw] font-medium uppercase leading-[1.05] tracking-[0.03em]">
             Hồ sơ ước mơ
-          </h3>
+          </h2>
           <span aria-hidden="true" className="mx-auto mt-[3cqw] block h-px w-[22cqw] bg-accent" />
           <p className="mt-[3cqw] text-[3.4cqw] leading-relaxed text-ink-muted">
             Trao cho học sinh{" "}

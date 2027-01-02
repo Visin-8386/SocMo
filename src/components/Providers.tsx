@@ -24,6 +24,7 @@ export function Providers({ children }: PropsWithChildren) {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
     if (!("serviceWorker" in navigator)) return;
+    let checkUpdate: (() => void) | null = null;
     const register = () => {
       if (registeredRef.current) return;
       registeredRef.current = true;
@@ -31,7 +32,7 @@ export function Providers({ children }: PropsWithChildren) {
         .register(withBasePath("/sw.js"), { updateViaCache: "none" })
         .then((registration) => {
           // Kiểm tra bản worker mới mỗi lần quay lại tab để tránh kẹt bản cache cũ sau deploy.
-          const checkUpdate = () => {
+          checkUpdate = () => {
             if (document.visibilityState === "visible") {
               registration.update().catch(() => {});
             }
@@ -54,6 +55,7 @@ export function Providers({ children }: PropsWithChildren) {
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("load", register);
+      if (checkUpdate) document.removeEventListener("visibilitychange", checkUpdate);
     };
   }, [pathname]);
 

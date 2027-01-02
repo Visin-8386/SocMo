@@ -698,6 +698,11 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       if (disposed || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      // Không chiếm Home/End khi focus đang ở liên kết/nút (giữ điều hướng bàn phím chuẩn).
+      if (
+        (e.key === "Home" || e.key === "End") &&
+        t?.closest?.("a, button, [role='button'], [role='tab']")
+      ) return;
       const cur = activeIdxRef.current;
       const last = SPANS.length - 1;
       const curP = apiRef.current?.rt.cur ?? 0;
