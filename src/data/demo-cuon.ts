@@ -112,14 +112,15 @@ export const CINEMA_TUNING = {
   feedforwardGain: 0.65,
   /** Dự đoán đích cuộn sau bao nhiêu giây để tải/decode trước (lookahead). */
   lookaheadSec: 0.35,
-  /** 216 khung thật (24 fps): bước khung "chìa" 8 ≈ 0,33 s, cửa sổ tải quanh vị trí hiện tại −0,33/+0,83 s. */
-  keyStep: 8,
+  /** 216 khung thật (24 fps): bước khung "chìa" 16 ≈ 0,67 s (đủ làm ảnh dự phòng khi nhảy
+   *  xa mà không tải quá nửa bộ ảnh lúc mở trang), cửa sổ tải quanh vị trí hiện tại −0,33/+0,83 s
+   *  giữ nguyên để cuộn luôn mượt. */
+  keyStep: 16,
   windowBack: 8,
   windowForward: 20,
-  /** Trì hoãn tải trước các khung "chìa" tới khi cửa sổ quanh vị trí hiện tại đã xong
-   *  ~1,5 s — giảm byte/request lúc mở trang (LCP), không tranh băng thông với cửa sổ đầu;
-   *  nếu người dùng cuộn sớm thì eager đã phủ toàn bộ theo thứ tự ưu tiên. */
-  keyPrefetchDelayMs: 1500,
+  /** Trì hoãn tải trước các khung "chìa" 2 s để JS/CSS/font và khung đầu xong trước,
+   *  rồi mới nạp nền trước khi SW đăng ký ở 2,5 s. */
+  keyPrefetchDelayMs: 2000,
   /** Nhiều kết nối đồng thời hơn (HTTP/2): trên RTT ~150–250ms, 6 kết nối chỉ ~24–40 khung/s. */
   concurrency: 10,
   maxFailRatio: 0.1,

@@ -10,7 +10,7 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
-import { AnimatePresence } from "motion/react";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import {
   hasStudentName,
@@ -21,19 +21,19 @@ import {
   type SkillLevel,
 } from "@/types/career";
 import { getCareerBlueprint, DEFAULT_CAREER_ID } from "@/data/careers";
-import { parseSavedJourney, useJourneyProgress } from "@/hooks/useJourneyProgress";
+import { useJourneyProgress } from "@/hooks/useJourneyProgress";
 import { countCompletedChapters, getChapterStatuses, type ChapterStatus } from "@/lib/scoring";
-import { safeSessionGetItem, safeSessionSetItem } from "@/lib/storage";
-import { sound } from "@/lib/sound";
-import { Header } from "@/components/layout/Header";
-import { SharedDeviceBanner } from "@/components/layout/SharedDeviceBanner";
-import { NotebookDrawer } from "@/components/layout/NotebookDrawer";
-import { Footer } from "@/components/layout/Footer";
-import { SocCompanion } from "@/components/mascot/SocCompanion";
-import { StudentNamePrompt } from "@/components/journey/StudentNamePrompt";
-import { SkyCloudLayer } from "@/components/journey/sky/SkyCloudLayer";
 import { ISLAND_THEME_BY_ROUTE } from "@/components/journey/sky/island-themes";
-import "@/components/journey/sky/sky.css";
+
+/**
+ * Giao diện nặng (Header, Sổ tay, Sóc đồng hành, Footer, sky.css) chỉ nạp khi
+ * thực sự render trên các trang chặng. Route "trần" `/` và `/demo-cuon` vì thế
+ * không phải tải ~165 KB JS + CSS của khung hành trình lúc mở trang phim.
+ */
+const JourneyChrome = dynamic(
+  () => import("./JourneyChrome").then((m) => m.JourneyChrome),
+  { ssr: true },
+);
 
 export interface JourneyContextValue {
   blueprint: CareerBlueprint;
@@ -56,6 +56,10 @@ export interface JourneyContextValue {
   onPlanChange: (field: keyof PlanDraft, value: string) => void;
   resetAll: () => void;
   openPoster: () => void;
+  namePromptOpen: boolean;
+  setNamePromptOpen: (open: boolean) => void;
+  onDismissSavedBanner: () => void;
+  onImportState: (next: JourneyState) => void;
 }
 
 const JourneyContext = createContext<JourneyContextValue | null>(null);
@@ -73,9 +77,8 @@ const blueprint = getCareerBlueprint(DEFAULT_CAREER_ID);
 const BARE_ROUTES = new Set(["/", "/demo-cuon"]);
 
 /**
- * Khung dùng chung mọi trang: Header tiến độ, banner máy dùng chung, Sổ tay,
- * Footer và Poster. State hành trình nằm ở đây nên chuyển trang (client-side
- * navigation) không mất tiến trình; mỗi trang chỉ chứa nội dung của chặng đó.
+ * Provider tiến trình dùng chung + khung giao diện nạp động cho các trang chặng.
+ * State hành trình nằm ở đây nên chuyển trang (client-side navigation) không mất tiến trình.
  */
 export function JourneyShell({ children }: PropsWithChildren) {
   const router = useRouter();
@@ -83,44 +86,14 @@ export function JourneyShell({ children }: PropsWithChildren) {
   const {
     state,
     hydrated,
-    hadSaved,
     update,
     applyStateUpdate,
     resetSession,
     dismissSavedBanner,
   } = useJourneyProgress(blueprint.id);
 
-  const [soundOn, setSoundOn] = useState(false);
-  const [notebookOpen, setNotebookOpen] = useState(false);
   const [namePromptOpen, setNamePromptOpen] = useState(false);
-  const [bannerVisible, setBannerVisible] = useState(false);
   const [journeyEpoch, setJourneyEpoch] = useState(0);
-
-  const bannerSessionKey = `career:${blueprint.id}:banner-seen`;
-
-  useEffect(() => {
-    // Sở thích âm thanh đã lưu là trạng thái ngoài React (storage) — chỉ đọc được sau mount
-    // để server/client tránh lệch hydration ở nút bật/tắt tiếng.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSoundOn(sound.isEnabled());
-  }, []);
-
-  // Banner máy dùng chung: hiển thị khi mở lại hồ sơ có tiến trình thật, và chỉ
-  // tắt trong PHIÊN TRÌNH DUYỆT hiện tại (sessionStorage), không ghi cờ vĩnh viễn
-  // vào localStorage — nếu không, học sinh thứ hai trên cùng máy phòng máy sẽ
-  // không bao giờ được hỏi "Phiên mới" và thấy thẳng dữ liệu của người trước.
-  useEffect(() => {
-    if (!hydrated || !hadSaved) return;
-    let seen = false;
-    try {
-      seen = safeSessionGetItem(bannerSessionKey) === "1";
-    } catch {
-      seen = false;
-    }
-    // sessionStorage là hệ ngoài — chỉ kiểm tra sau mount/hydration của dữ liệu đã lưu.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!seen) setBannerVisible(true);
-  }, [hydrated, hadSaved, bannerSessionKey]);
 
   const statuses = useMemo(
     () => getChapterStatuses(blueprint, state),
@@ -128,69 +101,12 @@ export function JourneyShell({ children }: PropsWithChildren) {
   );
   const completedCount = countCompletedChapters(blueprint, state);
 
-  const toggleSound = useCallback(() => {
-    setSoundOn((prev) => {
-      const next = !prev;
-      if (next) sound.unlock();
-      sound.setEnabled(next);
-      if (next) sound.softTick();
-      return next;
-    });
-  }, []);
-
-  const dismissBanner = useCallback(() => {
-    try {
-      safeSessionSetItem(bannerSessionKey, "1");
-    } catch {
-      /* bỏ qua */
-    }
-    setBannerVisible(false);
-    dismissSavedBanner();
-  }, [bannerSessionKey, dismissSavedBanner]);
-
   const handleResetAll = useCallback(() => {
     resetSession();
     // Remount nội dung trang hiện tại: xóa state cục bộ (đồng hồ, bước quiz, ảnh đã tạo...).
     setJourneyEpoch((v) => v + 1);
-    setBannerVisible(false);
     dismissSavedBanner();
   }, [resetSession, dismissSavedBanner]);
-
-  const handleBannerNewSession = useCallback(() => {
-    handleResetAll();
-    router.push("/");
-  }, [handleResetAll, router]);
-
-  /* ---------- Sao lưu / nhập dữ liệu dự phòng (.json) ---------- */
-
-  const handleExportJourney = useCallback(() => {
-    const payload = JSON.stringify(
-      { app: "viet-len-uoc-mo", version: 1, exportedAt: new Date().toISOString(), data: state },
-      null,
-      2,
-    );
-    const blob = new Blob([payload], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "ho-so-uoc-mo-du-lieu.json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, [state]);
-
-  const handleImportJourney = useCallback(
-    (raw: string): boolean => {
-      const parsed = parseSavedJourney(raw);
-      if (!parsed) return false;
-      update(parsed);
-      setBannerVisible(false);
-      dismissSavedBanner();
-      return true;
-    },
-    [update, dismissSavedBanner],
-  );
 
   /* ---------- Các handler cập nhật state dùng chung ---------- */
 
@@ -329,15 +245,6 @@ export function JourneyShell({ children }: PropsWithChildren) {
     else setNamePromptOpen(true);
   }, [state.plan.nameClass, router]);
 
-  const handleNameSubmit = useCallback(
-    (name: string) => {
-      handlePlanChange("nameClass", name);
-      setNamePromptOpen(false);
-      router.push("/ho-so-uoc-mo");
-    },
-    [handlePlanChange, router],
-  );
-
   const contextValue = useMemo<JourneyContextValue>(
     () => ({
       blueprint,
@@ -360,6 +267,10 @@ export function JourneyShell({ children }: PropsWithChildren) {
       onPlanChange: handlePlanChange,
       resetAll: handleResetAll,
       openPoster,
+      namePromptOpen,
+      setNamePromptOpen,
+      onDismissSavedBanner: dismissSavedBanner,
+      onImportState: update,
     }),
     [
       state,
@@ -381,16 +292,17 @@ export function JourneyShell({ children }: PropsWithChildren) {
       handlePlanChange,
       handleResetAll,
       openPoster,
+      namePromptOpen,
+      dismissSavedBanner,
+      update,
     ],
   );
 
-  // Tuyến "trần" (không Header/Sóc Mơ/Sổ tay/Footer): trang tự dựng toàn bộ khung hình.
-  // Chỉ thêm tuyến vào đây khi trang đó chủ động render <main id="main-content"> riêng.
   const normalizedPath = pathname && pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
   const islandTheme = ISLAND_THEME_BY_ROUTE[normalizedPath || "/"] ?? "quan-an";
   if (normalizedPath && BARE_ROUTES.has(normalizedPath)) {
     // Trang tự render <main id="main-content"> riêng (ScrollCinema) — không bọc thêm <main> lồng nhau.
-    return <>{children}</>;
+    return <JourneyContext.Provider value={contextValue}>{children}</JourneyContext.Provider>;
   }
 
   return (
@@ -405,57 +317,14 @@ export function JourneyShell({ children }: PropsWithChildren) {
           Bỏ qua đến nội dung chính
         </a>
 
-        <SkyCloudLayer />
-
-        <Header
-          blueprint={blueprint}
-          statuses={statuses}
-          completedCount={completedCount}
-          soundOn={soundOn}
-          onToggleSound={toggleSound}
-          onOpenNotebook={() => setNotebookOpen(true)}
-        />
-
-        <SharedDeviceBanner
-          visible={bannerVisible}
-          studentName={
-            hasStudentName(state.plan.nameClass) ? state.plan.nameClass.trim() : undefined
-          }
-          onStartNewSession={handleBannerNewSession}
-          onDismiss={dismissBanner}
-        />
-
         <main id="main-content" tabIndex={-1} className="focus:outline-none">
           <div key={journeyEpoch}>{children}</div>
         </main>
 
-        <Footer blueprint={blueprint} islandTheme={islandTheme} />
-
-        {/* Trang đảo nổi đã có Sóc 3D lớn trong Hero: không thêm sóc đồng hành trùng lặp. */}
-        {normalizedPath !== "/" && normalizedPath !== "/hanh-trinh" ? (
-          <SocCompanion completedCount={completedCount} />
-        ) : null}
-
-        <NotebookDrawer
-          open={notebookOpen}
-          onClose={() => setNotebookOpen(false)}
-          blueprint={blueprint}
-          statuses={statuses}
-          state={state}
-          onResetSession={handleResetAll}
-          onExportData={handleExportJourney}
-          onImportData={handleImportJourney}
+        <JourneyChrome
+          islandTheme={islandTheme}
+          showCompanion={normalizedPath !== "/hanh-trinh"}
         />
-
-        <AnimatePresence>
-          {namePromptOpen ? (
-            <StudentNamePrompt
-              initialName={state.plan.nameClass}
-              onSubmit={handleNameSubmit}
-              onClose={() => setNamePromptOpen(false)}
-            />
-          ) : null}
-        </AnimatePresence>
       </div>
     </JourneyContext.Provider>
   );

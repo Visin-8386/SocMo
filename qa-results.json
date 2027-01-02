@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T01:57:35.692Z",
-  "url": "http://127.0.0.1:52456/SocMo/",
+  "generatedAt": "2027-01-02T02:19:45.948Z",
+  "url": "http://127.0.0.1:62226/SocMo/",
   "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "viewports": [
     {
@@ -20,9 +20,9 @@
       "consoleErrors": 0,
       "axeSerious": null,
       "perf": {
-        "lcp": 236,
+        "lcp": 212,
         "cls": 0,
-        "fcp": 236
+        "fcp": 212
       }
     },
     {
@@ -60,9 +60,9 @@
       "consoleErrors": 0,
       "axeSerious": [],
       "perf": {
-        "lcp": 556,
+        "lcp": 224,
         "cls": 0.002,
-        "fcp": 556
+        "fcp": 224
       }
     },
     {
@@ -249,9 +249,9 @@
     {
       "scenario": "reload-co-du-lieu",
       "consoleErrors": [],
-      "bannerText": "Bỏ qua đến nội dung chínhSỐ 01Đầu bếp— về trang chủ✓Hiểu mìnhĐi tới chặng Hiểu mình, đã hoàn thành02Khám pháĐi tới chặng Khám phá✓Bản đồ tương laiĐi tới chặng B",
+      "bannerText": "Bỏ qua đến nội dung chínhViết lênước mơHành trình trở thànhĐẦU BẾPKhám phá nghề đầu bếpCùng Sóc Mơ đi qua 5 chặng hành trìnhBắt đầu ngay 5 chặng 30–45 phút Điện",
       "persisted": {
-        "header": "SỐ 01 Đầu bếp — về trang chủ ✓ HIỂU MÌNH Đi tới chặng Hiểu mình, đã hoàn thành 02 KHÁM PHÁ Đi tới chặng Khám phá ✓ BẢN ĐỒ TƯƠNG LAI Đi tới chặng Bản đồ tương la",
+        "header": "BẢN ĐỒ HÀNH TRÌNH · 5 HÒN ĐẢO Chọn một hòn đảo để bắt đầu khám phá Mỗi chặng là một hòn đảo riêng: đi lần lượt hoặc nhảy sang đảo nào cũng được. Rê chuột lên đả",
         "quizCount": 8,
         "timelineViewed": [
           "t-1100",
