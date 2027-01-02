@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T01:19:05.111Z",
-  "url": "http://127.0.0.1:51510/SocMo/",
+  "generatedAt": "2027-01-02T01:34:44.891Z",
+  "url": "http://127.0.0.1:58458/SocMo/",
   "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "viewports": [
     {
@@ -20,9 +20,9 @@
       "consoleErrors": 0,
       "axeSerious": null,
       "perf": {
-        "lcp": 236,
+        "lcp": 244,
         "cls": 0,
-        "fcp": 236
+        "fcp": 244
       }
     },
     {
@@ -60,9 +60,9 @@
       "consoleErrors": 0,
       "axeSerious": [],
       "perf": {
-        "lcp": 248,
+        "lcp": 276,
         "cls": 0.002,
-        "fcp": 248
+        "fcp": 276
       }
     },
     {
@@ -275,7 +275,7 @@
     {
       "scenario": "notebook-drawer-escape",
       "focusInside": true,
-      "dialogGone": false,
+      "dialogGone": true,
       "focusReturned": true
     },
     {

@@ -559,9 +559,9 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       }
 
       if (fade.active && fadeFrom && fadeTo) {
-        // Có khung mới gần đích hơn hẳn giữa lúc đang hòa → chụp lại phần đang hiển thị
-        // và hòa tiếp tới khung mới, không cắt ngang.
-        if (Math.abs(visual.label - fade.label) > FADE_JUMP) startFade(visual, ts);
+        // Chỉ chuyển sang khung mới khi nó tiến về phía trước: một khung cũ hơn đến muộn
+        // (giải mã bất đồng bộ) không được làm ảnh hòa bị lùi lại phía sau.
+        if (visual.label - fade.label > FADE_JUMP) startFade(visual, ts);
         advanceFade(ts);
         return;
       }
@@ -623,7 +623,7 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
       if (
         hasInstVel &&
         instVelNow === 0 &&
-        Math.abs(rt.targetVel) < 0.35 &&
+        Math.abs(rt.targetVel) < 0.6 &&
         rt.vel * (rt.target - rt.cur) < 0
       ) {
         rt.cur = rt.target;
@@ -671,14 +671,19 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
 
     apiRef.current = { rt, kick, store };
 
+    let eagerTimer = 0;
     const onScroll = () => {
-      // Tải toàn bộ chỉ khi người dùng đã cuộn đủ sâu (tránh một nấc bánh xe đầu tiên
-      // kéo cả bộ ảnh), và không tải dồn trên mạng 3G/2G — cửa sổ trượt đã đủ dùng.
-      // (Bản cũ: điều kiện chỉ loại "3g" nên mạng "2g"/"slow-2g" lại bật eager.)
-      if (readRaw() > 0.02) {
-        const conn = (navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
-        const slow = conn?.effectiveType === "3g" || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g";
-        if (!conn || (!slow && !conn.saveData)) store.setEager(true);
+      // Trì hoãn tải toàn bộ 216 khung tới khi cử chỉ cuộn đầu tạm lắng (~550ms):
+      // nếu bật eager ngay ở nấc đầu tiên, 171 fetch + decode ImageBitmap chạy song song
+      // đúng lúc tay đang cuộn → giật/rớt khung trên máy yếu. Cửa sổ trượt quanh focus
+      // vẫn tải tức thì theo thứ tự ưu tiên nên ảnh không bị trống.
+      if (readRaw() > 0.02 && !eagerTimer && !store.stats().eager) {
+        eagerTimer = window.setTimeout(() => {
+          eagerTimer = 0;
+          const conn = (navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
+          const slow = conn?.effectiveType === "3g" || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g";
+          if (!conn || (!slow && !conn.saveData)) store.setEager(true);
+        }, 550);
       }
       kick();
     };
@@ -769,6 +774,7 @@ export function useCinemaEngine(els: CinemaElements): CinemaEngineApi {
     return () => {
       disposed = true;
       apiRef.current = null;
+      if (eagerTimer) window.clearTimeout(eagerTimer);
       if (rt.raf) cancelAnimationFrame(rt.raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
