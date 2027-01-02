@@ -384,7 +384,14 @@ export class CinemaFrameStore {
       this.controllers.delete(controller);
       this.inFlight = Math.max(0, this.inFlight - 1);
     };
-    fetch(this.urlFor(frame), { signal: controller.signal })
+    // Trong giai đoạn nạp nền trước khi người dùng cuộn, xếp khung sau HTML/JS/CSS/font
+    // để hydration và khung vẽ đầu không bị cạnh tranh băng thông; khi đã eager (đang cuộn)
+    // dùng độ ưu tiên bình thường để bám tay nhanh nhất.
+    const init: RequestInit & { priority?: "low" | "high" | "auto" } = {
+      signal: controller.signal,
+    };
+    if (!this.eager) init.priority = "low";
+    fetch(this.urlFor(frame), init)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.blob();
